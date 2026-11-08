@@ -1,0 +1,15 @@
+# سكربتات الحالة والتقارير المؤقتة
+*.log
+.zwork/
+
+# ملفات IDE
+.idea/
+*.iml
+
+# حالة أدوات Flutter المؤقتة
+.flutter_settings
+.flutter_tool_state
+
+# ملفات النظام
+Thumbs.db
+.DS_Store
