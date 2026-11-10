@@ -292,8 +292,10 @@ class _StepScaffold extends StatelessWidget {
         children: [
           Text(
             title,
-            style: theme.textTheme.headlineSmall
-                ?.copyWith(fontFamily: 'Amiri', color: AppColors.deepTeal),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontFamily: 'Amiri',
+              color: theme.colorScheme.primary,
+            ),
           ),
           const SizedBox(height: 4),
           Text(subtitle, style: theme.textTheme.bodySmall),

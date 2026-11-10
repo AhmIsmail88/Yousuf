@@ -10,6 +10,9 @@
 .flutter_settings
 .flutter_tool_state
 
+# لقطات شاشة التطوير
+shot*.png
+
 # ملفات النظام
 Thumbs.db
 .DS_Store

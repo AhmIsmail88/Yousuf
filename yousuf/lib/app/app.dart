@@ -19,12 +19,9 @@ const _delegates = <LocalizationsDelegate<dynamic>>[
 const _supportedLocales = <Locale>[Locale('ar'), Locale('en')];
 
 Locale _resolveLocale(Locale? deviceLocale, Iterable<Locale> supported) {
-  if (deviceLocale != null) {
-    for (final locale in supported) {
-      if (locale.languageCode == deviceLocale.languageCode) return locale;
-    }
-  }
-  return const Locale('ar'); // العربية هي الافتراضية
+  // العربية افتراضية دائماً (SPEC §1: عربي RTL أولاً).
+  // الإنجليزية تصبح فعّالة فقط عند اختيارها يدوياً في الترحيب/الإعدادات.
+  return const Locale('ar');
 }
 
 /// جذر التطبيق: الترحيب أولاً، ثم الثيم + الترجمة + الراوتر.
