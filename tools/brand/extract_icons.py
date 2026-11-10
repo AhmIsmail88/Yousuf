@@ -81,8 +81,8 @@ def find_largest_teal_box(image):
     return x0, min(ys), x1, max(ys)
 
 
-def whiteness_alpha(image):
-    """قناع الشعار: الأبيض شبه الصرف فقط، مع إقصاء أقواس الزوايا الدائرية."""
+def white_mask(image, suppress_corners: bool = False):
+    """قناع الأبيض شبه الصرف (≥248) مع تدرّج للحواف."""
     image = image.convert("RGB")
     width, height = image.size
     mask = Image.new("L", (width, height), 0)
@@ -97,13 +97,13 @@ def whiteness_alpha(image):
             elif brightness > 225:
                 mask_pixels[x, y] = int((brightness - 225) * 255 / 23)
 
-    # إقصاء أقواس الحواف المدورة (خلفية اللوحة) — دوائر عند الزوايا الأربع
-    radius = int(width * 0.20)
-    draw = ImageDraw.Draw(mask)
-    for cx, cy in ((0, 0), (width, 0), (0, height), (width, height)):
-        draw.ellipse(
-            [cx - radius, cy - radius, cx + radius, cy + radius], fill=0
-        )
+    if suppress_corners:
+        radius = int(width * 0.20)
+        draw = ImageDraw.Draw(mask)
+        for cx, cy in ((0, 0), (width, 0), (0, height), (width, height)):
+            draw.ellipse(
+                [cx - radius, cy - radius, cx + radius, cy + radius], fill=0
+            )
     return mask
 
 
@@ -120,46 +120,59 @@ def square_pad(image, size):
 def main() -> int:
     os.makedirs(BRAND_OUT, exist_ok=True)
 
-    sheet_path = os.path.join(ASSETS, "أيقونة التطبيق.png")
-    if not os.path.exists(sheet_path):
-        print("لوحة الأيقونة غير موجودة:", sheet_path)
-        return 1
+    # المصدر المفضّل: الأصل الجاهز 1024 (أو اللوحة كبديل)
+    dedicated = os.path.join(ASSETS, "Yousuf-icon-1024.png")
+    if os.path.exists(dedicated):
+        master_source = Image.open(dedicated).convert("RGB")
+        print("المصدر: assets/Yousuf-icon-1024.png", master_source.size)
+        # الأيقونة كاملة الخلفية (بلا زوايا مدوّرة) → القناع يلتقط الشعار وحده
+        mask = white_mask(master_source)
+        glyph = Image.new("RGBA", master_source.size, WHITE + (0,))
+        glyph.putalpha(mask)
+        bbox = glyph.getbbox()
+        if bbox is None:
+            print("فشل استخراج الشعار من الأصل الجاهز")
+            return 1
+        glyph = glyph.crop(bbox)
+        print("الشعار المستخرج:", glyph.size)
+        master = master_source.convert("RGBA")
+        master.save(os.path.join(BRAND_OUT, "icon_master_1024.png"))
+    else:
+        sheet_path = os.path.join(ASSETS, "أيقونة التطبيق.png")
+        if not os.path.exists(sheet_path):
+            print("لا يوجد أصل أيقونة في assets/")
+            return 1
 
-    sheet = Image.open(sheet_path).convert("RGB")
-    print("لوحة الأيقونة:", sheet.size)
+        sheet = Image.open(sheet_path).convert("RGB")
+        print("لوحة الأيقونة:", sheet.size)
+        x0, y0, x1, y1 = find_largest_teal_box(sheet)
+        print(f"مربع الأيقونة: ({x0},{y0}) → ({x1},{y1})")
 
-    x0, y0, x1, y1 = find_largest_teal_box(sheet)
-    print(f"مربع الأيقونة: ({x0},{y0}) → ({x1},{y1})")
+        side = x1 - x0
+        icon = sheet.crop((x0, y0, x0 + side, y0 + side))
+        print("أيقونة مقصوصة:", icon.size)
 
-    # مربع تماماً بضلع عرض النطاق الفيروزي (اللوحة قد تحتوي بطاقات أسفله)
-    side = x1 - x0
-    box = (x0, y0, x0 + side, y0 + side)
-    icon = sheet.crop(box)
-    print("أيقونة مقصوصة:", icon.size)
+        mask = white_mask(icon, suppress_corners=True)
+        glyph = Image.new("RGBA", icon.size, WHITE + (0,))
+        glyph.putalpha(mask)
+        bbox = glyph.getbbox()
+        if bbox is None:
+            print("فشل استخراج الشعار — لم يُعثر على أبيض كافٍ")
+            return 1
+        glyph = glyph.crop(bbox)
+        print("الشعار المستخرج:", glyph.size)
 
-    # 1) الشعار الأبيض على شفاف (من قناع صارم للأبيض)
-    mask = whiteness_alpha(icon)
-    glyph = Image.new("RGBA", icon.size, WHITE + (0,))
-    glyph.putalpha(mask)
-    bbox = glyph.getbbox()
-    if bbox is None:
-        print("فشل استخراج الشعار — لم يُعثر على أبيض كافٍ")
-        return 1
-    glyph = glyph.crop(bbox)
-    print("الشعار المستخرج:", glyph.size)
+        master = Image.new("RGBA", (1024, 1024), DEEP_TEAL + (255,))
+        scaled = glyph.copy()
+        scaled.thumbnail((int(1024 * 0.70), int(1024 * 0.42)), Image.LANCZOS)
+        master.paste(
+            scaled,
+            ((1024 - scaled.width) // 2, (1024 - scaled.height) // 2),
+            scaled,
+        )
+        master.save(os.path.join(BRAND_OUT, "icon_master_1024.png"))
 
-    # 2) الأيقونة الكاملة 1024: خلفية فيروزية نظيفة + الشعار (بلا حواف كريمي)
-    master = Image.new("RGBA", (1024, 1024), DEEP_TEAL + (255,))
-    scaled = glyph.copy()
-    scaled.thumbnail((int(1024 * 0.70), int(1024 * 0.42)), Image.LANCZOS)
-    master.paste(
-        scaled,
-        ((1024 - scaled.width) // 2, (1024 - scaled.height) // 2),
-        scaled,
-    )
-    master.save(os.path.join(BRAND_OUT, "icon_master_1024.png"))
-
-    # 3) Adaptive foreground / Themed: الشعار داخل المنطقة الآمنة (66%)
+    # Adaptive foreground / Themed داخل المنطقة الآمنة (62%)
     foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
     safe = glyph.copy()
     safe.thumbnail((int(1024 * 0.62), int(1024 * 0.38)), Image.LANCZOS)
