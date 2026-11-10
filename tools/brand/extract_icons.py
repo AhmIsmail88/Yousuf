@@ -135,7 +135,15 @@ def main() -> int:
             return 1
         glyph = glyph.crop(bbox)
         print("الشعار المستخرج:", glyph.size)
-        master = master_source.convert("RGBA")
+        # الشعار أكبر داخل الأيقونة: 86% من العرض بدل الأصل الأصغر
+        master = Image.new("RGBA", (1024, 1024), DEEP_TEAL + (255,))
+        bigger = glyph.copy()
+        bigger.thumbnail((int(1024 * 0.86), int(1024 * 0.46)), Image.LANCZOS)
+        master.paste(
+            bigger,
+            ((1024 - bigger.width) // 2, (1024 - bigger.height) // 2),
+            bigger,
+        )
         master.save(os.path.join(BRAND_OUT, "icon_master_1024.png"))
     else:
         sheet_path = os.path.join(ASSETS, "أيقونة التطبيق.png")
@@ -172,10 +180,10 @@ def main() -> int:
         )
         master.save(os.path.join(BRAND_OUT, "icon_master_1024.png"))
 
-    # Adaptive foreground / Themed داخل المنطقة الآمنة (62%)
+    # Adaptive foreground / Themed داخل المنطقة الآمنة (الشعار أكبر)
     foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
     safe = glyph.copy()
-    safe.thumbnail((int(1024 * 0.62), int(1024 * 0.38)), Image.LANCZOS)
+    safe.thumbnail((int(1024 * 0.88), int(1024 * 0.44)), Image.LANCZOS)
     foreground.paste(
         safe,
         ((1024 - safe.width) // 2, (1024 - safe.height) // 2),

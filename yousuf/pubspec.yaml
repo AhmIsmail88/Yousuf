@@ -109,7 +109,8 @@ flutter_launcher_icons:
   image_path: "assets/brand/icon_master_1024.png"
   adaptive_icon_background: "#2F6F7A"
   adaptive_icon_foreground: "assets/brand/icon_foreground.png"
-  adaptive_icon_monochrome: "assets/brand/icon_monochrome.png"
+  # ملاحظة: أُزيلت طبقة monochrome مؤقتاً لأن لانشر Samsung يلوّن الأيقونة المتوافقة
+  # بلون الخلفية (Material You) فتظهر فاتحة بدل الفيروزي. تُعاد عند دعم الثيمات.
   remove_alpha_ios: true
   min_sdk_android: 26
 

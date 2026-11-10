@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:yousuf/app/theme/app_colors.dart';
 import 'package:yousuf/core/utils/arabic_digits.dart';
 import 'package:yousuf/core/utils/time_format.dart';
-import 'package:yousuf/l10n/generated/app_localizations.dart';
 
 import '../../prayer/domain/prayer_times_calculator.dart';
 import '../../prayer/domain/prayer_times_models.dart';
@@ -80,22 +79,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final homeAsync = ref.watch(homeDataProvider);
     final now = DateTime.now();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_outlined),
-            tooltip: 'التنبيهات',
-            onPressed: () {},
-          ),
-        ],
-      ),
       body: homeAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('تعذر تحميل الرئيسية: $error')),
@@ -114,6 +101,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
+              // زر التنبيهات فقط (بلا عنوان — الشعار داخل البطاقة)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: IconButton(
+                  icon: const Icon(Icons.notifications_none_outlined),
+                  tooltip: 'التنبيهات',
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('الإشعارات — قريباً')),
+                    );
+                  },
+                ),
+              ),
               _NextPrayerCard(
                 cityName: data.cityName,
                 date: now,
@@ -178,7 +178,7 @@ class _NextPrayerCard extends StatelessWidget {
               // شعار يوسف الأبيض — من أصول الهوية
               Image.asset(
                 'assets/brand/logo_white.png',
-                height: 26,
+                height: 34,
                 fit: BoxFit.contain,
               ),
               const Spacer(),
