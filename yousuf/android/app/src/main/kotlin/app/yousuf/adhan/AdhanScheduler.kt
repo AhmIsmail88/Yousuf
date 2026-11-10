@@ -71,7 +71,8 @@ object AdhanScheduler {
             cancelRequest(context, am, REQUEST_ADHAN_BASE + i)
             cancelRequest(context, am, REQUEST_PRE_BASE + i)
         }
-        cancelRequest(context, am, REQUEST_TEST)
+        // لا نلغي منبّه التجربة (REQUEST_TEST): قد يكون المستخدم ينتظره الآن
+        // بعد ضغط «جرّب الأذان»، وإلغاؤه هنا يجعل التجربة تنتهي صامتة.
     }
 
     private fun cancelRequest(context: Context, am: AlarmManager, requestCode: Int) {
@@ -98,7 +99,14 @@ object AdhanScheduler {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        am.setAlarmClock(AlarmManager.AlarmClockInfo(atEpochMs, showIntent), pi)
+        try {
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(atEpochMs, showIntent), pi)
+        } catch (_: SecurityException) {
+            // Android 14+: بدون إذن SCHEDULE_EXACT_ALARM يُمنع setAlarmClock.
+            // نجدول منبّهاً تقريبياً بدل الفشل الصامت، ويجب تنبيه المستخدم
+            // لمنح الإذن من خطوة الجاهزية (CONTRACTS §1: requestExactAlarm).
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atEpochMs, pi)
+        }
     }
 
     private fun findPendingIntent(context: Context, requestCode: Int): PendingIntent? =
