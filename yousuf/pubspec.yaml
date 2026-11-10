@@ -67,6 +67,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # أصول البيانات المدمجة (قاعدة المدن — SPEC §7.1)
+  assets:
+    - assets/db/cities.json
+
   # توليد ملفات الترجمة من lib/l10n (انظر l10n.yaml)
   generate: true
 

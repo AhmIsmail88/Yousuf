@@ -13,3 +13,8 @@
 # ملفات النظام
 Thumbs.db
 .DS_Store
+
+# مخرجات خط إنتاج المحتوى (تُبنى محلياً ولا تدخل المستودع)
+yousuf/tools/content_builder/out/
+# كاش تنزيل GeoNames
+yousuf/tools/cities/.cache/
