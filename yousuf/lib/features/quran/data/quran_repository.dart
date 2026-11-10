@@ -32,6 +32,15 @@ class QuranRepository {
     );
   }
 
+  /// آية محددة (سورة/رقم) — لبطاقات العرض (آية اليوم).
+  Ayah? ayahOf(int surahId, int number) {
+    final rows = _content.db.select(
+      'SELECT * FROM ayah WHERE surah_id = ? AND number = ? LIMIT 1',
+      [surahId, number],
+    );
+    return rows.isEmpty ? null : Ayah.fromRow(rows.first);
+  }
+
   /// كل آيات سورة.
   List<Ayah> ayatOfSurah(int surahId) => _content.db
       .select(
