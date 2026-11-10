@@ -44,6 +44,10 @@ dependencies:
   timezone: ^0.11.2
   flutter_localizations:
     sdk: flutter
+  sqlite3: ^3.9.1
+  sqlite3_flutter_libs: ^0.6.0+eol
+  path_provider: ^2.1.6
+  collection: ^1.19.1
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +74,7 @@ flutter:
   # أصول البيانات المدمجة (قاعدة المدن — SPEC §7.1)
   assets:
     - assets/db/cities.json
+    - assets/db/content.sqlite
 
   # توليد ملفات الترجمة من lib/l10n (انظر l10n.yaml)
   generate: true
