@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:yousuf/app/app.dart';
 import 'package:yousuf/core/db/content_db.dart';
+import 'package:yousuf/core/prefs/shared_preferences_provider.dart';
 import 'package:yousuf/features/prayer/data/prayer_settings_repository.dart';
 import 'package:yousuf/features/prayer/presentation/prayer_providers.dart';
 import 'package:yousuf/features/quran/presentation/quran_providers.dart';
@@ -15,13 +16,16 @@ void main() {
   testWidgets('التطبيق يُبنى مع شريط التنقل السفلي بأربعة تبويبات', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'onboarding.done': true});
+    final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
           // تجنّب plugins غير المتاحة في بيئة الاختبار.
-          prayerSettingsProvider.overrideWith((ref) async => const PrayerSettings()),
+          prayerSettingsProvider
+              .overrideWith((ref) async => const PrayerSettings()),
           lastReadPageProvider.overrideWith((ref) async => 1),
           contentDbProvider.overrideWith(
             (ref) async => ContentDb.openFile('assets/db/content.sqlite'),

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:yousuf/app/app.dart';
+import 'package:yousuf/core/prefs/shared_preferences_provider.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -10,9 +11,15 @@ void main() {
   testWidgets('شاشة صلاتي تعرض المواقيت الستة والضحى والثلث الأخير', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'onboarding.done': true});
+    final prefs = await SharedPreferences.getInstance();
 
-    await tester.pumpWidget(const ProviderScope(child: YousufApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: const YousufApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // الانتقال إلى تبويب صلاتي (لغة الاختبار الافتراضية en).

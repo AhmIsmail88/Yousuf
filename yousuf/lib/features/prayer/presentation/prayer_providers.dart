@@ -1,19 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/prefs/shared_preferences_provider.dart';
 import '../data/prayer_settings_repository.dart';
 import '../domain/prayer_times_calculator.dart';
 import '../domain/prayer_times_models.dart';
 
 /// مستودع إعدادات الصلاة (تخزين محلي).
-final prayerSettingsRepositoryProvider =
-    FutureProvider<PrayerSettingsRepository>((ref) {
-  return PrayerSettingsRepository.create();
-});
+final prayerSettingsRepositoryProvider = Provider<PrayerSettingsRepository>(
+  (ref) => PrayerSettingsRepository(ref.watch(sharedPreferencesProvider)),
+);
 
 /// إعدادات المستخدم الحالية — افتراضيات الرياض عند أول تشغيل.
 final prayerSettingsProvider = FutureProvider<PrayerSettings>((ref) async {
-  final repository = await ref.watch(prayerSettingsRepositoryProvider.future);
-  return repository.load();
+  return ref.watch(prayerSettingsRepositoryProvider).load();
 });
 
 /// اليوم المعروض في شاشة المواقيت (تنقل بين الأيام).
