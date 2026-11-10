@@ -23,6 +23,7 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          splashEnabledProvider.overrideWithValue(false),
           // تجنّب plugins غير المتاحة في بيئة الاختبار.
           prayerSettingsProvider
               .overrideWith((ref) async => const PrayerSettings()),
@@ -37,10 +38,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    // لغة بيئة الاختبار الافتراضية en
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Quran'), findsOneWidget);
-    expect(find.text('Adhkar'), findsOneWidget);
-    expect(find.text('My Prayer'), findsOneWidget);
+    // العربية افتراضية (SPEC §1)
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('القرآن'), findsOneWidget);
+    expect(find.text('الأذكار'), findsWidgets); // التبويب + اختصار الرئيسية
+    expect(find.text('صلاتي'), findsOneWidget);
   });
 }

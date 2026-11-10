@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/prefs/shared_preferences_provider.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/splash/presentation/splash_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale_provider.dart';
 import 'router.dart';
@@ -24,14 +25,45 @@ Locale _resolveLocale(Locale? deviceLocale, Iterable<Locale> supported) {
   return const Locale('ar');
 }
 
-/// جذر التطبيق: الترحيب أولاً، ثم الثيم + الترجمة + الراوتر.
-class YousufApp extends ConsumerWidget {
+/// شاشة البداية مفعّلة في التطبيق، وتُعطَّل في الاختبارات عبر التجاوز.
+final splashEnabledProvider = Provider<bool>((ref) => true);
+
+/// جذر التطبيق: شاشة البداية ثم الترحيب/الثيم والراوتر.
+class YousufApp extends ConsumerStatefulWidget {
   const YousufApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<YousufApp> createState() => _YousufAppState();
+}
+
+class _YousufAppState extends ConsumerState<YousufApp> {
+  bool? _splashDone;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!ref.read(splashEnabledProvider)) {
+      _splashDone = true;
+      return;
+    }
+    // شاشة البداية ≤ 1.5 ث (SPEC §7.1).
+    Future<void>.delayed(const Duration(milliseconds: 1400), () {
+      if (mounted) setState(() => _splashDone = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
     final onboarded = ref.watch(onboardingDoneProvider);
+
+    if (_splashDone != true) {
+      return const MaterialApp(
+        title: 'يوسف',
+        debugShowCheckedModeBanner: false,
+        home: SplashScreen(),
+      );
+    }
 
     if (!onboarded) {
       return MaterialApp(

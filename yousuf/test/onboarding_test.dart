@@ -28,6 +28,7 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          splashEnabledProvider.overrideWithValue(false),
           // قائمة صغيرة بدل الأصل الكبير: pumpAndSettle يعمل بزمن وهمي
           // فلا تكتمل قراءة الملفات الحقيقية (التحميل الحقيقي يُختبر في cities_test).
           citiesRepositoryProvider.overrideWith(

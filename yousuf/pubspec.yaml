@@ -58,6 +58,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -74,6 +75,7 @@ flutter:
   assets:
     - assets/db/cities.json
     - assets/db/content.sqlite
+    - assets/brand/
 
   # توليد ملفات الترجمة من lib/l10n (انظر l10n.yaml)
   generate: true
@@ -99,6 +101,17 @@ flutter:
     - family: Cinzel
       fonts:
         - asset: assets/fonts/Cinzel-Variable.ttf
+
+# توليد أيقونات النظام من أصول الهوية (tools/brand/extract_icons.py)
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/brand/icon_master_1024.png"
+  adaptive_icon_background: "#2F6F7A"
+  adaptive_icon_foreground: "assets/brand/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/brand/icon_monochrome.png"
+  remove_alpha_ios: true
+  min_sdk_android: 26
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

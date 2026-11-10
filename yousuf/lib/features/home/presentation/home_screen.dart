@@ -175,21 +175,41 @@ class _NextPrayerCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on_outlined,
-                  size: 16, color: Colors.white70),
-              const SizedBox(width: 4),
-              Text(
-                cityName,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: Colors.white70,
-                ),
+              // شعار يوسف الأبيض — من أصول الهوية
+              Image.asset(
+                'assets/brand/logo_white.png',
+                height: 26,
+                fit: BoxFit.contain,
               ),
               const Spacer(),
-              Text(
-                dateText,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: Colors.white70,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 14,
+                        color: Colors.white70,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        cityName,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    dateText,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: Colors.white60,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

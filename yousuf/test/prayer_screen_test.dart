@@ -16,17 +16,19 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          splashEnabledProvider.overrideWithValue(false),
+        ],
         child: const YousufApp(),
       ),
     );
     await tester.pumpAndSettle();
 
-    // الانتقال إلى تبويب صلاتي (لغة الاختبار الافتراضية en).
-    await tester.tap(find.text('My Prayer'));
+    // الانتقال إلى تبويب صلاتي (العربية افتراضية).
+    await tester.tap(find.text('صلاتي'));
     await tester.pumpAndSettle();
 
-    // الصلوات الستة بأسمائها العربية (الواجهة عربية دائماً للمحتوى الشرعي).
     for (final label in [
       'الفجر',
       'الشروق',
