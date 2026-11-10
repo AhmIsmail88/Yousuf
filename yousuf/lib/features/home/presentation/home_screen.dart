@@ -494,7 +494,7 @@ class _KhatmaCard extends ConsumerWidget {
           ),
           FilledButton.tonal(
             onPressed: () {
-              Navigator.of(context).push(
+              Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute<void>(
                   builder: (_) => MushafReaderScreen(initialPage: lastPage),
                 ),

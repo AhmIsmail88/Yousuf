@@ -26,7 +26,8 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
   }
 
   void _openPage(int page) {
-    Navigator.of(context).push(
+    // rootNavigator: القارئ ملء الشاشة بلا شريط التنقل السفلي
+    Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (_) => MushafReaderScreen(initialPage: page),
       ),

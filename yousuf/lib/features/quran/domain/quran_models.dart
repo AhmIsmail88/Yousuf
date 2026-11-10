@@ -27,12 +27,24 @@ class Surah {
 
   factory Surah.fromRow(Map<String, Object?> row) => Surah(
         id: row['id']! as int,
-        nameAr: row['name_ar']! as String,
+        nameAr: _cleanName(row['name_ar']! as String),
         nameEn: row['name_en']! as String,
         revelation: row['revelation']! as String,
         ayahCount: row['ayah_count']! as int,
         startPage: row['start_page']! as int,
       );
+
+  /// المصدر يسمّي السورة «سُورَةُ الفَاتِحَةِ» — نزيل البادئة للعرض.
+  static String _cleanName(String raw) {
+    final trimmed = raw.trim();
+    final withoutDiacritics =
+        trimmed.replaceAll(RegExp('[\u064B-\u0652\u0670]'), '');
+    if (withoutDiacritics.startsWith('سورة ')) {
+      final spaceIndex = trimmed.indexOf(' ');
+      if (spaceIndex > 0) return trimmed.substring(spaceIndex + 1).trim();
+    }
+    return trimmed;
+  }
 }
 
 /// آية من قاعدة المحتوى.
