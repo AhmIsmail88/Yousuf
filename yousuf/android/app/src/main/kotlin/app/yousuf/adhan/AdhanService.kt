@@ -1,217 +1,338 @@
 package app.yousuf.adhan
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import androidx.core.app.NotificationCompat
-import app.yousuf.MainActivity
-import kotlinx.coroutines.runBlocking
+import android.util.Log
+import java.io.File
 
 /**
- * خدمة الأذان: تشغيل في المقدمة (mediaPlayback) بصوت USAGE_ALARM،
- * إشعار فيه زر إيقاف، واحترام الوضع الصامت (SPEC §6، §9).
+ * خدمة الأذان: تشغيل في المقدمة (mediaPlayback) بصوت USAGE_ALARM مع إشعار
+ * فيه زر إيقاف (SPEC §6، §9).
+ *
+ * كل ما تحتاجه يصلها في الـ Intent (الصلاة، النوع، الوضع، الصوت) — لا قراءة
+ * إعدادات على الخيط الرئيسي. أول ما تفعله `startForeground` دائماً، ثم:
+ * - تطلب أولوية الصوت (AudioFocus)، فإن رُفضت (مكالمة/منبّه آخر) تكتفي بإشعار.
+ * - «تكبير فقط» يوقف الصوت بعد [TAKBIR_MS] بتلاشٍ هادئ.
+ * - تفقد الصوت عند بدء مكالمة فتتوقف فوراً.
+ * - إيقاف سهل: زر «إيقاف» في الإشعار، أو زر التشغيل (انطفاء الشاشة)، أو أحد
+ *   زرّي الصوت — كما في تطبيقات المنبّه.
+ *
+ * الأصوات: `adhan/<soundId>.mp3` ثم `.ogg`، وإن لم يوجد `adhan/placeholder.ogg`.
  */
 class AdhanService : Service() {
 
     companion object {
         const val ACTION_PLAY = "app.yousuf.adhan.PLAY"
         const val ACTION_STOP = "app.yousuf.adhan.STOP"
-        const val CHANNEL_ADHAN = "adhan"
-        const val CHANNEL_PRE = "pre_prayer"
-        private const val NOTIFICATION_ID = 7001
+        private const val TAG = "YousufAdhan"
         private const val MAX_PLAYBACK_MS = 5 * 60 * 1000L
-        private const val SILENT_FALLBACK_MS = 8_000L
+        private const val TAKBIR_MS = 20_000L
+        private const val FADE_MS = 2_000L
 
-        /** ينشئ قنوات الإشعار (SPEC §9) — تُستدعى من Application. */
-        fun createChannels(context: Context) {
-            val manager = context.getSystemService(NotificationManager::class.java) ?: return
-            val adhan = NotificationChannel(
-                CHANNEL_ADHAN,
-                "الأذان",
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply {
-                description = "تنبيه الصلاة — الصوت يُشغَّل من خدمة الأذان"
-                setSound(null, null)
-                enableVibration(true)
-            }
-            val prePrayer = NotificationChannel(
-                CHANNEL_PRE,
-                "قبل الصلاة",
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply {
-                description = "تنبيه قبل الصلاة بعدة دقائق"
-            }
-            manager.createNotificationChannels(listOf(adhan, prePrayer))
+        /** هل الأذان يُشغَّل الآن؟ */
+        @Volatile
+        var isPlaying: Boolean = false
+            private set
+
+        private val listeners = mutableSetOf<(Boolean) -> Unit>()
+        private val main = Handler(Looper.getMainLooper())
+
+        /** يسجّل مستمعاً لتغيّر حالة التشغيل (لقناة الأحداث إلى Dart). */
+        fun addListener(listener: (Boolean) -> Unit) {
+            main.post { listeners += listener }
         }
+
+        fun removeListener(listener: (Boolean) -> Unit) {
+            main.post { listeners -= listener }
+        }
+
+        private fun setPlaying(value: Boolean) {
+            if (isPlaying == value) return
+            isPlaying = value
+            main.post { listeners.toList().forEach { it(value) } }
+        }
+
+        /** مجلد الأصوات المحمَّلة من التطبيق (`<files>/adhan/<id>.mp3`). */
+        fun downloadedDir(context: Context): File = File(context.filesDir, "adhan")
+
+        /** الأصوات المتوفرة فعلاً: داخل الحزمة + ما حمّله المستخدم (بدون البديل المؤقت). */
+        fun availableSounds(context: Context): List<String> {
+            val bundled = runCatching { context.assets.list("adhan")?.toList() }
+                .getOrNull().orEmpty()
+            val downloaded = downloadedDir(context).listFiles()
+                ?.filter { it.isFile && it.length() > MIN_DOWNLOADED_BYTES }
+                ?.map { it.name }
+                .orEmpty()
+            return (bundled + downloaded)
+                .filter { it.endsWith(".mp3") || it.endsWith(".ogg") }
+                .map { it.substringBeforeLast('.') }
+                .filter { it != "placeholder" }
+                .distinct()
+        }
+
+        /** أصغر حجم مقبول لملف محمَّل — ما دونه تحميل ناقص. */
+        private const val MIN_DOWNLOADED_BYTES = 100_000L
+
+        /** القنوات (توافق قديم: تُستدعى من Application). */
+        fun createChannels(context: Context) = AdhanNotifications.createChannels(context)
     }
 
     private var player: MediaPlayer? = null
-    private val stopHandler = Handler(Looper.getMainLooper())
+    private val handler = Handler(Looper.getMainLooper())
+    private var focusRequest: AudioFocusRequest? = null
+    private var stopKeysRegistered = false
+    private var playStartedAt = 0L
+
+    /** زر التشغيل أو زرّا الصوت يوقفان الأذان (بعد ثانية من بدئه). */
+    private val stopKeys = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (player == null) return
+            if (System.currentTimeMillis() - playStartedAt < 1_000L) return
+            Log.i(TAG, "إيقاف الأذان بزر: ${intent.action}")
+            stopPlayback()
+        }
+    }
+
+    private fun registerStopKeys() {
+        if (stopKeysRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            // يُبثّ عند ضغط زرّي الصوت (غير موثّق رسمياً لكنه مستقر منذ سنوات).
+            addAction("android.media.VOLUME_CHANGED_ACTION")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(stopKeys, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(stopKeys, filter)
+        }
+        stopKeysRegistered = true
+    }
+
+    private fun unregisterStopKeys() {
+        if (!stopKeysRegistered) return
+        runCatching { unregisterReceiver(stopKeys) }
+        stopKeysRegistered = false
+    }
+
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS ||
+            change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+        ) {
+            // مكالمة واردة أو تطبيق آخر أخذ الصوت — نتوقف ولا نعود.
+            Log.i(TAG, "فُقدت أولوية الصوت ($change) — إيقاف الأذان")
+            stopPlayback()
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val prayer = intent?.getStringExtra("prayer") ?: "fajr"
+        val kind = intent?.getStringExtra("kind") ?: AdhanScheduler.KIND_ADHAN
+
+        // الإيقاف يصل دائماً عبر startService (زر الإشعار أو التطبيق)، فلا
+        // يحتاج startForeground.
         if (intent?.action == ACTION_STOP) {
             stopPlayback()
             return START_NOT_STICKY
         }
 
-        val prayer = intent?.getStringExtra("prayer") ?: "fajr"
-        val kind = intent?.getStringExtra("kind") ?: "adhan"
-        val config = runBlocking { AdhanPrefs.load(this@AdhanService) }
-        val mode = config?.prayerSounds?.get(prayer)?.get("mode") ?: "full"
-        val soundId = config?.prayerSounds?.get(prayer)?.get("sound") ?: "makkah"
+        // ثم دائماً أولاً: خدمة بُدئت بـ startForegroundService ولم تستدعِ
+        // startForeground تُسقط التطبيق، حتى لو كانت ستتوقف فوراً.
+        goForeground(prayer, kind)
 
-        if (kind != "test" && mode == "off") {
-            stopSelf()
+        val mode = intent?.getStringExtra("mode") ?: "full"
+        val sound = intent?.getStringExtra("sound") ?: "makkah"
+
+        stopPlayer()
+        if (!requestFocus()) {
+            AdhanNotifications.notifyAdhanSilently(this, prayer, "أثناء مكالمة — بلا صوت")
+            stopPlayback()
             return START_NOT_STICKY
         }
-
-        startForeground(
-            NOTIFICATION_ID,
-            buildNotification(prayer, kind, playing = false, config = config),
-        )
-
-        val shouldPlay = kind == "test" || mode == "full" || mode == "takbir"
-        val silentMode = isSilentMode()
-        val respectSilent = kind != "test" && config?.respectSilentMode == true
-
-        if (shouldPlay && !(respectSilent && silentMode) && tryPlay(soundId)) {
-            val manager = getSystemService(NotificationManager::class.java)
-            manager?.notify(
-                NOTIFICATION_ID,
-                buildNotification(prayer, kind, playing = true, config = config),
-            )
-        } else {
-            // بدون صوت (ملف غير متاح/صامت/إشعار فقط): إشعار ثم إغلاق هادئ.
-            notifyOnly(prayer, kind, config)
-            stopAfter(SILENT_FALLBACK_MS)
+        if (!tryPlay(sound)) {
+            AdhanNotifications.notifyAdhanSilently(this, prayer)
+            stopPlayback()
+            return START_NOT_STICKY
         }
+        playStartedAt = System.currentTimeMillis()
+        registerStopKeys()
+        scheduleStop(if (mode == "takbir") TAKBIR_MS else MAX_PLAYBACK_MS)
         return START_NOT_STICKY
     }
 
+    private fun goForeground(prayer: String, kind: String) {
+        val notification = AdhanNotifications.serviceNotification(this, prayer, kind)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                AdhanNotifications.ID_SERVICE,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
+            )
+        } else {
+            startForeground(AdhanNotifications.ID_SERVICE, notification)
+        }
+    }
+
+    private val attributes: AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .build()
+
+    private fun requestFocus(): Boolean {
+        val audio = getSystemService(AudioManager::class.java) ?: return true
+        if (AdhanNotifications.isInCall(this)) return false
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener(focusListener, handler)
+            .build()
+        focusRequest = request
+        return audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    }
+
+    private fun abandonFocus() {
+        val request = focusRequest ?: return
+        getSystemService(AudioManager::class.java)?.abandonAudioFocusRequest(request)
+        focusRequest = null
+    }
+
+    /** يحاول تشغيل صوت المؤذن (المحمَّل أولاً)، ثم البديل العام. */
     private fun tryPlay(soundId: String): Boolean {
-        // TODO(SPEC §4، §13): ملفات الأذان الثلاثة تُضاف بعد الحصول على الأذونات
-        // المكتوبة. حتى ذلك الحين: إشعار عالٍ بدلاً من الصوت.
-        val assetPath = "adhan/$soundId.mp3"
+        val downloaded = File(downloadedDir(this), "$soundId.mp3")
+        if (downloaded.isFile && downloaded.length() > MIN_DOWNLOADED_BYTES &&
+            playFile(downloaded)
+        ) {
+            return true
+        }
+        val candidates = listOf(
+            "adhan/$soundId.mp3",
+            "adhan/$soundId.ogg",
+            "adhan/placeholder.ogg",
+        )
+        for (path in candidates) {
+            if (playAsset(path)) return true
+        }
+        Log.w(TAG, "لا يوجد ملف أذان صالح في assets — إشعار فقط")
+        return false
+    }
+
+    private fun playFile(file: File): Boolean {
+        val mp = MediaPlayer()
         return try {
-            assets.openFd(assetPath).use { afd ->
-                val mp = MediaPlayer()
-                mp.setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build(),
-                )
-                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                mp.setOnCompletionListener { stopPlayback() }
-                mp.prepare()
-                mp.start()
-                player = mp
-                stopAfter(MAX_PLAYBACK_MS)
+            mp.setAudioAttributes(attributes)
+            mp.setDataSource(file.path)
+            mp.setVolume(1f, 1f)
+            mp.setOnCompletionListener { stopPlayback() }
+            mp.setOnErrorListener { _, what, extra ->
+                Log.w(TAG, "خطأ MediaPlayer what=$what extra=$extra")
+                stopPlayback()
                 true
             }
-        } catch (_: Exception) {
+            mp.prepare()
+            mp.start()
+            player = mp
+            setPlaying(true)
+            Log.i(TAG, "تشغيل الأذان المحمَّل ${file.name} (${mp.duration}ms)")
+            true
+        } catch (error: Exception) {
+            Log.w(TAG, "تعذر تشغيل ${file.name}: ${error.message}")
+            runCatching { mp.release() }
             false
         }
     }
 
-    private fun isSilentMode(): Boolean {
-        val audio = getSystemService(AudioManager::class.java) ?: return false
-        return audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
-    }
-
-    private fun buildNotification(
-        prayer: String,
-        kind: String,
-        playing: Boolean,
-        config: AdhanConfig?,
-    ): Notification {
-        val label = prayerLabel(prayer)
-        val channel = if (kind == "pre_prayer") CHANNEL_PRE else CHANNEL_ADHAN
-        val title = when (kind) {
-            "pre_prayer" -> "بعد ${config?.prePrayerAlertMinutes ?: 15} دقيقة: صلاة $label"
-            "test" -> "أذان تجريبي — صلاة $label"
-            else -> "حان الآن موعد صلاة $label"
+    private fun playAsset(assetPath: String): Boolean {
+        val mp = MediaPlayer()
+        return try {
+            mp.setAudioAttributes(attributes)
+            try {
+                assets.openFd(assetPath).use { afd ->
+                    mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                }
+            } catch (_: Exception) {
+                // الأصل مضغوط في APK — ننسخه إلى الكاش مرة واحدة.
+                val cached = File(cacheDir, assetPath.replace('/', '_'))
+                if (!cached.exists() || cached.length() == 0L) {
+                    assets.open(assetPath).use { input ->
+                        cached.outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+                mp.setDataSource(cached.path)
+            }
+            mp.setVolume(1f, 1f)
+            mp.setOnCompletionListener { stopPlayback() }
+            mp.setOnErrorListener { _, what, extra ->
+                Log.w(TAG, "خطأ MediaPlayer what=$what extra=$extra")
+                stopPlayback()
+                true
+            }
+            mp.prepare()
+            mp.start()
+            player = mp
+            setPlaying(true)
+            Log.i(TAG, "تشغيل الأذان من $assetPath (${mp.duration}ms)")
+            true
+        } catch (error: Exception) {
+            Log.w(TAG, "تعذر تشغيل $assetPath: ${error.message}")
+            runCatching { mp.release() }
+            false
         }
-        val openApp = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val stopIntent = PendingIntent.getService(
-            this,
-            1,
-            Intent(this, AdhanService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val builder = NotificationCompat.Builder(this, channel)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(title)
-            .setContentText("يوسف — رفيقك في الطاعة")
-            .setContentIntent(openApp)
-            .setAutoCancel(false)
-            .setOngoing(playing)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-        if (playing) {
-            builder.addAction(android.R.drawable.ic_media_pause, "إيقاف", stopIntent)
+    }
+
+    /** يوقف بعد [delayMs] مع تلاشٍ في آخر ثانيتين. */
+    private fun scheduleStop(delayMs: Long) {
+        handler.removeCallbacksAndMessages(null)
+        val fadeStart = (delayMs - FADE_MS).coerceAtLeast(0L)
+        handler.postDelayed({ fadeOut(steps = 10) }, fadeStart)
+    }
+
+    private fun fadeOut(steps: Int) {
+        val mp = player ?: return stopPlayback()
+        if (steps <= 0) {
+            stopPlayback()
+            return
         }
-        return builder.build()
+        val volume = steps / 10f
+        runCatching { mp.setVolume(volume, volume) }
+        handler.postDelayed({ fadeOut(steps - 1) }, FADE_MS / 10)
     }
 
-    private fun notifyOnly(prayer: String, kind: String, config: AdhanConfig?) {
-        val manager = getSystemService(NotificationManager::class.java) ?: return
-        manager.notify(
-            NOTIFICATION_ID + 1,
-            buildNotification(prayer, kind, playing = false, config = config),
-        )
-    }
-
-    private fun prayerLabel(prayer: String): String = when (prayer) {
-        "fajr" -> "الفجر"
-        "dhuhr" -> "الظهر"
-        "asr" -> "العصر"
-        "maghrib" -> "المغرب"
-        "isha" -> "العشاء"
-        else -> prayer
-    }
-
-    private fun stopAfter(delayMs: Long) {
-        stopHandler.removeCallbacksAndMessages(null)
-        stopHandler.postDelayed({ stopPlayback() }, delayMs)
+    private fun stopPlayer() {
+        handler.removeCallbacksAndMessages(null)
+        player?.let { mp ->
+            runCatching { mp.stop() }
+            runCatching { mp.release() }
+        }
+        player = null
     }
 
     private fun stopPlayback() {
-        try {
-            player?.stop()
-        } catch (_: Exception) {
-            // لم يبدأ التشغيل بعد — لا شيء.
-        }
-        player?.release()
-        player = null
-        stopHandler.removeCallbacksAndMessages(null)
+        unregisterStopKeys()
+        stopPlayer()
+        abandonFocus()
+        setPlaying(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
-        try {
-            player?.release()
-        } catch (_: Exception) {
-            // تجاهل
-        }
-        player = null
+        unregisterStopKeys()
+        stopPlayer()
+        abandonFocus()
+        setPlaying(false)
         super.onDestroy()
     }
 }

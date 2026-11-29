@@ -1,44 +1,48 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../prayer/domain/prayer_times_calculator.dart';
+import '../../../core/time/clock_providers.dart';
+import '../../../core/utils/quran_text.dart';
+import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/domain/prayer_times_models.dart';
 import '../../prayer/presentation/prayer_providers.dart';
 import '../../quran/presentation/quran_providers.dart';
 
-/// بيانات بطاقة الرئيسية: مواقيت اليوم + فجر الغد + آخر صفحة قراءة.
+/// بيانات بطاقة الرئيسية: مواقيت اليوم + فجر الغد.
+///
+/// تعتمد على [todayProvider] (تاريخ اليوم بتوقيت المدينة)، فتُعاد حساباً
+/// تلقائياً بعد منتصف الليل حتى لو بقي التطبيق مفتوحاً.
 class HomeData {
   const HomeData({
-    required this.cityName,
+    required this.settings,
+    required this.date,
     required this.today,
     required this.tomorrowFajr,
-    required this.lastPage,
   });
 
-  final String cityName;
+  final PrayerSettings settings;
+
+  /// تاريخ اليوم بتوقيت الموقع.
+  final DateTime date;
   final PrayerTimesDay today;
   final String tomorrowFajr;
-  final int lastPage;
+
+  PrayerLocation get location => settings.location;
+
+  /// إزاحة الهجري المختارة (−2..+2).
+  int get hijriOffsetDays => settings.hijriOffsetDays;
 }
 
 final homeDataProvider = FutureProvider<HomeData>((ref) async {
   final settings = await ref.watch(prayerSettingsProvider.future);
-  final lastPage = await ref.watch(lastReadPageProvider.future);
-  final now = DateTime.now();
-
-  PrayerTimesDay forDate(DateTime date) => PrayerTimesCalculator.forDate(
-        location: settings.location,
-        date: date,
-        method: settings.method,
-        madhab: settings.madhab,
-        highLatRule: settings.highLatRule,
-        adjustments: settings.adjustments,
-      );
-
+  final today = ref.watch(todayProvider);
   return HomeData(
-    cityName: settings.location.cityName ?? 'الرياض',
-    today: forDate(now),
-    tomorrowFajr: forDate(DateTime(now.year, now.month, now.day + 1)).fajr,
-    lastPage: lastPage,
+    settings: settings,
+    date: today,
+    today: timesFor(settings, today),
+    tomorrowFajr: timesFor(
+      settings,
+      DateTime(today.year, today.month, today.day + 1),
+    ).fajr,
   );
 });
 
@@ -56,17 +60,16 @@ const _verseOfDay = <(int, int)>[
   (3, 200),
 ];
 
-typedef VerseOfDay = ({
-  int surahId,
-  int number,
-  String text,
-  String surahName,
-});
+typedef VerseOfDay = ({int surahId, int number, String text, String surahName});
 
 final verseOfDayProvider = FutureProvider<VerseOfDay?>((ref) async {
   final repository = await ref.watch(quranRepositoryProvider.future);
-  final now = DateTime.now();
-  final dayOfYear = now.difference(DateTime(now.year)).inDays;
+  final today = ref.watch(todayProvider);
+  final dayOfYear = DateTime.utc(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(DateTime.utc(today.year)).inDays;
   final pick = _verseOfDay[dayOfYear % _verseOfDay.length];
   final ayah = repository.ayahOf(pick.$1, pick.$2);
   if (ayah == null) return null;
@@ -74,7 +77,9 @@ final verseOfDayProvider = FutureProvider<VerseOfDay?>((ref) async {
   return (
     surahId: pick.$1,
     number: pick.$2,
-    text: ayah.text,
+    text: displayQuranText(
+      ayahTextForSharing(ayah.text, surahId: pick.$1, number: pick.$2),
+    ),
     surahName: surah?.nameAr ?? '',
   );
 });

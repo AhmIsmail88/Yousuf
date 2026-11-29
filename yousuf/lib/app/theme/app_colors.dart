@@ -12,7 +12,9 @@ class AppColors {
   static const Color deepTeal = Color(0xFF2F6F7A); // فيروزي عميق — الأساسي
 
   // ألوان مشتقة لازمة للواجهة وليست في اللوحة الأصلية — تُراجع مع التصميم.
-  static const Color ink = Color(0xFF1C3B42); // نص أساسي (مشتق من الفيروزي العميق)
+  static const Color ink = Color(
+    0xFF1C3B42,
+  ); // نص أساسي (مشتق من الفيروزي العميق)
   static const Color inkSoft = Color(0xFF5B7076); // نص ثانوي
   static const Color darkBackground = Color(0xFF10262C); // خلفية الوضع الداكن
   static const Color darkSurface = Color(0xFF16343C); // سطح الوضع الداكن

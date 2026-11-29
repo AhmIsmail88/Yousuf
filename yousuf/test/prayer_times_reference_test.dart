@@ -37,13 +37,14 @@ void _expectClose(
 ) {
   reference.forEach((prayer, expected) {
     final value = actual[prayer]!;
-    final diff = (TimeFormat.minutesOfDay(value) -
-            TimeFormat.minutesOfDay(expected))
-        .abs();
+    final diff =
+        (TimeFormat.minutesOfDay(value) - TimeFormat.minutesOfDay(expected))
+            .abs();
     expect(
       diff <= 2,
       isTrue,
-      reason: '$city / $prayer: المحسوب $value والمرجع $expected '
+      reason:
+          '$city / $prayer: المحسوب $value والمرجع $expected '
           '(فرق $diff دقيقة) — راجع الطريقة أو القيم المرجعية',
     );
   });
@@ -72,8 +73,7 @@ void main() {
       location: PrayerLocation.riyadh,
       date: DateTime(2027, 3, 15),
     );
-    final diff =
-        TimeFormat.minutesBetween(day.maghrib, day.isha);
+    final diff = TimeFormat.minutesBetween(day.maghrib, day.isha);
     expect(diff, 90);
   });
 
@@ -103,14 +103,8 @@ void main() {
       date: DateTime(2026, 11, 10),
       adjustments: const PrayerAdjustments(fajr: 5, isha: -3),
     );
-    expect(
-      TimeFormat.minutesBetween(base.fajr, adjusted.fajr),
-      5,
-    );
-    expect(
-      TimeFormat.minutesBetween(base.isha, adjusted.isha),
-      -3,
-    );
+    expect(TimeFormat.minutesBetween(base.fajr, adjusted.fajr), 5);
+    expect(TimeFormat.minutesBetween(base.isha, adjusted.isha), -3);
   });
 
   test('منتصف الليل والثلث الأخير داخل ليل المغرب→الفجر', () {
@@ -121,10 +115,10 @@ void main() {
     final maghrib = TimeFormat.minutesOfDay(day.maghrib);
     // الليل يعبر منتصف الليل، فنقيس الإزاحة دورياً من المغرب.
     int nightOffset(int minutes) => (minutes - maghrib) % (24 * 60);
-    final middle =
-        nightOffset(TimeFormat.minutesOfDay(day.middleOfTheNight!));
-    final lastThird =
-        nightOffset(TimeFormat.minutesOfDay(day.lastThirdOfTheNight!));
+    final middle = nightOffset(TimeFormat.minutesOfDay(day.middleOfTheNight!));
+    final lastThird = nightOffset(
+      TimeFormat.minutesOfDay(day.lastThirdOfTheNight!),
+    );
     expect(middle, greaterThan(0));
     expect(lastThird, greaterThan(middle)); // الثلث الأخير بعد المنتصف
     expect(lastThird, lessThan(12 * 60)); // وما زال داخل الليل

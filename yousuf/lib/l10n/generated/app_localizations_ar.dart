@@ -28,5 +28,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabPrayer => 'صلاتي';
 
   @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
   String get sectionComingSoon => 'هذا القسم قيد التجهيز';
 }

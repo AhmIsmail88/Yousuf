@@ -25,8 +25,9 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           splashEnabledProvider.overrideWithValue(false),
           // تجنّب plugins غير المتاحة في بيئة الاختبار.
-          prayerSettingsProvider
-              .overrideWith((ref) async => const PrayerSettings()),
+          prayerSettingsProvider.overrideWith(
+            (ref) async => const PrayerSettings(),
+          ),
           lastReadPageProvider.overrideWith((ref) async => 1),
           contentDbProvider.overrideWith(
             (ref) async => ContentDb.openFile('assets/db/content.sqlite'),

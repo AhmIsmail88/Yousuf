@@ -1,48 +1,107 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
+# ─── يوسف — ما لا يُرفع إلى GitHub ───────────────────────────────────────
 
-# IntelliJ related
+# Android / Gradle
+.gradle/
+**/android/.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
 *.iml
-*.ipr
-*.iws
-.idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# Flutter / Dart
 .dart_tool/
-.flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
-/build/
-/coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/ios/Pods/
 
-# Symbolication related
-app.*.symbols
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+dist/
 
-# Obfuscation related
-app.*.map.json
+# OS / المحررات
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
 
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+# سجلات ومؤقتات
+*.log
+*.tmp
+*.bak
 
-# Widget Preview related
-.widget_preview/
+# أسرار ومفاتيح التوقيع — لا تُرفع أبداً
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+credentials.json
+token.json
+client_secret*.json
+service-account*.json
+secrets.json
+.pypirc
+.netrc
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+
+# قواعد بيانات محلية — عدا ما يحتاجه بناء التطبيق
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+# قاعدة المحتوى المشحونة داخل التطبيق (القرآن، الأذكار، المدن…): لازمة للبناء.
+!/assets/db/content.sqlite
+# مصدر «حصن المسلم» (asellam/HisnElMuslim — MIT) لإعادة بناء الأذكار.
+!/tools/content_builder/sources/hisn_sellam/hisn_almuslim.sqlite
+
+# ناتج أدوات المحتوى: الكتب والتفاسير والحديث تُنشر على Hugging Face
+# (datasets/Ahm20/*) ويُنزّلها التطبيق من هناك. بعضها منشور بإذن أصحاب
+# الحقوق لتطبيق يوسف وحده (الرحيق المختوم، كتب «الإسلام والغرب») فلا يُعاد
+# توزيعه هنا. تبقى فهارس catalog.json (البصمات والأحجام) لأن الاختبارات تقرؤها.
+/tools/content_builder/out/*
+!/tools/content_builder/out/library_books/
+!/tools/content_builder/out/quran_extras/
+!/tools/content_builder/out/hadith_books/
+!/tools/content_builder/out/sources_checksums.json
+/tools/content_builder/out/library_books/*
+!/tools/content_builder/out/library_books/catalog.json
+/tools/content_builder/out/quran_extras/*
+!/tools/content_builder/out/quran_extras/catalog.json
+/tools/content_builder/out/hadith_books/*
+!/tools/content_builder/out/hadith_books/catalog.json
+
+
+# Added by GitHub Uploader
+/tools/content_builder/sources/hisn_sellam/hisn_almuslim.sqlite
+/assets/db/content.sqlite

@@ -49,6 +49,14 @@ dependencies:
   collection: ^1.19.1
   just_audio: ^0.10.6
   http: ^1.6.0
+  hijri: ^3.0.1
+  share_plus: ^13.3.1
+  crypto: ^3.0.6
+  just_audio_background: ^0.0.1-beta.17
+  whisper_ggml: ^2.9.0
+  record: ^7.2.0
+  video_player: ^2.14.1
+  pdfrx: 2.6.6
 
 dev_dependencies:
   flutter_test:
@@ -77,6 +85,12 @@ flutter:
   assets:
     - assets/db/cities.json
     - assets/db/content.sqlite
+    - assets/db/content.version
+    - assets/audio/recitations.json
+    - assets/audio/recitation_timings.json
+    - assets/l10n/
+    - assets/kids/
+    - assets/library/
     - assets/brand/
 
   # توليد ملفات الترجمة من lib/l10n (انظر l10n.yaml)
@@ -89,6 +103,12 @@ flutter:
         - asset: assets/fonts/Amiri-Regular.ttf
         - asset: assets/fonts/Amiri-Bold.ttf
           weight: 700
+    # خط مجمع الملك فهد (KFGQPC HAFS Uthmanic Script 1.001، الموقَّع رقمياً)
+    # بالنسخة التي يرسم بها Tanzil نصه العثماني (tanzil.net/fonts/hafs/hafs.otf).
+    # يُوزَّع دون تعديل (شرط رخصة المجمع).
+    - family: Hafs
+      fonts:
+        - asset: assets/fonts/KFGQPC-HafsUthmanic.otf
     # IBM Plex Sans Arabic — الواجهة
     - family: IBM Plex Sans Arabic
       fonts:
@@ -141,3 +161,9 @@ flutter_launcher_icons:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# نسخة محلية من whisper_ggml (MIT) برقعة صغيرة في main.cpp: سياق مُرمِّز
+# بطول المقطع الفعلي حين `speedUp` — التسميع الحي أسرع عدة مرات.
+dependency_overrides:
+  whisper_ggml:
+    path: packages/whisper_ggml

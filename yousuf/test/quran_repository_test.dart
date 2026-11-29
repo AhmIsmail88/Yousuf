@@ -12,8 +12,11 @@ void main() {
 
   setUpAll(() {
     final path = File('assets/db/content.sqlite').absolute.path;
-    expect(File(path).existsSync(), isTrue,
-        reason: 'شغّل tools/content_builder/build.py أولاً');
+    expect(
+      File(path).existsSync(),
+      isTrue,
+      reason: 'شغّل tools/content_builder/build.py أولاً',
+    );
     content = ContentDb.openFile(path);
     repository = QuranRepository(content);
   });
@@ -74,5 +77,27 @@ void main() {
     expect(repository.search('"'), isEmpty);
     expect(repository.search('  '), isEmpty);
     expect(repository.search('*'), isEmpty);
+  });
+
+  test('بدايات الأجزاء: ٣٠ جزءاً تبدأ من الصفحة ١ وتنتهي عند الجزء ٣٠', () {
+    final juzStarts = repository.juzStarts();
+    expect(juzStarts.length, 30);
+    expect(juzStarts.first.juz, 1);
+    expect(juzStarts.first.page, 1);
+    expect(juzStarts.last.juz, 30);
+    expect(
+      juzStarts.last.page,
+      582,
+    ); // الجزء ٣٠ يبدأ من صفحة ٥٨٢ في مصحف المدينة
+    // الصفحات تتزايد مع الأجزاء.
+    for (var i = 1; i < juzStarts.length; i++) {
+      expect(juzStarts[i].page, greaterThan(juzStarts[i - 1].page));
+    }
+  });
+
+  test('آيات القرآن بلا BOM في أول آية', () {
+    final fatiha = repository.ayatOfSurah(1).first;
+    expect(fatiha.text.startsWith('\uFEFF'), isFalse);
+    expect(fatiha.text.startsWith('بِسْمِ'), isTrue);
   });
 }

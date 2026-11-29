@@ -89,20 +89,36 @@ class PrayerTimesCalculator {
         adhan.CalculationMethodParameters.muslimWorldLeague(),
       CalculationMethod.isna =>
         adhan.CalculationMethodParameters.northAmerica(),
-      CalculationMethod.karachi =>
-        adhan.CalculationMethodParameters.karachi(),
+      CalculationMethod.karachi => adhan.CalculationMethodParameters.karachi(),
       CalculationMethod.kuwait => adhan.CalculationMethodParameters.kuwait(),
       CalculationMethod.qatar => adhan.CalculationMethodParameters.qatar(),
       CalculationMethod.dubai => adhan.CalculationMethodParameters.dubai(),
       CalculationMethod.singapore =>
         adhan.CalculationMethodParameters.singapore(),
       CalculationMethod.turkey => adhan.CalculationMethodParameters.turkiye(),
-      CalculationMethod.tehran => adhan.CalculationMethodParameters.tehran(),
-      CalculationMethod.custom => adhan.CalculationMethodParameters.other(),
+      // مطابق لـ Kotlin (PrayerCalc.parameters): OTHER بزاويتي ١٧٫٧° و١٤°.
+      CalculationMethod.tehran =>
+        adhan.CalculationMethodParameters.other()
+          ..fajrAngle = 17.7
+          ..ishaAngle = 14.0,
+      // طرق الدول بزواياها الرسمية كما في adhan_dart (ومطابقها في Kotlin
+      // PrayerCalc.parameters — اختبار التطابق يضمن الفرق صفر).
+      CalculationMethod.algeria => adhan.CalculationMethodParameters.algerian(),
+      CalculationMethod.tunisia => adhan.CalculationMethodParameters.tunisia(),
+      CalculationMethod.morocco => adhan.CalculationMethodParameters.morocco(),
+      CalculationMethod.jordan => adhan.CalculationMethodParameters.jordan(),
+      CalculationMethod.gulf => adhan.CalculationMethodParameters.gulfRegion(),
+      CalculationMethod.france => adhan.CalculationMethodParameters.france(),
+      CalculationMethod.russia => adhan.CalculationMethodParameters.russia(),
+      CalculationMethod.indonesia =>
+        adhan.CalculationMethodParameters.indonesian(),
+      CalculationMethod.portugal =>
+        adhan.CalculationMethodParameters.portugal(),
     };
 
-    parameters.madhab =
-        madhab == AsrMadhab.hanafi ? adhan.Madhab.hanafi : adhan.Madhab.shafi;
+    parameters.madhab = madhab == AsrMadhab.hanafi
+        ? adhan.Madhab.hanafi
+        : adhan.Madhab.shafi;
     parameters.highLatitudeRule = switch (highLatRule) {
       HighLatRule.middleOfTheNight => adhan.HighLatitudeRule.middleOfTheNight,
       HighLatRule.seventhOfTheNight => adhan.HighLatitudeRule.seventhOfTheNight,

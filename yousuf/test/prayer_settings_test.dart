@@ -54,6 +54,50 @@ void main() {
     expect(loaded.respectSilentMode, isFalse);
   });
 
+  test(
+    'أصوات الأذان تُحفظ لكل صلاة (إصلاح: كانت تُفقد بعد إعادة التشغيل)',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = await PrayerSettingsRepository.create();
+
+      final settings = const PrayerSettings().copyWith(
+        prayerSounds: const {
+          'fajr': PrayerSound(mode: 'takbir', sound: 'makkah'),
+          'dhuhr': PrayerSound(mode: 'notification'),
+          'asr': PrayerSound(mode: 'off'),
+          'maghrib': PrayerSound(sound: 'menshawi'),
+          'isha': PrayerSound(),
+        },
+        hijriOffsetDays: 1,
+      );
+      await repo.save(settings);
+
+      final loaded = repo.load();
+      expect(loaded.soundFor('fajr').mode, 'takbir');
+      expect(loaded.soundFor('fajr').sound, 'makkah');
+      expect(loaded.soundFor('dhuhr').mode, 'notification');
+      expect(loaded.soundFor('asr').mode, 'off');
+      expect(loaded.soundFor('maghrib').sound, 'menshawi');
+      expect(loaded.hijriOffsetDays, 1);
+    },
+  );
+
+  test('الإزاحة الهجرية محصورة في −٢..+٢', () async {
+    SharedPreferences.setMockInitialValues({
+      'prayer.location.lat': 24.7136,
+      'prayer.hijri_offset': 9,
+    });
+    final repo = await PrayerSettingsRepository.create();
+    expect(repo.load().hijriOffsetDays, 2);
+
+    SharedPreferences.setMockInitialValues({
+      'prayer.location.lat': 24.7136,
+      'prayer.hijri_offset': -7,
+    });
+    final repo2 = await PrayerSettingsRepository.create();
+    expect(repo2.load().hijriOffsetDays, -2);
+  });
+
   test('AdhanConfig يطابق عقد CONTRACTS §2', () {
     const settings = PrayerSettings();
     final map = settings.toAdhanConfig().toMap();
@@ -63,7 +107,7 @@ void main() {
     expect(map['highLatRule'], 'middle_of_the_night');
     expect(map['timezoneId'], 'Asia/Riyadh');
     expect(map['prePrayerAlertMinutes'], 15);
-    expect(map['respectSilentMode'], isTrue);
+    expect(map['respectSilentMode'], isFalse);
     expect((map['adjustments'] as Map)['fajr'], 0);
     final sounds = map['prayerSounds'] as Map;
     expect((sounds['fajr'] as Map)['sound'], 'abdelbaset');

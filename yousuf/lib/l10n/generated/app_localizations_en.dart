@@ -28,5 +28,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPrayer => 'My Prayer';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
   String get sectionComingSoon => 'This section is coming soon';
 }

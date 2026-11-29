@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../../../features/prayer/domain/prayer_times_models.dart';
+
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -31,22 +32,39 @@ class City {
   final int population;
 
   factory City.fromJson(Map<String, dynamic> json) => City(
-        id: (json['id'] as num).toInt(),
-        nameAr: json['ar'] as String,
-        nameEn: json['en'] as String,
-        countryCode: json['cc'] as String,
-        latitude: (json['lat'] as num).toDouble(),
-        longitude: (json['lng'] as num).toDouble(),
-        timezoneId: json['tz'] as String,
-        population: (json['pop'] as num).toInt(),
-      );
+    id: (json['id'] as num).toInt(),
+    nameAr: json['ar'] as String,
+    nameEn: json['en'] as String,
+    countryCode: json['cc'] as String,
+    latitude: (json['lat'] as num).toDouble(),
+    longitude: (json['lng'] as num).toDouble(),
+    timezoneId: json['tz'] as String,
+    population: (json['pop'] as num).toInt(),
+  );
+
+  /// اسم المدينة بلغة الواجهة.
+  String name({required bool arabic}) => arabic ? nameAr : nameEn;
 
   PrayerLocation toPrayerLocation() => PrayerLocation(
-        latitude: latitude,
-        longitude: longitude,
-        timezoneId: timezoneId,
-        cityName: nameAr,
-      );
+    latitude: latitude,
+    longitude: longitude,
+    timezoneId: timezoneId,
+    cityName: nameAr,
+    cityNameEn: nameEn,
+  );
+
+  /// موقع بإحداثيات الجهاز الفعلية، مع اسم ومنطقة زمنية أقرب مدينة.
+  ///
+  /// المواقيت تُحسب من الإحداثيات نفسها لا من مركز المدينة — مهم للقرى
+  /// والمناطق البعيدة عن أقرب مدينة في القاعدة.
+  PrayerLocation atCoordinates(double lat, double lng) => PrayerLocation(
+    latitude: lat,
+    longitude: lng,
+    timezoneId: timezoneId,
+    cityName: nameAr,
+    cityNameEn: nameEn,
+    fromGps: true,
+  );
 }
 
 /// مستودع المدن: بحث عربي/لاتيني وأقرب مدينة لإحداثيات.
@@ -77,7 +95,8 @@ class CitiesRepository {
     var bestDistance = double.infinity;
     for (final city in cities) {
       final dLat = (city.latitude - latitude) * 111.0;
-      final dLng = (city.longitude - longitude) *
+      final dLng =
+          (city.longitude - longitude) *
           111.0 *
           math.cos((city.latitude + latitude) / 2 * math.pi / 180.0);
       final distance = dLat * dLat + dLng * dLng;
@@ -124,9 +143,26 @@ CalculationMethod defaultMethodForCountry(String countryCode) {
     case 'IR':
       return CalculationMethod.tehran;
     case 'SG':
-    case 'MY':
-    case 'ID':
+    case 'MY': // JAKIM: الزاويتان نفسهما (٢٠°/١٨°)
       return CalculationMethod.singapore;
+    case 'ID':
+      return CalculationMethod.indonesia;
+    case 'DZ':
+      return CalculationMethod.algeria;
+    case 'TN':
+      return CalculationMethod.tunisia;
+    case 'MA':
+      return CalculationMethod.morocco;
+    case 'JO':
+      return CalculationMethod.jordan;
+    case 'OM':
+      return CalculationMethod.gulf;
+    case 'FR':
+      return CalculationMethod.france;
+    case 'RU':
+      return CalculationMethod.russia;
+    case 'PT':
+      return CalculationMethod.portugal;
     case 'PK':
     case 'IN':
     case 'BD':

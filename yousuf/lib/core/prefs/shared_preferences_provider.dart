@@ -21,5 +21,6 @@ class OnboardingDoneNotifier extends Notifier<bool> {
   }
 }
 
-final onboardingDoneProvider =
-    NotifierProvider<OnboardingDoneNotifier, bool>(OnboardingDoneNotifier.new);
+final onboardingDoneProvider = NotifierProvider<OnboardingDoneNotifier, bool>(
+  OnboardingDoneNotifier.new,
+);

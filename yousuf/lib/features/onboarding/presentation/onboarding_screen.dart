@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 
 import 'package:yousuf/app/locale_provider.dart';
-import 'package:yousuf/app/theme/app_colors.dart';
+import 'package:yousuf/core/l10n/tr.dart';
 import 'package:yousuf/core/platform/adhan_channel.dart';
 import 'package:yousuf/core/prefs/shared_preferences_provider.dart';
 import 'package:yousuf/l10n/generated/app_localizations.dart';
 
 import '../../cities/data/cities_repository.dart';
+import '../../cities/data/device_location.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
+import '../../prayer/domain/adhan_sounds.dart';
 import '../../prayer/domain/prayer_times_models.dart';
+import '../../prayer/presentation/adhan_readiness.dart';
+import '../../prayer/presentation/prayer_providers.dart';
 
 /// شاشة الترحيب — 5 خطوات (SPEC §7.1): اللغة، المدينة، طريقة الحساب،
 /// صوت الأذان، وجاهزية الأذان مع تجربة.
@@ -31,10 +33,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Locale _locale = const Locale('ar');
   City? _city;
+
+  /// الموقع المختار: مركز المدينة، أو إحداثيات الجهاز إن استُخدم GPS.
+  PrayerLocation? _location;
   CalculationMethod _method = CalculationMethod.ummAlQura;
   AsrMadhab _madhab = AsrMadhab.shafi;
   String _soundId = 'makkah';
-  AdhanStatus? _status;
+  List<String> _availableSounds = const [];
   bool _locating = false;
   bool _finishing = false;
 
@@ -42,7 +47,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void initState() {
     super.initState();
     _locale = ref.read(localeProvider) ?? const Locale('ar');
-    _refreshStatus();
+    _loadSounds();
   }
 
   @override
@@ -52,98 +57,84 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _refreshStatus() async {
+  Future<void> _loadSounds() async {
     if (!AdhanChannel.isSupported) return;
     try {
       final status = await AdhanChannel().status();
-      if (mounted) setState(() => _status = status);
+      if (mounted) setState(() => _availableSounds = status.availableSounds);
     } catch (_) {
-      // على المنصات غير المدعومة تبقى الحالة فارغة.
+      // على المنصات غير المدعومة تبقى القائمة فارغة (الافتراضي فقط).
     }
   }
 
-  void _selectCity(City city) {
+  void _selectCity(City city, {PrayerLocation? location}) {
     setState(() {
       _city = city;
+      _location = location ?? city.toPrayerLocation();
       _method = defaultMethodForCountry(city.countryCode);
     });
   }
 
   Future<void> _locate() async {
     setState(() => _locating = true);
-    try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        _snack('لم يُسمح بالوصول للموقع — اختر مدينتك يدوياً');
-        return;
-      }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 25),
-        ),
+    final result = await locateDeviceFromWidget(ref);
+    if (!mounted) return;
+    setState(() => _locating = false);
+    if (!result.ok) {
+      _snack(
+        result.failure == LocateFailure.denied
+            ? context.tr(
+                'لم يُسمح بالوصول للموقع — اختر مدينتك يدوياً',
+                'Location access denied — pick your city manually',
+              )
+            : context.tr(
+                'تعذر تحديد الموقع — اختر مدينتك يدوياً',
+                'Could not get your location — pick your city manually',
+              ),
       );
-      final repository = await ref.read(citiesRepositoryProvider.future);
-      _selectCity(repository.nearest(position.latitude, position.longitude));
-      _snack('تم تحديد أقرب مدينة: ${_city?.nameAr}');
-    } catch (_) {
-      _snack('تعذر تحديد الموقع — اختر مدينتك يدوياً');
-    } finally {
-      if (mounted) setState(() => _locating = false);
+      return;
     }
-  }
-
-  Future<void> _requestNotifications() async {
-    try {
-      final plugin = FlutterLocalNotificationsPlugin();
-      await plugin
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
-          ?.requestNotificationsPermission();
-    } catch (_) {
-      _snack('افتح إعدادات الإشعارات يدوياً');
-    }
-    await _refreshStatus();
-  }
-
-  Future<void> _testAdhan() async {
-    final schedule = await AdhanChannel().testAdhanIn(30);
+    _selectCity(result.city!, location: result.location);
     _snack(
-      schedule.scheduled > 0
-          ? 'سيُشغَّل الأذان التجريبي بعد 30 ثانية — أغلق التطبيق وانتظر'
-          : 'المحرك غير متاح على هذه المنصة',
+      context.tr(
+        'تم تحديد موقعك (قرب ${result.city!.nameAr})',
+        'Location set (near ${result.city!.nameEn})',
+      ),
     );
   }
 
   Future<void> _finish() async {
-    final city = _city;
-    if (city == null || _finishing) return;
+    final location = _location;
+    if (location == null || _finishing) return;
     setState(() => _finishing = true);
 
-    final repository = PrayerSettingsRepository(ref.read(sharedPreferencesProvider));
+    // الفجر يحتفظ بصوته الافتراضي المختلف (SPEC §8)، والمختار لبقية الصلوات.
     final settings = PrayerSettings(
-      location: city.toPrayerLocation(),
+      location: location,
       method: _method,
       madhab: _madhab,
       prayerSounds: {
-        for (final prayer in const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
+        'fajr': PrayerSound.defaults['fajr']!,
+        for (final prayer in const ['dhuhr', 'asr', 'maghrib', 'isha'])
           prayer: PrayerSound(sound: _soundId),
       },
     );
 
-    await repository.save(settings);
-    await repository.applyToEngine(settings);
-    ref.read(localeProvider.notifier).select(_locale);
-    ref.read(onboardingDoneProvider.notifier).complete();
+    try {
+      await ref.read(prayerSettingsControllerProvider).save(settings);
+      ref.read(localeProvider.notifier).select(_locale);
+      ref.read(onboardingDoneProvider.notifier).complete();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _finishing = false);
+      _snack(context.tr('تعذر الحفظ: $error', 'Could not save: $error'));
+    }
   }
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _next() {
@@ -158,13 +149,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   bool get _canProceed => switch (_index) {
-        1 => _city != null,
-        _ => true,
-      };
+    1 => _location != null,
+    _ => true,
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -185,6 +177,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   _CityStep(
                     search: _search,
                     selected: _city,
+                    fromGps: _location?.fromGps ?? false,
                     locating: _locating,
                     onLocate: _locate,
                     onSelect: _selectCity,
@@ -196,21 +189,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onMadhab: (madhab) => setState(() => _madhab = madhab),
                   ),
                   _SoundStep(
-                    soundId: _soundId,
+                    soundId: effectiveAdhanSound(_soundId, _availableSounds),
+                    available: _availableSounds,
                     onSelect: (id) => setState(() => _soundId = id),
                   ),
-                  _ReadinessStep(
-                    status: _status,
-                    supported: AdhanChannel.isSupported,
-                    onRequestNotifications: _requestNotifications,
-                    onRequestExactAlarm: () async {
-                      await AdhanChannel().requestExactAlarm();
-                      await _refreshStatus();
-                    },
-                    onOpenBatterySettings: () async {
-                      await AdhanChannel().openBatterySettings();
-                    },
-                    onTest: _testAdhan,
+                  _StepScaffold(
+                    title: context.tr('جاهزية الأذان', 'Adhan readiness'),
+                    subtitle: context.tr(
+                      'خطوات بسيطة تضمن ألا يفوتك الأذان',
+                      'A few steps so you never miss the adhan',
+                    ),
+                    child: const SingleChildScrollView(
+                      child: AdhanReadinessPanel(dense: false),
+                    ),
                   ),
                 ],
               ),
@@ -225,7 +216,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         duration: const Duration(milliseconds: 250),
                         curve: Curves.easeOut,
                       ),
-                      child: const Text('السابق'),
+                      child: Text(context.tr('السابق', 'Back')),
                     ),
                   const Spacer(),
                   Row(
@@ -237,8 +228,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             color: i == _index
-                                ? AppColors.deepTeal
-                                : AppColors.shadow,
+                                ? scheme.primary
+                                : scheme.outlineVariant,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -248,7 +239,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   FilledButton(
                     onPressed: _canProceed && !_finishing ? _next : null,
                     child: Text(
-                      _index == _steps - 1 ? 'ابدأ' : 'التالي',
+                      _index == _steps - 1
+                          ? context.tr('ابدأ', 'Start')
+                          : context.tr('التالي', 'Next'),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -259,9 +252,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 l10n.tagline,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.inkSoft,
-                    ),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
           ],
@@ -316,23 +308,43 @@ class _LanguageStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _StepScaffold(
-      title: 'أهلاً بك في يوسف',
-      subtitle: 'رفيقك في الطاعة — اختر لغة الواجهة',
-      child: Column(
+      title: context.tr('أهلاً بك في يوسف', 'Welcome to Yousuf'),
+      subtitle: context.tr(
+        'رفيقك في الطاعة — اختر لغة الواجهة',
+        'Your companion in worship — choose the interface language',
+      ),
+      child: ListView(
         children: [
           _ChoiceCard(
             title: 'العربية',
-            subtitle: 'الواجهة الافتراضية مع دعم RTL كامل',
+            subtitle: 'الواجهة الافتراضية مع دعم كامل للعربية',
             selected: selected.languageCode == 'ar',
             onTap: () => onSelect(const Locale('ar')),
           ),
           const SizedBox(height: 12),
           _ChoiceCard(
             title: 'English',
-            subtitle: 'English interface (Arabic content stays Arabic)',
+            subtitle: 'English interface (Quran and adhkar stay in Arabic)',
             selected: selected.languageCode == 'en',
             onTap: () => onSelect(const Locale('en')),
           ),
+          for (final (code, title, subtitle) in const [
+            ('tr', 'Türkçe', "Türkçe arayüz (Kur'an ve zikirler Arapça kalır)"),
+            ('ur', 'اردو', 'اردو انٹرفیس (قرآن اور اذکار عربی میں رہتے ہیں)'),
+            (
+              'de',
+              'Deutsch',
+              'Deutsche Oberfläche (Quran und Adhkar bleiben arabisch)',
+            ),
+          ]) ...[
+            const SizedBox(height: 12),
+            _ChoiceCard(
+              title: title,
+              subtitle: subtitle,
+              selected: selected.languageCode == code,
+              onTap: () => onSelect(Locale(code)),
+            ),
+          ],
         ],
       ),
     );
@@ -345,44 +357,49 @@ class _ChoiceCard extends StatelessWidget {
     required this.subtitle,
     required this.selected,
     required this.onTap,
+    this.trailing,
   });
 
   final String title;
   final String subtitle;
   final bool selected;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: selected ? AppColors.deepTeal : AppColors.shadow,
-            width: selected ? 2 : 1,
-          ),
+    final scheme = theme.colorScheme;
+    return Material(
+      color: selected ? scheme.primaryContainer : scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: selected ? scheme.primary : scheme.outlineVariant,
+          width: selected ? 2 : 1,
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: theme.textTheme.labelSmall),
-                ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: theme.textTheme.labelSmall),
+                  ],
+                ),
               ),
-            ),
-            if (selected)
-              const Icon(Icons.check_circle, color: AppColors.deepTeal),
-          ],
+              ?trailing,
+              if (selected) Icon(Icons.check_circle, color: scheme.primary),
+            ],
+          ),
         ),
       ),
     );
@@ -393,6 +410,7 @@ class _CityStep extends ConsumerWidget {
   const _CityStep({
     required this.search,
     required this.selected,
+    required this.fromGps,
     required this.locating,
     required this.onLocate,
     required this.onSelect,
@@ -400,16 +418,22 @@ class _CityStep extends ConsumerWidget {
 
   final TextEditingController search;
   final City? selected;
+  final bool fromGps;
   final bool locating;
   final VoidCallback onLocate;
-  final ValueChanged<City> onSelect;
+  final void Function(City city) onSelect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final citiesAsync = ref.watch(citiesRepositoryProvider);
+    final arabic = context.isArabic;
+    final scheme = Theme.of(context).colorScheme;
     return _StepScaffold(
-      title: 'أين أنت؟',
-      subtitle: 'لتحديد المواقيت بدقة — كل شيء يعمل أوفلاين بعد الاختيار',
+      title: context.tr('أين أنت؟', 'Where are you?'),
+      subtitle: context.tr(
+        'لتحديد المواقيت بدقة — كل شيء يعمل دون إنترنت بعد الاختيار',
+        'For accurate prayer times — everything works offline afterwards',
+      ),
       child: Column(
         children: [
           Row(
@@ -418,14 +442,16 @@ class _CityStep extends ConsumerWidget {
                 child: TextField(
                   controller: search,
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن مدينة…',
+                    hintText: context.tr(
+                      'ابحث عن مدينة…',
+                      'Search for a city…',
+                    ),
                     prefixIcon: const Icon(Icons.search),
                     isDense: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  onChanged: (_) {},
                 ),
               ),
               const SizedBox(width: 8),
@@ -438,7 +464,7 @@ class _CityStep extends ConsumerWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.my_location, size: 18),
-                label: const Text('موقعي'),
+                label: Text(context.tr('موقعي', 'My location')),
               ),
             ],
           ),
@@ -450,26 +476,29 @@ class _CityStep extends ConsumerWidget {
                 return citiesAsync.when(
                   loading: () =>
                       const Center(child: CircularProgressIndicator()),
-                  error: (error, _) =>
-                      Center(child: Text('تعذر تحميل المدن: $error')),
+                  error: (error, _) => Center(
+                    child: Text(
+                      context.tr(
+                        'تعذر تحميل المدن: $error',
+                        'Could not load cities: $error',
+                      ),
+                    ),
+                  ),
                   data: (repository) {
                     final results = repository.search(search.text);
                     return ListView.builder(
                       itemCount: results.length,
                       itemBuilder: (context, index) {
                         final city = results[index];
-                        final isSelected = selected?.id == city.id;
+                        final isSelected = !fromGps && selected?.id == city.id;
                         return ListTile(
                           dense: true,
-                          title: Text(city.nameAr),
+                          title: Text(city.name(arabic: arabic)),
                           subtitle: Text(
-                            '${city.nameEn} · ${city.countryCode}',
+                            '${city.name(arabic: !arabic)} · ${city.countryCode}',
                           ),
                           trailing: isSelected
-                              ? const Icon(
-                                  Icons.check_circle,
-                                  color: AppColors.deepTeal,
-                                )
+                              ? Icon(Icons.check_circle, color: scheme.primary)
                               : null,
                           onTap: () => onSelect(city),
                         );
@@ -484,7 +513,15 @@ class _CityStep extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'المختار: ${selected!.nameAr}',
+                fromGps
+                    ? context.tr(
+                        'موقعك الحالي (قرب ${selected!.nameAr})',
+                        'Your current location (near ${selected!.nameEn})',
+                      )
+                    : context.tr(
+                        'المختار: ${selected!.nameAr}',
+                        'Selected: ${selected!.nameEn}',
+                      ),
                 style: Theme.of(context).textTheme.labelMedium,
               ),
             ),
@@ -509,25 +546,34 @@ class _MethodStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final arabic = context.isArabic;
     return _StepScaffold(
-      title: 'طريقة الحساب',
-      subtitle: 'اقترحناها حسب دولتك — يمكنك تغييرها لاحقاً من الإعدادات',
+      title: context.tr('طريقة الحساب', 'Calculation method'),
+      subtitle: context.tr(
+        'اقترحناها حسب دولتك — يمكنك تغييرها لاحقاً من الإعدادات',
+        'Suggested for your country — you can change it later in Settings',
+      ),
       child: ListView(
         children: [
-          for (final option in CalculationMethod.values)
+          for (final option in CalculationMethod.selectable)
             RadioListTile<CalculationMethod>(
               value: option,
               // ignore: deprecated_member_use
               groupValue: method,
               // ignore: deprecated_member_use
               onChanged: (value) => value == null ? null : onMethod(value),
-              title: Text(option.labelAr),
+              title: Text(option.label(arabic: arabic)),
               dense: true,
             ),
           const Divider(),
           SwitchListTile(
-            title: const Text('مذهب العصر: حنفي'),
-            subtitle: const Text('الافتراضي: الجمهور (شافعي)'),
+            title: Text(context.tr('مذهب العصر: حنفي', 'Asr: Hanafi')),
+            subtitle: Text(
+              context.tr(
+                'الافتراضي: الجمهور (شافعي)',
+                'Default: Standard (Shafii)',
+              ),
+            ),
             value: madhab == AsrMadhab.hanafi,
             onChanged: (value) =>
                 onMadhab(value ? AsrMadhab.hanafi : AsrMadhab.shafi),
@@ -538,140 +584,82 @@ class _MethodStep extends StatelessWidget {
   }
 }
 
-class _SoundStep extends StatelessWidget {
-  const _SoundStep({required this.soundId, required this.onSelect});
+class _SoundStep extends StatefulWidget {
+  const _SoundStep({
+    required this.soundId,
+    required this.available,
+    required this.onSelect,
+  });
 
   final String soundId;
+  final List<String> available;
   final ValueChanged<String> onSelect;
 
-  static const _sounds = <(String, String, String)>[
-    ('makkah', 'أذان الحرم المكي', 'صوت مرتفع واضح'),
-    ('abdelbaset', 'عبدالباسط عبدالصمد', 'تلاوة هادئة مؤثرة'),
-    ('menshawi', 'محمد صديق المنشاوي', 'صوت خاشع'),
-  ];
+  @override
+  State<_SoundStep> createState() => _SoundStepState();
+}
+
+class _SoundStepState extends State<_SoundStep> {
+  String? _previewing;
+
+  @override
+  void dispose() {
+    if (_previewing != null) {
+      AdhanChannel().stopSound().catchError((_) => false);
+    }
+    super.dispose();
+  }
+
+  Future<void> _preview(String id) async {
+    final channel = AdhanChannel();
+    if (_previewing == id) {
+      setState(() => _previewing = null);
+      await channel.stopSound().catchError((_) => false);
+      return;
+    }
+    setState(() => _previewing = id);
+    try {
+      await channel.previewSound(id);
+    } catch (_) {
+      if (mounted) setState(() => _previewing = null);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final arabic = context.isArabic;
+    final sounds = selectableAdhanSounds(widget.available);
     return _StepScaffold(
-      title: 'صوت الأذان',
-      subtitle: 'التسجيلات الرسمية قيد استكمال الأذونات — سيُستخدم الصوت المختار عند توفرها',
-      child: Column(
+      title: context.tr('صوت الأذان', 'Adhan sound'),
+      subtitle: context.tr(
+        'اختر المؤذن لصلوات اليوم — للفجر صوته الخاص، ويمكنك تغيير كل صلاة من الإعدادات',
+        'Choose the muezzin — Fajr keeps its own voice; change any prayer in Settings',
+      ),
+      child: ListView(
         children: [
-          for (final (id, title, subtitle) in _sounds)
+          for (final sound in sounds)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: _ChoiceCard(
-                title: title,
-                subtitle: subtitle,
-                selected: soundId == id,
-                onTap: () => onSelect(id),
+                title: sound.label(arabic: arabic),
+                subtitle: sound.label(arabic: !arabic),
+                selected: widget.soundId == sound.id,
+                onTap: () => widget.onSelect(sound.id),
+                trailing: AdhanChannel.isSupported
+                    ? IconButton(
+                        tooltip: context.tr('استماع', 'Preview'),
+                        icon: Icon(
+                          _previewing == sound.id
+                              ? Icons.stop_circle_outlined
+                              : Icons.play_circle_outline,
+                        ),
+                        onPressed: () => _preview(sound.id),
+                      )
+                    : null,
               ),
             ),
-          const SizedBox(height: 8),
-          Text(
-            'ملاحظة: حتى إتمام الأذونات، ينبّه التطبيق بإشعار عالٍ بدلاً من الصوت.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
         ],
       ),
-    );
-  }
-}
-
-class _ReadinessStep extends StatelessWidget {
-  const _ReadinessStep({
-    required this.status,
-    required this.supported,
-    required this.onRequestNotifications,
-    required this.onRequestExactAlarm,
-    required this.onOpenBatterySettings,
-    required this.onTest,
-  });
-
-  final AdhanStatus? status;
-  final bool supported;
-  final VoidCallback onRequestNotifications;
-  final VoidCallback onRequestExactAlarm;
-  final VoidCallback onOpenBatterySettings;
-  final VoidCallback onTest;
-
-  @override
-  Widget build(BuildContext context) {
-    return _StepScaffold(
-      title: 'جاهزية الأذان',
-      subtitle: 'ثلاث خطوات تضمن ألا يفوتك الأذان (SPEC §6)',
-      child: ListView(
-        children: [
-          _ReadinessRow(
-            title: 'الإشعارات',
-            ok: status?.notificationsAllowed ?? false,
-            actionLabel: 'السماح',
-            onAction: onRequestNotifications,
-            hint: 'لتنبيهك بموعد الصلاة',
-          ),
-          _ReadinessRow(
-            title: 'المنبّهات الدقيقة',
-            ok: status?.exactAlarmAllowed ?? false,
-            actionLabel: 'فتح الإعدادات',
-            onAction: onRequestExactAlarm,
-            hint: 'لتشغيل الأذان في وقته تماماً',
-          ),
-          _ReadinessRow(
-            title: 'تحسين البطارية',
-            ok: !(status?.batteryOptimized ?? true),
-            actionLabel: 'فتح الإعدادات',
-            onAction: onOpenBatterySettings,
-            hint: 'حتى لا يؤجل النظام الأذان',
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: supported ? onTest : null,
-            icon: const Icon(Icons.volume_up_outlined),
-            label: const Text('جرّب الأذان بعد 30 ثانية'),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            supported
-                ? 'أغلق التطبيق بعد الضغط وانتظر — يجب أن تسمع الأذان خلال 30 ثانية.'
-                : 'محرك الأذان متاح على أندرويد فقط؛ على iOS تعمل الإشعارات.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReadinessRow extends StatelessWidget {
-  const _ReadinessRow({
-    required this.title,
-    required this.ok,
-    required this.actionLabel,
-    required this.onAction,
-    required this.hint,
-  });
-
-  final String title;
-  final bool ok;
-  final String actionLabel;
-  final VoidCallback onAction;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        ok ? Icons.check_circle : Icons.radio_button_unchecked,
-        color: ok ? AppColors.deepTeal : AppColors.inkSoft,
-      ),
-      title: Text(title),
-      subtitle: Text(hint),
-      trailing: ok
-          ? const Text('جاهز')
-          : TextButton(onPressed: onAction, child: Text(actionLabel)),
     );
   }
 }

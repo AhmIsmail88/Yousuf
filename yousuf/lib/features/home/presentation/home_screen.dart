@@ -1,136 +1,132 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:yousuf/core/utils/quran_text.dart';
+import 'package:yousuf/app/theme/app_theme.dart';
 import 'package:yousuf/app/theme/app_colors.dart';
-import 'package:yousuf/core/utils/arabic_digits.dart';
+import 'package:yousuf/core/l10n/formatters.dart';
+import 'package:yousuf/core/l10n/tr.dart';
+import 'package:yousuf/core/share/share_card.dart';
+import 'package:yousuf/core/time/clock_providers.dart';
+import 'package:yousuf/core/utils/arabic_dates.dart';
 import 'package:yousuf/core/utils/time_format.dart';
 
+import '../../adhkar/presentation/adhkar_providers.dart';
+import '../../khatma/presentation/khatma_providers.dart';
 import '../../prayer/domain/prayer_times_calculator.dart';
 import '../../prayer/domain/prayer_times_models.dart';
 import '../../quran/presentation/mushaf_reader_screen.dart';
+import '../../quran/presentation/quran_providers.dart';
 import 'home_providers.dart';
 
-const _weekdays = <int, String>{
-  DateTime.monday: 'الإثنين',
-  DateTime.tuesday: 'الثلاثاء',
-  DateTime.wednesday: 'الأربعاء',
-  DateTime.thursday: 'الخميس',
-  DateTime.friday: 'الجمعة',
-  DateTime.saturday: 'السبت',
-  DateTime.sunday: 'الأحد',
-};
+/// اختصارات الرئيسية (٤×٢). باقي الأقسام في «المزيد».
+class _Shortcut {
+  const _Shortcut(this.icon, this.ar, this.en, this.route, {this.tab = false});
 
-const _months = <int, String>{
-  1: 'يناير',
-  2: 'فبراير',
-  3: 'مارس',
-  4: 'أبريل',
-  5: 'مايو',
-  6: 'يونيو',
-  7: 'يوليو',
-  8: 'أغسطس',
-  9: 'سبتمبر',
-  10: 'أكتوبر',
-  11: 'نوفمبر',
-  12: 'ديسمبر',
-};
+  final IconData icon;
+  final String ar;
+  final String en;
+  final String route;
 
-const _shortcuts = <({IconData icon, String label, String? route})>[
-  (icon: Icons.menu_book_outlined, label: 'المصحف', route: '/quran'),
-  (icon: Icons.auto_awesome_outlined, label: 'الأذكار', route: '/adhkar'),
-  (icon: Icons.explore_outlined, label: 'القبلة', route: null),
-  (icon: Icons.radio_button_checked, label: 'السبحة', route: null),
-  (icon: Icons.library_books_outlined, label: 'الحديث', route: null),
-  (icon: Icons.calendar_month_outlined, label: 'التقويم', route: null),
-  (icon: Icons.calculate_outlined, label: 'الزكاة', route: null),
-  (icon: Icons.grid_view_outlined, label: 'المزيد', route: null),
+  /// تبويب سفلي (go) أم شاشة فوقه (push)؟
+  final bool tab;
+}
+
+const _shortcuts = <_Shortcut>[
+  _Shortcut(Icons.menu_book_outlined, 'المصحف', 'Quran', '/quran', tab: true),
+  _Shortcut(
+    Icons.auto_awesome_outlined,
+    'الأذكار',
+    'Adhkar',
+    '/adhkar',
+    tab: true,
+  ),
+  _Shortcut(Icons.explore_outlined, 'القبلة', 'Qibla', '/qibla'),
+  _Shortcut(Icons.radio_button_checked, 'المسبحة', 'Tasbih', '/tasbih'),
+  _Shortcut(Icons.auto_stories_outlined, 'الختمة', 'Khatma', '/khatma'),
+  _Shortcut(Icons.calendar_month_outlined, 'التقويم', 'Calendar', '/calendar'),
+  _Shortcut(Icons.child_care_outlined, 'الأطفال', 'Kids', '/kids'),
+  _Shortcut(Icons.grid_view_outlined, 'المزيد', 'More', '/more'),
 ];
 
-/// الرئيسية — م1 (SPEC §7.2): الصلاة القادمة بعدّ حي، شريط المواقيت،
-/// اختصارات، آية اليوم، وبطاقة الورد.
-class HomeScreen extends ConsumerStatefulWidget {
+/// الرئيسية — م1 (SPEC §7.2): التاريخ الهجري والميلادي، الصلاة القادمة بعدّاد
+/// حي، شريط المواقيت الستة، اختصارات، بطاقة ذكية حسب الوقت، آية اليوم، والورد.
+///
+/// الوقت بتوقيت المدينة المختارة ويُحدَّث كل دقيقة، والمواقيت تتجدد بعد
+/// منتصف الليل تلقائياً.
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  Timer? _ticker;
-
-  @override
-  void initState() {
-    super.initState();
-    // تحديث العدّاد كل 30 ثانية (العرض بالدقائق).
-    // TODO: عدّاد بالثواني عبر ticker مستقل لا يعطّل pumpAndSettle في الاختبارات.
-    _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final homeAsync = ref.watch(homeDataProvider);
-    final now = DateTime.now();
+    final now = ref.watch(locationNowProvider);
 
     return Scaffold(
-      body: homeAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('تعذر تحميل الرئيسية: $error')),
-        data: (data) {
-          final nowHhmm = '${now.hour.toString().padLeft(2, '0')}:'
-              '${now.minute.toString().padLeft(2, '0')}';
-          final next = PrayerTimesCalculator.nextPrayer(data.today, nowHhmm);
-          final nextName = next?.prayer.labelAr ?? 'الفجر (غداً)';
-          final nextTime = next?.time ?? data.tomorrowFajr;
-          final remaining = next == null
-              ? (24 * 60 - TimeFormat.minutesOfDay(nowHhmm)) +
-                  TimeFormat.minutesOfDay(nextTime)
-              : TimeFormat.minutesOfDay(nextTime) -
-                  TimeFormat.minutesOfDay(nowHhmm);
+      body: SafeArea(
+        child: homeAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => Center(
+            child: Text(
+              context.tr(
+                'تعذر تحميل الرئيسية: $error',
+                'Could not load home: $error',
+              ),
+            ),
+          ),
+          data: (data) {
+            final nowHhmm =
+                '${now.hour.toString().padLeft(2, '0')}:'
+                '${now.minute.toString().padLeft(2, '0')}';
+            final next = PrayerTimesCalculator.nextPrayer(data.today, nowHhmm);
+            final arabic = context.isArabic;
+            final nextName =
+                next?.prayer.label(arabic: arabic) ??
+                context.tr('الفجر (غداً)', 'Fajr (tomorrow)');
+            final nextTime = next?.time ?? data.tomorrowFajr;
+            final nowMinutes = TimeFormat.minutesOfDay(nowHhmm);
+            final remaining = next == null
+                ? (24 * 60 - nowMinutes) + TimeFormat.minutesOfDay(nextTime)
+                : TimeFormat.minutesOfDay(nextTime) - nowMinutes;
+            final hijri = hijriDay(data.date, offsetDays: data.hijriOffsetDays);
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            children: [
-              // زر التنبيهات فقط (بلا عنوان — الشعار داخل البطاقة)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: IconButton(
-                  icon: const Icon(Icons.notifications_none_outlined),
-                  tooltip: 'التنبيهات',
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('الإشعارات — قريباً')),
-                    );
-                  },
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              children: [
+                Row(
+                  children: [
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.settings_outlined),
+                      tooltip: context.tr('الإعدادات', 'Settings'),
+                      onPressed: () => context.push('/settings'),
+                    ),
+                  ],
                 ),
-              ),
-              _NextPrayerCard(
-                cityName: data.cityName,
-                date: now,
-                nextName: nextName,
-                nextTime: nextTime,
-                remainingMinutes: remaining,
-                today: data.today,
-              ),
-              const SizedBox(height: 16),
-              _ShortcutGrid(now: now),
-              const SizedBox(height: 16),
-              _VerseCard(),
-              const SizedBox(height: 16),
-              _KhatmaCard(lastPage: data.lastPage),
-            ],
-          );
-        },
+                _NextPrayerCard(
+                  cityName:
+                      data.location.displayName(arabic: arabic) ??
+                      context.tr('موقعي', 'My location'),
+                  date: data.date,
+                  hijri: hijri,
+                  nextName: nextName,
+                  nextTime: nextTime,
+                  remainingMinutes: remaining,
+                  today: data.today,
+                ),
+                const SizedBox(height: 16),
+                const _ShortcutGrid(),
+                const SizedBox(height: 16),
+                _SmartCard(today: data.today, now: now, hijri: hijri),
+                const SizedBox(height: 16),
+                const _VerseCard(),
+                const SizedBox(height: 16),
+                const _ReadingCard(),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -140,6 +136,7 @@ class _NextPrayerCard extends StatelessWidget {
   const _NextPrayerCard({
     required this.cityName,
     required this.date,
+    required this.hijri,
     required this.nextName,
     required this.nextTime,
     required this.remainingMinutes,
@@ -148,6 +145,7 @@ class _NextPrayerCard extends StatelessWidget {
 
   final String cityName;
   final DateTime date;
+  final HijriDay? hijri;
   final String nextName;
   final String nextTime;
   final int remainingMinutes;
@@ -156,9 +154,8 @@ class _NextPrayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dateText = toHindiDigits(
-      '${_weekdays[date.weekday]} ${date.day} ${_months[date.month]} ${date.year}',
-    );
+    final arabic = context.isArabic;
+    final hijriText = hijri == null ? null : context.formatHijri(hijri!);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
@@ -175,41 +172,53 @@ class _NextPrayerCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              // شعار يوسف الأبيض — من أصول الهوية
               Image.asset(
                 'assets/brand/logo_white.png',
                 height: 34,
                 fit: BoxFit.contain,
               ),
               const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 14,
-                        color: Colors.white70,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        cityName,
-                        style: theme.textTheme.labelMedium?.copyWith(
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 14,
                           color: Colors.white70,
                         ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    dateText,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: Colors.white60,
-                      fontSize: 10,
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            cityName,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    Text(
+                      context.formatDate(date),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: Colors.white60,
+                        fontSize: 10,
+                      ),
+                    ),
+                    if (hijriText != null)
+                      Text(
+                        hijriText,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: Colors.white70,
+                          fontSize: 10,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -222,7 +231,7 @@ class _NextPrayerCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'الصلاة القادمة',
+                      context.tr('الصلاة القادمة', 'Next prayer'),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: Colors.white70,
                       ),
@@ -236,7 +245,12 @@ class _NextPrayerCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'بعد ${toHindiDigits(_formatRemaining(remainingMinutes))}',
+                      remainingMinutes <= 0
+                          ? context.tr('الآن', 'Now')
+                          : context.tr(
+                              'بعد ${context.formatDuration(remainingMinutes)}',
+                              'in ${context.formatDuration(remainingMinutes)}',
+                            ),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: AppColors.sand,
                       ),
@@ -245,7 +259,7 @@ class _NextPrayerCard extends StatelessWidget {
                 ),
               ),
               Text(
-                toHindiDigits(TimeFormat.to12h(nextTime, hindiDigits: false)),
+                context.formatTime(nextTime),
                 style: theme.textTheme.displaySmall?.copyWith(
                   color: Colors.white,
                   fontFamily: 'Amiri',
@@ -263,7 +277,10 @@ class _NextPrayerCard extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        prayer.labelAr,
+                        prayer.label(arabic: arabic),
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        softWrap: false,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: Colors.white70,
                           fontSize: 11,
@@ -271,11 +288,9 @@ class _NextPrayerCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        toHindiDigits(
-                          TimeFormat.to12h(
-                            today.timeFor(prayer),
-                            hindiDigits: false,
-                          ).split(' ').first,
+                        context.formatTime(
+                          today.timeFor(prayer),
+                          withPeriod: false,
                         ),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: Colors.white,
@@ -291,20 +306,10 @@ class _NextPrayerCard extends StatelessWidget {
       ),
     );
   }
-
-  static String _formatRemaining(int minutes) {
-    if (minutes <= 0) return 'الآن';
-    if (minutes < 60) return '$minutes دقيقة';
-    final hours = minutes ~/ 60;
-    final rest = minutes % 60;
-    return rest == 0 ? '$hours ساعة' : '$hours ساعة و$rest دقيقة';
-  }
 }
 
 class _ShortcutGrid extends StatelessWidget {
-  const _ShortcutGrid({required this.now});
-
-  final DateTime now;
+  const _ShortcutGrid();
 
   @override
   Widget build(BuildContext context) {
@@ -319,17 +324,10 @@ class _ShortcutGrid extends StatelessWidget {
         for (final shortcut in _shortcuts)
           _ShortcutTile(
             icon: shortcut.icon,
-            label: shortcut.label,
-            onTap: () {
-              final route = shortcut.route;
-              if (route != null) {
-                context.go(route);
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${shortcut.label} — قريباً')),
-                );
-              }
-            },
+            label: context.tr(shortcut.ar, shortcut.en),
+            onTap: () => shortcut.tab
+                ? context.go(shortcut.route)
+                : context.push(shortcut.route),
           ),
       ],
     );
@@ -350,19 +348,20 @@ class _ShortcutTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.shadow),
-        ),
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: AppColors.deepTeal, size: 24),
+            Icon(icon, color: scheme.primary, size: 24),
             const SizedBox(height: 6),
             Text(
               label,
@@ -377,132 +376,361 @@ class _ShortcutTile extends StatelessWidget {
   }
 }
 
-class _VerseCard extends ConsumerWidget {
+/// بطاقة ذكية حسب الوقت (SPEC §7.2): الجمعة الكهف، الأيام البيض صيام،
+/// من الفجر إلى الظهر أذكار الصباح، من العصر إلى العشاء أذكار المساء،
+/// وإلا الورد.
+class _SmartCard extends ConsumerWidget {
+  const _SmartCard({
+    required this.today,
+    required this.now,
+    required this.hijri,
+  });
+
+  final PrayerTimesDay today;
+  final DateTime now;
+  final HijriDay? hijri;
+
+  Future<void> _openReader(BuildContext context, int page) =>
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MushafReaderScreen(initialPage: page),
+        ),
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final verseAsync = ref.watch(verseOfDayProvider);
-    final verse = verseAsync.value;
+    final scheme = theme.colorScheme;
+    final nowMinutes = now.hour * 60 + now.minute;
+    final fajr = TimeFormat.minutesOfDay(today.fajr);
+    final dhuhr = TimeFormat.minutesOfDay(today.dhuhr);
+    final asr = TimeFormat.minutesOfDay(today.asr);
+    final isha = TimeFormat.minutesOfDay(today.isha);
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+    late final IconData icon;
+    late final String title;
+    late final String body;
+    late final String action;
+    late final Future<void> Function() onTap;
+
+    if (isFriday(now)) {
+      icon = Icons.menu_book;
+      title = context.tr('سورة الكهف', 'Surah Al-Kahf');
+      body = context.tr(
+        'يوم الجمعة — نور ما بين الجمعتين.',
+        'Friday — a light between the two Fridays.',
+      );
+      action = context.tr('افتح المصحف', 'Open');
+      onTap = () async {
+        final repository = await ref.read(quranRepositoryProvider.future);
+        final page = repository.startPageOfSurah(18);
+        if (!context.mounted) return;
+        await _openReader(context, page);
+      };
+    } else if (hijri?.isWhiteDay ?? false) {
+      icon = Icons.nightlight_round;
+      title = context.tr('الأيام البيض', 'The White Days');
+      body = context.tr(
+        'اليوم ${context.digits(hijri!.day)} من الشهر الهجري — من أيام الصيام المستحب.',
+        'Day ${hijri!.day} of the Hijri month — a recommended day of fasting.',
+      );
+      action = context.tr('التقويم', 'Calendar');
+      onTap = () async => context.push('/calendar');
+    } else if (nowMinutes >= fajr && nowMinutes < dhuhr) {
+      icon = Icons.wb_twilight;
+      title = context.tr('أذكار الصباح', 'Morning adhkar');
+      body = context.tr(
+        'بدأ يومك — ابدأ بأذكار الصباح كما وردت.',
+        'Your day has begun — start with the morning adhkar.',
+      );
+      action = context.tr('ابدأ الآن', 'Start');
+      onTap = () async {
+        ref.read(adhkarSelectionProvider.notifier).select('morning');
+        context.go('/adhkar');
+      };
+    } else if (nowMinutes >= asr && nowMinutes < isha) {
+      icon = Icons.nights_stay_outlined;
+      title = context.tr('أذكار المساء', 'Evening adhkar');
+      body = context.tr(
+        'أقبل المساء — أذكار المساء حصنك حتى الصباح.',
+        'Evening is here — the evening adhkar protect you until morning.',
+      );
+      action = context.tr('ابدأ الآن', 'Start');
+      onTap = () async {
+        ref.read(adhkarSelectionProvider.notifier).select('evening');
+        context.go('/adhkar');
+      };
+    } else {
+      icon = Icons.auto_stories_outlined;
+      title = context.tr('وردك من القرآن', 'Your Quran portion');
+      body = context.tr(
+        'صفحات قليلة كل يوم تبلغ بك الختم.',
+        'A few pages a day take you to a full completion.',
+      );
+      action = context.tr('أكمل القراءة', 'Continue');
+      onTap = () async {
+        final page = await ref.read(lastReadPageProvider.future);
+        if (!context.mounted) return;
+        await _openReader(context, page);
+      };
+    }
+
+    return Material(
+      color: scheme.secondaryContainer,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.shadow),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          child: Row(
             children: [
-              Icon(Icons.auto_stories_outlined,
-                  size: 18, color: AppColors.deepSand),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: scheme.primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: scheme.onPrimary, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      body,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(width: 8),
-              Text('آية اليوم', style: theme.textTheme.labelMedium),
-              const Spacer(),
-              IconButton(
-                tooltip: 'مشاركة كصورة (قريباً)',
-                icon: const Icon(Icons.share_outlined, size: 18),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('مشاركة الآية كصورة — قريباً')),
-                  );
-                },
+              Column(
+                children: [
+                  Text(
+                    action,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_left
+                        : Icons.chevron_right,
+                    size: 18,
+                    color: scheme.primary,
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            verse?.text ?? '…',
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: 'Amiri',
-              height: 2.0,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              verse == null
-                  ? ''
-                  : 'سورة ${verse.surahName} · آية '
-                      '${toHindiDigits('${verse.number}')}',
-              style: theme.textTheme.labelSmall,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _KhatmaCard extends ConsumerWidget {
-  const _KhatmaCard({required this.lastPage});
-
-  final int lastPage;
+class _VerseCard extends ConsumerWidget {
+  const _VerseCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final progress = (lastPage / 604).clamp(0.0, 1.0);
+    final scheme = theme.colorScheme;
+    final verse = ref.watch(verseOfDayProvider).value;
+    final source = verse == null
+        ? ''
+        : context.tr(
+            'سورة ${verse.surahName} · آية ${context.digits(verse.number)}',
+            'Surah ${verse.surahName} · Ayah ${verse.number}',
+          );
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.shadow),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 52,
-            height: 52,
-            child: Stack(
-              alignment: Alignment.center,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                CircularProgressIndicator(
-                  value: progress,
-                  strokeWidth: 4,
-                  backgroundColor: AppColors.shadow,
-                  color: AppColors.deepTeal,
+                Icon(
+                  Icons.auto_stories_outlined,
+                  size: 18,
+                  color: scheme.secondary,
                 ),
+                const SizedBox(width: 8),
                 Text(
-                  toHindiDigits('${(progress * 100).round()}٪'),
-                  style: theme.textTheme.labelSmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  context.tr('آية اليوم', 'Verse of the day'),
+                  style: theme.textTheme.labelMedium,
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: context.tr('مشاركة', 'Share'),
+                  icon: const Icon(Icons.share_outlined, size: 18),
+                  onPressed: verse == null
+                      ? null
+                      : () => showShareSheet(
+                          context,
+                          text: verse.text,
+                          source: source,
+                          title: context.tr('آية اليوم', 'Verse of the day'),
+                        ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 8),
+            Text(
+              verse == null ? '…' : quranFontText(verse.text),
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontFamily: AppTheme.quranFont,
+                fontFamilyFallback: AppTheme.quranFallback,
+                height: 2.0,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(source, style: theme.textTheme.labelSmall),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReadingCard extends ConsumerWidget {
+  const _ReadingCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final lastPage = ref.watch(lastReadPageProvider).value ?? 1;
+    final khatma = ref.watch(khatmaProgressProvider).value;
+    final percent = khatma?.percent ?? (lastPage / 604).clamp(0.0, 1.0);
+
+    // بطاقة الختمة تفتح جلسة ختمة على أول صفحة لم تُقرأ؛ وإلا قراءة عادية.
+    Future<void> openReader() async {
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => khatma == null
+              ? MushafReaderScreen(initialPage: lastPage)
+              : MushafReaderScreen(
+                  initialPage: khatma.nextPage,
+                  khatmaSession: true,
+                ),
+        ),
+      );
+      ref.invalidate(lastReadPageProvider);
+      ref.invalidate(khatmaProgressProvider);
+    }
+
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Column(
+          children: [
+            Row(
               children: [
-                Text('ورد اليوم', style: theme.textTheme.titleSmall),
-                Text(
-                  'صفحة ${toHindiDigits('$lastPage')} من '
-                  '${toHindiDigits('604')}',
-                  style: theme.textTheme.labelSmall,
+                SizedBox(
+                  width: 52,
+                  height: 52,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        value: percent.clamp(0.0, 1.0),
+                        strokeWidth: 4,
+                        backgroundColor: scheme.surfaceContainerHighest,
+                        color: scheme.primary,
+                      ),
+                      Text(
+                        context.digits('${(percent * 100).round()}%'),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        khatma == null
+                            ? context.tr('متابعة القراءة', 'Continue reading')
+                            : context.tr('الختمة', 'Khatma'),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Text(
+                        khatma == null
+                            ? context.tr(
+                                'آخر موضع: صفحة ${context.digits(lastPage)} من ${context.digits(604)}',
+                                'Last position: page $lastPage of 604',
+                              )
+                            : context.tr(
+                                'قرأت ${context.digits(khatma.pagesRead)} صفحة · '
+                                    'ورد اليوم ${context.digits(khatma.todayRemaining)} · '
+                                    'متبقي ${context.digits(khatma.daysLeft)} يوماً',
+                                'Read ${khatma.pagesRead} pages · '
+                                    'today ${khatma.todayRemaining} · '
+                                    '${khatma.daysLeft} days left',
+                              ),
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
+                ),
+                FilledButton.tonal(
+                  onPressed: openReader,
+                  child: Text(context.tr('أكمل', 'Continue')),
                 ),
               ],
             ),
-          ),
-          FilledButton.tonal(
-            onPressed: () {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MushafReaderScreen(initialPage: lastPage),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => context.push('/khatma'),
+                icon: const Icon(Icons.auto_stories_outlined, size: 16),
+                label: Text(
+                  khatma == null
+                      ? context.tr('ابدأ ختمة مخططة', 'Start a planned khatma')
+                      : context.tr('إدارة الختمة', 'Manage khatma'),
                 ),
-              );
-            },
-            child: const Text('أكمل'),
-          ),
-        ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

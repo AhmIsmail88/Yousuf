@@ -50,8 +50,48 @@ object PrayerCalc {
         else -> CalculationMethod.UMM_AL_QURA
     }
 
+    /**
+     * طرق دول لا يعرفها adhan2 0.0.5 — بالزوايا والتعديلات نفسها في adhan_dart
+     * 2.0.1 (CalculationMethodParameters.algerian()…)، فيطابق وقت الأذان الوقت
+     * المعروض بالدقيقة (PrayerCalcParityTest).
+     */
+    private fun countryParameters(id: String): CalculationParameters? {
+        val base = CalculationMethod.OTHER.parameters
+        return when (id) {
+            "algeria" -> base.copy(fajrAngle = 18.0, ishaAngle = 17.0)
+            "tunisia" -> base.copy(fajrAngle = 18.0, ishaAngle = 18.0)
+            "morocco" -> base.copy(
+                fajrAngle = 19.0,
+                ishaAngle = 17.0,
+                methodAdjustments = PrayerAdjustments(sunrise = -3, dhuhr = 5, maghrib = 5),
+            )
+            "jordan" -> base.copy(
+                fajrAngle = 18.0,
+                ishaAngle = 18.0,
+                methodAdjustments = PrayerAdjustments(maghrib = 5),
+            )
+            "gulf" -> base.copy(fajrAngle = 19.5, ishaAngle = 0.0, ishaInterval = 90)
+            "france" -> base.copy(fajrAngle = 12.0, ishaAngle = 12.0)
+            "russia" -> base.copy(fajrAngle = 16.0, ishaAngle = 15.0)
+            "indonesia" -> base.copy(
+                fajrAngle = 20.0,
+                ishaAngle = 18.0,
+                methodAdjustments = PrayerAdjustments(dhuhr = 1),
+            )
+            "portugal" -> base.copy(
+                fajrAngle = 18.0,
+                ishaAngle = 0.0,
+                ishaInterval = 77,
+                methodAdjustments = PrayerAdjustments(maghrib = 3),
+            )
+            else -> null
+        }
+    }
+
     fun parameters(config: AdhanConfig): CalculationParameters {
-        var params = calculationMethod(config.method).parameters.copy(
+        val base = countryParameters(config.method)
+            ?: calculationMethod(config.method).parameters
+        var params = base.copy(
             madhab = if (config.madhab == "hanafi") Madhab.HANAFI else Madhab.SHAFI,
             highLatitudeRule = when (config.highLatRule) {
                 "seventh_of_the_night" -> HighLatitudeRule.SEVENTH_OF_THE_NIGHT
@@ -79,12 +119,18 @@ object PrayerCalc {
         parameters(config),
     )
 
-    /** الصلوات الخمس القادمة (أذان) بعد [from] مرتبة بالوقت. */
+    /**
+     * الصلوات القادمة (أذان) بعد [from] مرتبة بالوقت.
+     *
+     * [prayers] يحصر النتيجة في صلوات بعينها (المفعّلة فقط)؛ فارغة = لا شيء.
+     */
     fun upcomingAdhans(
         config: AdhanConfig,
         count: Int,
         from: Instant = Clock.System.now(),
+        prayers: Set<String> = AdhanConfig.PRAYER_KEYS.toSet(),
     ): List<ScheduledPrayer> {
+        if (prayers.isEmpty()) return emptyList()
         val zone = timeZoneOf(config)
         var day = from.toLocalDateTime(zone).date
         val result = mutableListOf<ScheduledPrayer>()
@@ -92,6 +138,7 @@ object PrayerCalc {
         while (result.size < count && guard < 10) {
             val times = timesFor(config, day)
             for (prayer in FIVE_PRAYERS) {
+                if (prayer.name.lowercase() !in prayers) continue
                 val instant = times.timeForPrayer(prayer) ?: continue
                 if (instant > from) result += ScheduledPrayer(prayer, instant)
             }

@@ -1,0 +1,2697 @@
+{
+ "format": 1,
+ "works": [
+  {
+   "slug": "w008",
+   "title": "بداية المجتهد ونهاية المقتصد",
+   "author": "ابن رشد الحفيد",
+   "death_hijri": 595,
+   "madhab": "مالكي",
+   "shafii_layer": null,
+   "editor": "علي محمد معوض - عادل أحمد عبد الموجود",
+   "publisher": "دار الكتب العلمية",
+   "volumes": 6,
+   "pages": 3226,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%87%D8%AF-%D9%88%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%82%D8%AA%D8%B5%D8%AF-%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-a9d077020db04c29b0e8b5f509b04a8c",
+   "archive_identifier": "fp29328_202504",
+   "files": [
+    {
+     "file": "w008/01.pdf",
+     "volume": 0,
+     "label": "00_29328.pdf",
+     "bytes": 514812,
+     "sha256": "7b835f44ffc89169c37285d7cd10442b142caa40e40a60fcbb3c6dcfb3cf4444"
+    },
+    {
+     "file": "w008/02.pdf",
+     "volume": 1,
+     "label": "01_29328.pdf",
+     "bytes": 11104745,
+     "sha256": "b788ec01d3ba3c1a3dd71fe09fcd1a1b750f8756172def6c3bd352552e355af7"
+    },
+    {
+     "file": "w008/03.pdf",
+     "volume": 2,
+     "label": "02_29329.pdf",
+     "bytes": 9972152,
+     "sha256": "40a2f168c79aa29ddcf48dcc0f3190ef5dc65a204ecb82fdc25d07b1a9e542fa"
+    },
+    {
+     "file": "w008/04.pdf",
+     "volume": 3,
+     "label": "03_29330.pdf",
+     "bytes": 9679564,
+     "sha256": "c9533ab0102ca190c1f90fa44d28603bcfbca13a9b85109b07d2f62a35249cda"
+    },
+    {
+     "file": "w008/05.pdf",
+     "volume": 4,
+     "label": "04_29331.pdf",
+     "bytes": 10838911,
+     "sha256": "880ef33be9f004a029d8cdce641f7f89ab566ea9fc24903dc644213a83ddb872"
+    },
+    {
+     "file": "w008/06.pdf",
+     "volume": 5,
+     "label": "05_29332.pdf",
+     "bytes": 10021298,
+     "sha256": "1b2a5d9b4eee7bf8091257e6392c419ae4960941c43849563c4bd0436034bee9"
+    },
+    {
+     "file": "w008/07.pdf",
+     "volume": 6,
+     "label": "06_29333.pdf",
+     "bytes": 7525597,
+     "sha256": "73c2c1487233cffc371c52f7575078330373823f0ccc3c5911bd862bbe3f5fa6"
+    }
+   ]
+  },
+  {
+   "slug": "w032",
+   "title": "الكافي في فقه أهل المدينة",
+   "author": "ابن عبد البر",
+   "death_hijri": 463,
+   "madhab": "مالكي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "دار الكتب العلمية",
+   "volumes": 1,
+   "pages": 636,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%83%D8%A7%D9%81%D9%8A-%D9%81%D9%8A-%D9%81%D9%82%D9%87-%D8%A3%D9%87%D9%84-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%83%D9%8A-%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-7db02c65bd4b4a389b8302c7131f94be",
+   "archive_identifier": "fp73997_202508",
+   "files": [
+    {
+     "file": "w032/01.pdf",
+     "volume": 1,
+     "label": "73997.pdf",
+     "bytes": 12232579,
+     "sha256": "7b086e12135749ec81997ebcf04d14f396c3f78668f6d2ff1dce89acf34e73c3"
+    }
+   ]
+  },
+  {
+   "slug": "w042",
+   "title": "المدونة الكبرى (رواية سحنون)",
+   "author": "مالك بن أنس",
+   "death_hijri": 179,
+   "madhab": "مالكي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "وزارة الأوقاف السعودية - مطبعة السعادة",
+   "volumes": 16,
+   "pages": 3130,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D8%AF%D9%88%D9%86%D8%A9-%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89-%D8%B1%D9%88%D8%A7%D9%8A%D8%A9-%D8%B3%D8%AD%D9%86%D9%88%D9%86-%D8%B7-%D8%A7%D9%84%D8%A3%D9%88%D9%82%D8%A7%D9%81-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-585b48fd28194368b47b617db4ec519a",
+   "archive_identifier": "fp144241_202503",
+   "files": [
+    {
+     "file": "w042/01.pdf",
+     "volume": 0,
+     "label": "00_144241.pdf",
+     "bytes": 900048,
+     "sha256": "e4a2c89bd7114b47525825e8205f6af553a6dae74bed3866ea260accae0e67a1"
+    },
+    {
+     "file": "w042/02.pdf",
+     "volume": 1,
+     "label": "01_144241-1.pdf",
+     "bytes": 6530504,
+     "sha256": "eb4396fe8042224d0afb72bc4c2d95f91a35c6ac6ddd90aa05556bcda75f8eef"
+    },
+    {
+     "file": "w042/03.pdf",
+     "volume": 2,
+     "label": "02_144241-2.pdf",
+     "bytes": 6668791,
+     "sha256": "5a60376770d2e4e273042f7f98df8cda50413b2885fd4b239bb8971fb4affc07"
+    },
+    {
+     "file": "w042/04.pdf",
+     "volume": 3,
+     "label": "03_144242-1.pdf",
+     "bytes": 4057632,
+     "sha256": "784648ef21b3cb2e4f235c2d2a293978769b1381415fba36cc153a9f2136427f"
+    },
+    {
+     "file": "w042/05.pdf",
+     "volume": 4,
+     "label": "04_144242-2.pdf",
+     "bytes": 4039059,
+     "sha256": "c709c49f2221bae5ff8b5207f7ebe5a6050bd56e51c0e36f1f5488b6bd11de51"
+    },
+    {
+     "file": "w042/06.pdf",
+     "volume": 5,
+     "label": "05_144243-1.pdf",
+     "bytes": 4500477,
+     "sha256": "a6c37158737bc441417c709854cd488585133f4c0d4d77efa4b7058242f03918"
+    },
+    {
+     "file": "w042/07.pdf",
+     "volume": 6,
+     "label": "06_144243-2.pdf",
+     "bytes": 3617141,
+     "sha256": "087e335181e4dae3f189a7d703cf1412868bec3358793640f704a177ec4d3e1f"
+    },
+    {
+     "file": "w042/08.pdf",
+     "volume": 7,
+     "label": "07_144244-1.pdf",
+     "bytes": 4074173,
+     "sha256": "2b76afc8a2b998089b2adf90b961acd618bf0b55791cd604ba51e55e37144c38"
+    },
+    {
+     "file": "w042/09.pdf",
+     "volume": 8,
+     "label": "08_144244-2.pdf",
+     "bytes": 3997367,
+     "sha256": "6607a27a4dcd58aeb20d38f433368634872be72a17f39e3c55951f8ddba27d69"
+    },
+    {
+     "file": "w042/10.pdf",
+     "volume": 9,
+     "label": "09_144245-1.pdf",
+     "bytes": 4781590,
+     "sha256": "d030b52ef9c84e3c8dd262b8defb0181c552c8b1f66f582a23c7a33929c34b24"
+    },
+    {
+     "file": "w042/11.pdf",
+     "volume": 10,
+     "label": "10_144245-2.pdf",
+     "bytes": 4705031,
+     "sha256": "f3b36ccb59e767de7dd3b1e80603f82b52e2417f5a0ee374451e3422edfde292"
+    },
+    {
+     "file": "w042/12.pdf",
+     "volume": 11,
+     "label": "11_144246-1.pdf",
+     "bytes": 5583847,
+     "sha256": "deda2aec5c2171ee827ce8bcfb3aae8980778f114699da89fc51f92c5ce099e7"
+    },
+    {
+     "file": "w042/13.pdf",
+     "volume": 12,
+     "label": "12_144246-2.pdf",
+     "bytes": 3901687,
+     "sha256": "d061e44c4081bc1ec13424320ac86b7d71efe0555dd55ef19b2cd94eea32368d"
+    },
+    {
+     "file": "w042/14.pdf",
+     "volume": 13,
+     "label": "13_144247-1.pdf",
+     "bytes": 4459246,
+     "sha256": "042a22ff568409a2fbb96ded64155628a00bff325132139edd1543a374c99d7b"
+    },
+    {
+     "file": "w042/15.pdf",
+     "volume": 14,
+     "label": "14_144247-2.pdf",
+     "bytes": 6243654,
+     "sha256": "d7fa3bfadaede4816ba7565adeb261892bbf1593d077a5aab8568154feaa64ba"
+    },
+    {
+     "file": "w042/16.pdf",
+     "volume": 15,
+     "label": "15_144248-1.pdf",
+     "bytes": 5808290,
+     "sha256": "a966aaee0c48f70416b82483e9bc599fa34404fff5c2fd2424b7377e6ff326b8"
+    },
+    {
+     "file": "w042/17.pdf",
+     "volume": 16,
+     "label": "16_144248-2.pdf",
+     "bytes": 6677817,
+     "sha256": "deb5c155fd54bc330ba7071184b30f15620eeacd46b8dfecc8f5ae9e332d4981"
+    }
+   ]
+  },
+  {
+   "slug": "w051",
+   "title": "الموطأ (رواية يحيى بن يحيى الليثي)",
+   "author": "مالك بن أنس",
+   "death_hijri": 179,
+   "madhab": "مالكي",
+   "shafii_layer": null,
+   "editor": "بشار عواد معروف",
+   "publisher": "دار الغرب الإسلامي",
+   "volumes": 1,
+   "pages": 0,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D9%88%D8%B7%D8%A3-%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D9%87%D8%AC%D8%B1%D8%A9-%D9%85%D8%A7%D9%84%D9%83-%D8%A8%D9%86-%D8%A3%D9%86%D8%B3-%D8%B1%D9%88%D8%A7%D9%8A%D8%A9-%D9%8A%D8%AD%D9%8A%D9%89-%D8%A8%D9%86-%D9%8A%D8%AD%D9%8A%D9%89-%D8%A7%D9%84%D9%84%D9%8A%D8%AB%D9%8A--%D8%AA-%D8%A8%D8%B4%D8%A7%D8%B1-c7aea7234bc846b2aad4a1f67f55325f",
+   "archive_identifier": "fp39214_202506",
+   "files": [
+    {
+     "file": "w051/01.pdf",
+     "volume": 1,
+     "label": "01_39214.pdf",
+     "bytes": 10886272,
+     "sha256": "2b5c281a5acfe0d0a1d7eba3767c591b7cecaa636f13bca68677d7316703f075"
+    },
+    {
+     "file": "w051/02.pdf",
+     "volume": 2,
+     "label": "02_39215.pdf",
+     "bytes": 11252568,
+     "sha256": "f0743087410d7b284c4fe427b0a4607eb06c18d1c3c40fcd3a9ccac3a0607f55"
+    }
+   ]
+  },
+  {
+   "slug": "w052",
+   "title": "الموطأ (رواية عبد الله بن مسلمة القعنبي)",
+   "author": "مالك بن أنس",
+   "death_hijri": 179,
+   "madhab": "مالكي",
+   "shafii_layer": null,
+   "editor": "عبد المجيد تركي",
+   "publisher": "",
+   "volumes": 1,
+   "pages": 560,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D9%88%D8%B7%D8%A3-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%A7%D9%84%D9%83-%D8%A8%D9%86-%D8%A3%D9%86%D8%B3-%D8%A8%D8%B1%D9%88%D8%A7%D9%8A%D8%A9-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%84%D9%87-%D8%A8%D9%86-%D9%85%D8%B3%D9%84%D9%85%D8%A9-%D8%A7%D9%84%D9%82%D8%B9%D9%86%D8%A8%D9%8A-6e41f8dbb77044c8ad1ff0e7edf4a938",
+   "archive_identifier": "FP41678",
+   "files": [
+    {
+     "file": "w052/01.pdf",
+     "volume": 1,
+     "label": "41678.pdf",
+     "bytes": 9617898,
+     "sha256": "771ca9e1b197f4c597fd90567f2a7bea339975dd454893586a53be9c58a12dc5"
+    }
+   ]
+  },
+  {
+   "slug": "w053",
+   "title": "موطأ مالك (رواية محمد بن الحسن الشيباني)",
+   "author": "مالك بن أنس",
+   "death_hijri": 179,
+   "madhab": "مالكي",
+   "shafii_layer": null,
+   "editor": "عبد الوهاب عبد اللطيف",
+   "publisher": "المكتبة العلمية - بيروت",
+   "volumes": 1,
+   "pages": 394,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%85%D9%88%D8%B7%D8%A3-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%A7%D9%84%D9%83-%D8%B1%D9%88%D8%A7%D9%8A%D8%A9-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%A7%D9%84%D8%AD%D8%B3%D9%86-%D8%A7%D9%84%D8%B4%D9%8A%D8%A8%D8%A7%D9%86%D9%8A--%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-88537fcbf0dd46f38b94b7392d267c1c",
+   "archive_identifier": "FP66073",
+   "files": [
+    {
+     "file": "w053/01.pdf",
+     "volume": 1,
+     "label": "66073.pdf",
+     "bytes": 12059184,
+     "sha256": "13c36a6f8bc93a2bdd3bbf52300603fe667f036a1ab1190625284a2be9404492"
+    }
+   ]
+  },
+  {
+   "slug": "w004",
+   "title": "الأصل (المبسوط)",
+   "author": "محمد بن الحسن الشيباني",
+   "death_hijri": 189,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "محمد بوينوكالن",
+   "publisher": "وزارة الأوقاف والشؤون الإسلامية - قطر",
+   "volumes": 13,
+   "pages": 0,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%A3%D8%B5%D9%84-%D8%B7-%D8%A3%D9%88%D9%82%D8%A7%D9%81-%D9%82%D8%B7%D8%B1-c4185f466bd84de0aca4c2ccf15185fd",
+   "archive_identifier": "FP137311",
+   "files": [
+    {
+     "file": "w004/01.pdf",
+     "volume": 0,
+     "label": "00_137311.pdf",
+     "bytes": 919470,
+     "sha256": "39fdc8b9c548cf4d8b680f8cee4124b113163995aa66fa1fc9ed1838847d9c91"
+    },
+    {
+     "file": "w004/02.pdf",
+     "volume": 1,
+     "label": "01_137311.pdf",
+     "bytes": 6137403,
+     "sha256": "8a336b616076d9d610b9b15d046d6aadbe9c2b3402c5334477a61327c7adcca4"
+    },
+    {
+     "file": "w004/03.pdf",
+     "volume": 2,
+     "label": "02_137312.pdf",
+     "bytes": 6644192,
+     "sha256": "c1834e82e7530a5a4878c1a2ecf4b91ec156fc464178d7d61b408f019d2833f4"
+    },
+    {
+     "file": "w004/04.pdf",
+     "volume": 3,
+     "label": "03_137313.pdf",
+     "bytes": 10910823,
+     "sha256": "7a8f4aa6765286cc36d6581af5b2061ee9ae193e84a5789b6d773f1c92c824fe"
+    },
+    {
+     "file": "w004/05.pdf",
+     "volume": 4,
+     "label": "04_137314.pdf",
+     "bytes": 10534923,
+     "sha256": "7f861af55efa69e5781e9e18b9bd7c02e07033ea4f9e5331d5adf2216a7d7159"
+    },
+    {
+     "file": "w004/06.pdf",
+     "volume": 5,
+     "label": "05_137315.pdf",
+     "bytes": 10799267,
+     "sha256": "a7d5773fffddd102c304e0dda9b6cb632e9f134fa8784c21eb380647f1fdf4fb"
+    },
+    {
+     "file": "w004/07.pdf",
+     "volume": 6,
+     "label": "06_137316.pdf",
+     "bytes": 10841813,
+     "sha256": "3a461f6a4495033a23c939429e90334dd95ae5ca1e26b35fed8a64fa7644fdb4"
+    },
+    {
+     "file": "w004/08.pdf",
+     "volume": 7,
+     "label": "07_137317.pdf",
+     "bytes": 10690061,
+     "sha256": "f897c1e70c61b90f9241aaa56ec9ce9f10361482c7cf593d63ee4d69e1ba3b6d"
+    },
+    {
+     "file": "w004/09.pdf",
+     "volume": 8,
+     "label": "08_137318.pdf",
+     "bytes": 11139544,
+     "sha256": "19133c1d93f4dec67b06bf16fcf6d25da7900681c6b542a91e6052f18722cf81"
+    },
+    {
+     "file": "w004/10.pdf",
+     "volume": 9,
+     "label": "09_137319.pdf",
+     "bytes": 10714068,
+     "sha256": "5f83e328e5a3a4d3810cd3eba1724488fee30fec41dfc47434b974e0850830e3"
+    },
+    {
+     "file": "w004/11.pdf",
+     "volume": 10,
+     "label": "10_137320.pdf",
+     "bytes": 11049401,
+     "sha256": "009f7dde20cf1871b230a8efba82af4edd3bc4eae35a56cc45caab71fc4fda25"
+    },
+    {
+     "file": "w004/12.pdf",
+     "volume": 11,
+     "label": "11_137321.pdf",
+     "bytes": 11152148,
+     "sha256": "3ac5d8284d613443b65b76af9a7633cea2b468c5ccceec6c80c556f0917240ca"
+    },
+    {
+     "file": "w004/13.pdf",
+     "volume": 12,
+     "label": "12_137322.pdf",
+     "bytes": 10390803,
+     "sha256": "5b2d9bae6b2785a296f894c85ca723d485760f948522da2f5ffd6b36402f3239"
+    },
+    {
+     "file": "w004/14.pdf",
+     "volume": 13,
+     "label": "13_137323.pdf",
+     "bytes": 6439376,
+     "sha256": "74ca40472918bef198e695b67d18e5f63de369dceccf3c60a6ee145b42494eb3"
+    }
+   ]
+  },
+  {
+   "slug": "w011",
+   "title": "الفتاوى العالمكيرية (الفتاوى الهندية)",
+   "author": "جماعة من علماء الهند",
+   "death_hijri": null,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "عبد اللطيف حسن عبد الرحمن",
+   "publisher": "دار الكتب العلمية",
+   "volumes": 6,
+   "pages": 3387,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%81%D8%AA%D8%A7%D9%88%D9%89-%D8%A7%D9%84%D9%87%D9%86%D8%AF%D9%8A%D8%A9-3731cc655bc344bab51e00d018ffb1fe",
+   "archive_identifier": "FP74721",
+   "files": [
+    {
+     "file": "w011/01.pdf",
+     "volume": 0,
+     "label": "fhindia0.pdf",
+     "bytes": 637077,
+     "sha256": "b4ad4af02270e6de1cb06c8c7a1f14956da47b39ebf5979c7aa1ad0aab8b62c2"
+    },
+    {
+     "file": "w011/02.pdf",
+     "volume": 1,
+     "label": "fhindia1.pdf",
+     "bytes": 15577981,
+     "sha256": "42e404e6d6c4950bfdb418d3283255eb6c043feb942ef2dcd827b1afbe655e73"
+    },
+    {
+     "file": "w011/03.pdf",
+     "volume": 2,
+     "label": "fhindia2.pdf",
+     "bytes": 11117770,
+     "sha256": "2099929eb18677bc7d91a6e15b4bd5df4c98a36a2188c68ac560bc39db4e8758"
+    },
+    {
+     "file": "w011/04.pdf",
+     "volume": 3,
+     "label": "fhindia3.pdf",
+     "bytes": 15312051,
+     "sha256": "bb896cf90f6d96601054cb0655160a33c8d3a9f81455e1463c81bb442ad0dc5c"
+    },
+    {
+     "file": "w011/05.pdf",
+     "volume": 4,
+     "label": "fhindia4.pdf",
+     "bytes": 16342548,
+     "sha256": "532dba4b7524b9e06d660af03f159906aa795a34e0df2ed78cf17b816b67f616"
+    },
+    {
+     "file": "w011/06.pdf",
+     "volume": 5,
+     "label": "fhindia5.pdf",
+     "bytes": 14743749,
+     "sha256": "cb22449e57e36efbadfb5c28c470e6d852f5e19ee1ff9ccb4aa4156c01d0e349"
+    },
+    {
+     "file": "w011/07.pdf",
+     "volume": 6,
+     "label": "fhindia6.pdf",
+     "bytes": 13763538,
+     "sha256": "7165d8008a480a8497a9af4c8373d18da227a893f23e95f28e98b6462bd11ddd"
+    }
+   ]
+  },
+  {
+   "slug": "w019",
+   "title": "الهداية شرح بداية المبتدي",
+   "author": "المرغيناني",
+   "death_hijri": 593,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "نعيم أشرف نور محمد",
+   "publisher": "إدارة القرآن والعلوم الإسلامية - باكستان",
+   "volumes": 8,
+   "pages": 3777,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%87%D8%AF%D8%A7%D9%8A%D8%A9-%D8%B4%D8%B1%D8%AD-%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%A8%D8%AA%D8%AF%D9%8A-%D9%85%D8%B9-%D8%B4%D8%B1%D8%AD-%D8%A7%D9%84%D8%B9%D9%84%D8%A7%D9%85%D8%A9-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D8%AD%D9%8A-%D8%A7%D9%84%D9%84%D9%83%D9%86%D9%88%D9%8A--00e922b467ad4bb58fabf042d5c6fbb2",
+   "archive_identifier": "waq48422",
+   "files": [
+    {
+     "file": "w019/01.pdf",
+     "volume": 1,
+     "label": "01_48422.pdf",
+     "bytes": 13398298,
+     "sha256": "4c8429966ab16e4b78e8772bc46abaf19aed71cc478e13aa47d0b71f2f17a4d4"
+    },
+    {
+     "file": "w019/02.pdf",
+     "volume": 2,
+     "label": "02_48422.pdf",
+     "bytes": 18702276,
+     "sha256": "b677829505c213583ad12717dc84c2bc700c31fb62914d6e0153e77d4e4fac16"
+    },
+    {
+     "file": "w019/03.pdf",
+     "volume": 3,
+     "label": "03_48423.pdf",
+     "bytes": 14899335,
+     "sha256": "dddfcfdb5f29c3ce14fd9d14863f65453c26d10f6fcea24c3781edb4b14289b6"
+    },
+    {
+     "file": "w019/04.pdf",
+     "volume": 4,
+     "label": "04_48423.pdf",
+     "bytes": 13182512,
+     "sha256": "fd643c96bfe71dd4e7c6f0b1454aad1316f7b7f207391b58e0761e0f39b6169f"
+    },
+    {
+     "file": "w019/05.pdf",
+     "volume": 5,
+     "label": "05_48424.pdf",
+     "bytes": 18419735,
+     "sha256": "2088c0216514d052b72c9c647109ab1a7d2c9a74d6bebbd93ac3d0ad508f3860"
+    },
+    {
+     "file": "w019/06.pdf",
+     "volume": 6,
+     "label": "06_48424.pdf",
+     "bytes": 17712608,
+     "sha256": "612d5370bf7654b367e1fbbf0d22525f60b716623a41f6dfdb14444e154de17b"
+    },
+    {
+     "file": "w019/07.pdf",
+     "volume": 7,
+     "label": "07_48425.pdf",
+     "bytes": 15904058,
+     "sha256": "97274549b413a431214c7abef9e029b91161fa9d6a705f1b56205b245e73c0c0"
+    },
+    {
+     "file": "w019/08.pdf",
+     "volume": 8,
+     "label": "08_48425.pdf",
+     "bytes": 12376961,
+     "sha256": "1a0a38e2e916ac1e53649eec5350a5b3970732869fb62b2360779cc1aeb3b169"
+    }
+   ]
+  },
+  {
+   "slug": "w021",
+   "title": "الحجة على أهل المدينة",
+   "author": "محمد بن الحسن الشيباني",
+   "death_hijri": 189,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "",
+   "volumes": 4,
+   "pages": 2426,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%AD%D8%AC%D8%A9-%D8%B9%D9%84%D9%89-%D8%A3%D9%87%D9%84-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9-1ccc08686cb5443f899bc207449c2ed8",
+   "archive_identifier": "FP16601",
+   "files": [
+    {
+     "file": "w021/01.pdf",
+     "volume": 1,
+     "label": "01_16601.pdf",
+     "bytes": 10908285,
+     "sha256": "91c7be7474a3c1070774b5d31e999ed6e3b4b4f84b0704a4bd0e075e8ea2bed0"
+    },
+    {
+     "file": "w021/02.pdf",
+     "volume": 1,
+     "label": "01_16601p.pdf",
+     "bytes": 434039,
+     "sha256": "d471e3cb12355b3635f10751fd763e642b8a35cb3a51f108b71c46bfcd6d59e4"
+    },
+    {
+     "file": "w021/03.pdf",
+     "volume": 2,
+     "label": "02_16602.pdf",
+     "bytes": 15808464,
+     "sha256": "d7ba3da98c4d734bff1679f175373c6bb0d6fccc31e53466b4a4c3a40b151295"
+    },
+    {
+     "file": "w021/04.pdf",
+     "volume": 3,
+     "label": "03_16603.pdf",
+     "bytes": 10853168,
+     "sha256": "e3169aad0508f25fc87af5519d4743870ee995b94bf105a2707e5c146a3673e4"
+    },
+    {
+     "file": "w021/05.pdf",
+     "volume": 4,
+     "label": "04_16604.pdf",
+     "bytes": 12466320,
+     "sha256": "a2bd23d5905847d9d400adebc3297f0976ea93156233b41322e41df94282386b"
+    }
+   ]
+  },
+  {
+   "slug": "w025",
+   "title": "الاختيار لتعليل المختار",
+   "author": "الموصلي",
+   "death_hijri": 683,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "محمود أبو دقيقة",
+   "publisher": "",
+   "volumes": 5,
+   "pages": 857,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%A5%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1-%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D9%85%D8%AE%D8%AA%D8%A7%D8%B1-fcbe1cb1e5fb4920a1c250c274f162fe",
+   "archive_identifier": "fp27370_202504",
+   "files": [
+    {
+     "file": "w025/01.pdf",
+     "volume": 1,
+     "label": "01_27370.pdf",
+     "bytes": 4440090,
+     "sha256": "5ef3ac852cd1169566e7765b4ba697cd3a7f3cbd77d1f325c098ff80120a6372"
+    },
+    {
+     "file": "w025/02.pdf",
+     "volume": 2,
+     "label": "02_27370.pdf",
+     "bytes": 4259397,
+     "sha256": "fd035ec10d75cf5cba8fbcc4267b91bed4c5de9c98635d5e712cc88502855ada"
+    },
+    {
+     "file": "w025/03.pdf",
+     "volume": 3,
+     "label": "03_27371.pdf",
+     "bytes": 4366655,
+     "sha256": "edbe1a2ad6e261cd86040350336962c51f589cb3734ff9597ff2020650d8994b"
+    },
+    {
+     "file": "w025/04.pdf",
+     "volume": 4,
+     "label": "04_27371.pdf",
+     "bytes": 4589740,
+     "sha256": "f59008fece655e46f2b29831d3dc23679e71841313406d53e80ffd3074a7908a"
+    },
+    {
+     "file": "w025/05.pdf",
+     "volume": 5,
+     "label": "05_27371.pdf",
+     "bytes": 3249851,
+     "sha256": "aaa64a8ab4161d0d293914320280f1c599ffdc75e779ad5004097217e39fc385"
+    }
+   ]
+  },
+  {
+   "slug": "w030",
+   "title": "الجامع الصغير (مع النافع الكبير)",
+   "author": "محمد بن الحسن الشيباني",
+   "death_hijri": 189,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "إدارة القرآن والعلوم الإسلامية",
+   "volumes": 1,
+   "pages": 541,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%AC%D8%A7%D9%85%D8%B9-%D8%A7%D9%84%D8%B5%D8%BA%D9%8A%D8%B1-%D9%85%D8%B9-%D8%B4%D8%B1%D8%AD%D9%87-%D8%A7%D9%84%D9%86%D8%A7%D9%81%D8%B9-%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1-7a759ced807e41c3bb32bd1e030d4567",
+   "archive_identifier": "waq10552",
+   "files": [
+    {
+     "file": "w030/01.pdf",
+     "volume": 1,
+     "label": "10552.pdf",
+     "bytes": 10471315,
+     "sha256": "ced51a21d119d50c6849e91f153110690084e78795032362d3cb6cd16259f581"
+    }
+   ]
+  },
+  {
+   "slug": "w036",
+   "title": "المخارج في الحيل",
+   "author": "محمد بن الحسن الشيباني",
+   "death_hijri": 189,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "",
+   "volumes": 1,
+   "pages": 144,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D8%B1%D8%AC-%D9%81%D9%8A-%D8%A7%D9%84%D8%AD%D9%8A%D9%84-7a30978199784393a071725de08676f9",
+   "archive_identifier": "FP45866",
+   "files": [
+    {
+     "file": "w036/01.pdf",
+     "volume": 1,
+     "label": "45866.pdf",
+     "bytes": 3852622,
+     "sha256": "c0e98471011cf9d1414cc98da035a0d1cb4dcfd74f4ab4855f6e9542ef90745d"
+    }
+   ]
+  },
+  {
+   "slug": "w046",
+   "title": "مجمع الأنهر في شرح ملتقى الأبحر",
+   "author": "شيخي زاده",
+   "death_hijri": 1078,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "خليل عمران المنصور",
+   "publisher": "دار الكتب العلمية",
+   "volumes": 4,
+   "pages": 2300,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%85%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%A3%D9%86%D9%87%D8%B1-%D9%81%D9%8A-%D8%B4%D8%B1%D8%AD-%D9%85%D9%84%D8%AA%D9%82%D9%89-%D8%A7%D9%84%D8%A3%D8%A8%D8%AD%D8%B1-%D9%88%D9%85%D8%B9%D9%87-%D8%A7%D9%84%D8%AF%D8%B1-%D8%A7%D9%84%D9%85%D9%86%D8%AA%D9%82%D9%89-%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-c304155ef6aa45078ac990d577bca7bd",
+   "archive_identifier": "waq77361",
+   "files": [
+    {
+     "file": "w046/01.pdf",
+     "volume": 0,
+     "label": "00_77361.pdf",
+     "bytes": 1088852,
+     "sha256": "91f8f8bc550be7ac494e9232d049901d553e93ed318903565d866db95b848d38"
+    },
+    {
+     "file": "w046/02.pdf",
+     "volume": 1,
+     "label": "01_77361.pdf",
+     "bytes": 13866883,
+     "sha256": "9154328f851e868088e5776928cc0838df42ee4f58ebc2ff81fd1d46c89e8d47"
+    },
+    {
+     "file": "w046/03.pdf",
+     "volume": 2,
+     "label": "02_77362.pdf",
+     "bytes": 15087843,
+     "sha256": "552eb6f417ea1e3d497c121131b556a90fb414f31fd5da1b397f2b7c22787fd5"
+    },
+    {
+     "file": "w046/04.pdf",
+     "volume": 3,
+     "label": "03_77363.pdf",
+     "bytes": 14417773,
+     "sha256": "baf03b8e1ba5dc0f24803c510e748560d0e5b8b9e999015c880d3430a9b1a9e2"
+    },
+    {
+     "file": "w046/05.pdf",
+     "volume": 4,
+     "label": "04_77364.pdf",
+     "bytes": 14310656,
+     "sha256": "0738d90a3e6dee3029b0f6ddf6999f01e87cb4c044dab67aec707f1147e8c8ea"
+    }
+   ]
+  },
+  {
+   "slug": "w058",
+   "title": "رد المحتار على الدر المختار (حاشية ابن عابدين)",
+   "author": "ابن عابدين",
+   "death_hijri": 1252,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "عادل أحمد عبد الموجود - علي محمد معوض",
+   "publisher": "عالم الكتب",
+   "volumes": 14,
+   "pages": 8553,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%B1%D8%AF-%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D8%A7%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AF%D8%B1-%D8%A7%D9%84%D9%85%D8%AE%D8%AA%D8%A7%D8%B1-%D8%AD%D8%A7%D8%B4%D9%8A%D8%A9-%D8%A7%D8%A8%D9%86-%D8%B9%D8%A7%D8%A8%D8%AF%D9%8A%D9%86-%D9%88%D9%8A%D9%84%D9%8A%D9%87-%D9%82%D8%B1%D8%A9-%D8%B9%D9%8A%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AE%D9%8A%D8%A7%D8%B1-%D9%88%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%B1%D8%A7%D9%81%D8%B9%D9%8A-d624c5cdd9fa42268747e4cafde1a3a5",
+   "archive_identifier": "FP61487",
+   "files": [
+    {
+     "file": "w058/01.pdf",
+     "volume": 0,
+     "label": "00_61487.pdf",
+     "bytes": 1731483,
+     "sha256": "1d98abc3874d82adac9ae925d23b395d9287e54ac845692af9d8533e0fe33eb1"
+    },
+    {
+     "file": "w058/02.pdf",
+     "volume": 1,
+     "label": "01_61487.pdf",
+     "bytes": 14579550,
+     "sha256": "4282e80cb863559df55c7a49b214192e7fe0192acd3febbd72c0360107ec441b"
+    },
+    {
+     "file": "w058/03.pdf",
+     "volume": 2,
+     "label": "02_61488.pdf",
+     "bytes": 16773924,
+     "sha256": "eaff6fe386494ef072304fd8855af9da49dda8b9109e476527c4a52a1bd02cda"
+    },
+    {
+     "file": "w058/04.pdf",
+     "volume": 3,
+     "label": "03_61489.pdf",
+     "bytes": 17428201,
+     "sha256": "d8b73f432d61188b7b6026fe9e840882ae88758335155f931d04265f4e1edc97"
+    },
+    {
+     "file": "w058/05.pdf",
+     "volume": 4,
+     "label": "04_61490.pdf",
+     "bytes": 17219559,
+     "sha256": "7d4b34b758328ada93448b4f902b664a39f93c27f71c8d8801636ab91dd96674"
+    },
+    {
+     "file": "w058/06.pdf",
+     "volume": 5,
+     "label": "05_61491.pdf",
+     "bytes": 18242156,
+     "sha256": "51f596f7ff87f53c57d361c875de8b48355d71eabf1ac9897230a7c27633af5b"
+    },
+    {
+     "file": "w058/07.pdf",
+     "volume": 6,
+     "label": "06_61492.pdf",
+     "bytes": 19771182,
+     "sha256": "20f09dcf86ea70ff20e1d9d5689c56c207aa30e941f3fae099dc562a1e887ffd"
+    },
+    {
+     "file": "w058/08.pdf",
+     "volume": 7,
+     "label": "07_61493.pdf",
+     "bytes": 16639934,
+     "sha256": "f6ab5bc1dac864884df036126fa273e5aba533d7cf4808d669925dbad57bfbdc"
+    },
+    {
+     "file": "w058/09.pdf",
+     "volume": 8,
+     "label": "08_61494.pdf",
+     "bytes": 14065986,
+     "sha256": "1615f1673bd0f50e3e83a8749e136a0948f2fd856427c6e45cd1d6b736808689"
+    },
+    {
+     "file": "w058/10.pdf",
+     "volume": 9,
+     "label": "09_61495.pdf",
+     "bytes": 16436486,
+     "sha256": "7cb08c82442072ec34e3f67600863946f92dcc78caf57a63cfc24644b09c1673"
+    },
+    {
+     "file": "w058/11.pdf",
+     "volume": 10,
+     "label": "10_61496.pdf",
+     "bytes": 14983116,
+     "sha256": "b4ce4de0eb326f775e172c3aacad912f40ae8a9dde7ee7038f8357417dcb24b2"
+    },
+    {
+     "file": "w058/12.pdf",
+     "volume": 11,
+     "label": "11_61497.pdf",
+     "bytes": 16684723,
+     "sha256": "9c8cdc30553adab0c5002a64c71eeca59fdb11007a8f74734eabc9d023f03ad1"
+    },
+    {
+     "file": "w058/13.pdf",
+     "volume": 12,
+     "label": "12_61498.pdf",
+     "bytes": 16527698,
+     "sha256": "55937bf931647ea9080c45f9627ba13401b3cd5a73d3c39576023cf467694265"
+    },
+    {
+     "file": "w058/14.pdf",
+     "volume": 13,
+     "label": "13_61499.pdf",
+     "bytes": 21910310,
+     "sha256": "22fb52bded9537c675974b8615531ad4200313097bf3ae31354d1648757a1e74"
+    }
+   ]
+  },
+  {
+   "slug": "w064",
+   "title": "السير الكبير (بشرح السرخسي)",
+   "author": "محمد بن الحسن الشيباني",
+   "death_hijri": 189,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "محمد حسن محمد حسن الشافعي",
+   "publisher": "دار الكتب العلمية",
+   "volumes": 5,
+   "pages": 0,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%B4%D8%B1%D8%AD-%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%B3%D9%8A%D8%B1-%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1-%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-4eaa15ccd3c8412dac24b1838a29f733",
+   "archive_identifier": "060638",
+   "files": [
+    {
+     "file": "w064/01.pdf",
+     "volume": 1,
+     "label": "01_60638.pdf",
+     "bytes": 7251593,
+     "sha256": "608cd16e2636d343c3ea5ae331bbe4cd41067201116c2b21ddd3c4a713858c6d"
+    },
+    {
+     "file": "w064/02.pdf",
+     "volume": 1,
+     "label": "01_60638p.pdf",
+     "bytes": 1155166,
+     "sha256": "0918442ebe923fb49c2c9c5db7760d04b7fdaf9cde4671958a3084049e8584c4"
+    },
+    {
+     "file": "w064/03.pdf",
+     "volume": 2,
+     "label": "02_60639.pdf",
+     "bytes": 6216933,
+     "sha256": "33a487c666243106bfd7f128898a4c39a7c24ea121117bce163bb49c46af735c"
+    },
+    {
+     "file": "w064/04.pdf",
+     "volume": 3,
+     "label": "03_60640.pdf",
+     "bytes": 4216014,
+     "sha256": "ed327e6b35d4de39bfb38f3e32d1adf3a871efd761c49a919c5756ca4107bcb2"
+    },
+    {
+     "file": "w064/05.pdf",
+     "volume": 4,
+     "label": "04_60641.pdf",
+     "bytes": 8676349,
+     "sha256": "68309a7d225ddb185bcaa51b31ae46496fd54f99b1223b09570cbc61b368cbee"
+    },
+    {
+     "file": "w064/06.pdf",
+     "volume": 5,
+     "label": "05_60642.pdf",
+     "bytes": 9498723,
+     "sha256": "6edcbbd76b56e5f6ef17cdd20b9b93608b4683d966df07226697dd336d24952c"
+    }
+   ]
+  },
+  {
+   "slug": "w068",
+   "title": "تبيين الحقائق شرح كنز الدقائق",
+   "author": "الزيلعي",
+   "death_hijri": 743,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "المطبعة الأميرية الكبرى ببولاق",
+   "volumes": 6,
+   "pages": 1854,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%AA%D8%A8%D9%8A%D9%8A%D9%86-%D8%A7%D9%84%D8%AD%D9%82%D8%A7%D8%A6%D9%82-%D8%B4%D8%B1%D8%AD-%D9%83%D9%86%D8%B2-%D8%A7%D9%84%D8%AF%D9%82%D8%A7%D8%A6%D9%82-%D9%88%D8%A8%D9%87%D8%A7%D9%85%D8%B4%D9%87-%D8%AD%D8%A7%D8%B4%D9%8A%D8%A9-%D8%A7%D9%84%D8%B4%D9%84%D8%A8%D9%8A-63474419f9bf4cdebfe7037f2766535a",
+   "archive_identifier": "FP113407",
+   "files": [
+    {
+     "file": "w068/01.pdf",
+     "volume": 1,
+     "label": "01_thskd.pdf",
+     "bytes": 24097309,
+     "sha256": "9789c074d6812f24707ee714742914f72e4bbd0602a7d53e24cb180e3cfbf1da"
+    },
+    {
+     "file": "w068/02.pdf",
+     "volume": 2,
+     "label": "02_thskd.pdf",
+     "bytes": 20187113,
+     "sha256": "ee7ec04ec131a89385b7d522e28ab5893c26058b5470f0c9d9946a7a2835905b"
+    },
+    {
+     "file": "w068/03.pdf",
+     "volume": 3,
+     "label": "03_thskd.pdf",
+     "bytes": 17471050,
+     "sha256": "6bbc012d1d3fb0bee9ea8576c581b11ddb3047efa17e6f39979df1b585b3c6cc"
+    },
+    {
+     "file": "w068/04.pdf",
+     "volume": 4,
+     "label": "04_thskd.pdf",
+     "bytes": 14889877,
+     "sha256": "6cc48bd3ec65d9457a5c3346a8324d1ccd5cbe32838a2a45778167769ca89012"
+    },
+    {
+     "file": "w068/05.pdf",
+     "volume": 5,
+     "label": "05_thskd.pdf",
+     "bytes": 27926523,
+     "sha256": "571ccbdbbb5785269d4673362c6b7b047dd092d6ecbab02820baeb133ba1008e"
+    },
+    {
+     "file": "w068/06.pdf",
+     "volume": 6,
+     "label": "06_thskd.pdf",
+     "bytes": 14873281,
+     "sha256": "517a41c819a6e5a0242dd24644cbaabd651e504d48589a2534ea494377f00e40"
+    }
+   ]
+  },
+  {
+   "slug": "w073",
+   "title": "الوصية",
+   "author": "أبو حنيفة النعمان",
+   "death_hijri": 150,
+   "madhab": "حنفي",
+   "shafii_layer": null,
+   "editor": "محمد بن عبد الحي عوينة",
+   "publisher": "دار ابن حزم للطباعة والنشر والتوزيع - بيروت",
+   "volumes": 1,
+   "pages": 71,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%88%D8%B5%D9%8A%D8%A9-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%A3%D8%A8%D9%8A-%D8%AD%D9%86%D9%8A%D9%81%D8%A9-%D8%A7%D9%84%D9%86%D8%B9%D9%85%D8%A7%D9%86-b7e77ee4a04d4ae0bf47bed26df64773",
+   "archive_identifier": "FP101120",
+   "files": [
+    {
+     "file": "w073/01.pdf",
+     "volume": 1,
+     "label": "101120.pdf",
+     "bytes": 1066674,
+     "sha256": "2c0047ff519ee9640fd43c79b3bf9567dfda7b584b5cc73bed32d5aec0e0ba0c"
+    }
+   ]
+  },
+  {
+   "slug": "w023",
+   "title": "اختلاف الحديث",
+   "author": "محمد بن إدريس الشافعي",
+   "death_hijri": 204,
+   "madhab": "شافعي",
+   "shafii_layer": "egyptian",
+   "editor": "عامر أحمد حيدر",
+   "publisher": "مؤسسة الكتب الثقافية - بيروت",
+   "volumes": 1,
+   "pages": 316,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D8%AE%D8%AA%D9%84%D8%A7%D9%81-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB--%D8%AA-%D8%AD%D9%8A%D8%AF%D8%B1-85a1be88df2d44788977d84cfade7136",
+   "archive_identifier": "FP16643",
+   "files": [
+    {
+     "file": "w023/01.pdf",
+     "volume": 1,
+     "label": "16643.pdf",
+     "bytes": 5012424,
+     "sha256": "b58f96cc4da3831b89d99f8fd355dbfcbd90bbb5e2ea21d0663bb859907c56b5"
+    }
+   ]
+  },
+  {
+   "slug": "w031",
+   "title": "جماع العلم",
+   "author": "محمد بن إدريس الشافعي",
+   "death_hijri": 204,
+   "madhab": "شافعي",
+   "shafii_layer": "egyptian",
+   "editor": "",
+   "publisher": "دار الآثار",
+   "volumes": 1,
+   "pages": 64,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%AC%D9%85%D8%A7%D8%B9-%D8%A7%D9%84%D8%B9%D9%84%D9%85-%D8%B7-%D8%A7%D9%84%D8%A2%D8%AB%D8%A7%D8%B1-a56a42592eb34c5580efcd6e6d88aaad",
+   "archive_identifier": "fp158186_202505",
+   "files": [
+    {
+     "file": "w031/01.pdf",
+     "volume": 1,
+     "label": "158186.pdf",
+     "bytes": 2615862,
+     "sha256": "a55c9fb44712f048f01c3adf4bf985263827119ac7b00cacca59e1117edb9763"
+    }
+   ]
+  },
+  {
+   "slug": "w035",
+   "title": "المجموع شرح المهذب",
+   "author": "النووي",
+   "death_hijri": 676,
+   "madhab": "شافعي",
+   "shafii_layer": null,
+   "editor": "عادل أحمد عبد الموجود - وآخرون",
+   "publisher": "دار الكتب العلمية - بيروت",
+   "volumes": 27,
+   "pages": 19579,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%D8%B9-%D8%B4%D8%B1%D8%AD-%D8%A7%D9%84%D9%85%D9%87%D8%A8-%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-ac60b1598451496a97ddcf7c738b2928",
+   "archive_identifier": "FP76751",
+   "files": [
+    {
+     "file": "w035/01.pdf",
+     "volume": 0,
+     "label": "00_76751.pdf",
+     "bytes": 427130,
+     "sha256": "b23ed3fac744456022edd05f78611f8413fbbfccfc6479110a79562d634c2acc"
+    },
+    {
+     "file": "w035/02.pdf",
+     "volume": 1,
+     "label": "01_76751.pdf",
+     "bytes": 17509937,
+     "sha256": "fd7f6b089313878c0a7d54b4954807ae24d3b3cd016b7b5e3af5c24b411d86bf"
+    },
+    {
+     "file": "w035/03.pdf",
+     "volume": 2,
+     "label": "02_76752.pdf",
+     "bytes": 11824575,
+     "sha256": "b014ec0025d5bc7c2be04b9d4b96e45450530c927a7916a962c36dd551df5281"
+    },
+    {
+     "file": "w035/04.pdf",
+     "volume": 3,
+     "label": "03_76753.pdf",
+     "bytes": 16395154,
+     "sha256": "a71cc5fbcb953cf6e1e0a6a7c629b9ed24bc9696ed5c7f9060618847c4090ac1"
+    },
+    {
+     "file": "w035/05.pdf",
+     "volume": 4,
+     "label": "04_76754.pdf",
+     "bytes": 17133245,
+     "sha256": "72c9a8db922c3fc8c432f8825242c8ecb0dfafb328863cc81924b8860de550fa"
+    },
+    {
+     "file": "w035/06.pdf",
+     "volume": 5,
+     "label": "05_76755.pdf",
+     "bytes": 19073651,
+     "sha256": "2239ed87457bca60d2772ddebb7f95f86aa09115657b30749bc86b559f9fdfa1"
+    },
+    {
+     "file": "w035/07.pdf",
+     "volume": 6,
+     "label": "06_76756.pdf",
+     "bytes": 15841681,
+     "sha256": "560b4f0d83722ec9b0ec2b024bb64fd6a9c691739538f1b3c89c9c83e0d0231e"
+    },
+    {
+     "file": "w035/08.pdf",
+     "volume": 7,
+     "label": "07_76757.pdf",
+     "bytes": 18431850,
+     "sha256": "051552dbfa63381b50eb7e47bf765e6ac67d12fcfc05c69f4198170eaa8402a9"
+    },
+    {
+     "file": "w035/09.pdf",
+     "volume": 8,
+     "label": "08_76758.pdf",
+     "bytes": 15599931,
+     "sha256": "08101be961e2ce238092aa3645c39f6935c6efaa59ba4d8d2b3439bf1120c2d9"
+    },
+    {
+     "file": "w035/10.pdf",
+     "volume": 9,
+     "label": "09_76759.pdf",
+     "bytes": 14045768,
+     "sha256": "932d4c0eb7743ee16737bec88071b4c524f6b148810d86d7fc841fd445cdef69"
+    },
+    {
+     "file": "w035/11.pdf",
+     "volume": 10,
+     "label": "10_76760.pdf",
+     "bytes": 15116261,
+     "sha256": "dae5bb411be2aa6abbd913af99be985201ea4721d6fe807d75d7f24e075f2164"
+    },
+    {
+     "file": "w035/12.pdf",
+     "volume": 11,
+     "label": "11_76761.pdf",
+     "bytes": 12505802,
+     "sha256": "4ff02d10085f73cf1f32735b416ebcaa79220648197bd48b78c98dac55f8958b"
+    },
+    {
+     "file": "w035/13.pdf",
+     "volume": 12,
+     "label": "12_76762.pdf",
+     "bytes": 15669017,
+     "sha256": "ab2437ae2c3723b70bfdd22bef4c7b1b496fedd484109ed965d22f635edb6a21"
+    },
+    {
+     "file": "w035/14.pdf",
+     "volume": 13,
+     "label": "13_76763.pdf",
+     "bytes": 18641135,
+     "sha256": "3dbc06e4adde7fc75aee618e2d92dc52321eedde494e3f56f8044deb4c9bb6b0"
+    },
+    {
+     "file": "w035/15.pdf",
+     "volume": 14,
+     "label": "14_76764.pdf",
+     "bytes": 19807702,
+     "sha256": "a8513416ea370fce113e5abd469dc5f5df3b60e34d2895287a974a99ad20620a"
+    },
+    {
+     "file": "w035/16.pdf",
+     "volume": 15,
+     "label": "15_76765.pdf",
+     "bytes": 17828933,
+     "sha256": "2621ce8e5d73d35139dfac46d579e72fefa3afb72f995d18cf681a0c8c2347d9"
+    },
+    {
+     "file": "w035/17.pdf",
+     "volume": 16,
+     "label": "16_76766.pdf",
+     "bytes": 18422830,
+     "sha256": "0d03085a920810e9f4af9c87abb0f7fcd614d3b59d41245a56e180b36b694b9c"
+    },
+    {
+     "file": "w035/18.pdf",
+     "volume": 17,
+     "label": "17_76767.pdf",
+     "bytes": 13185554,
+     "sha256": "3ea9bcb6da98152be75ac655030976e074d28922c5ff7b5b27e3e3040b3dda66"
+    },
+    {
+     "file": "w035/19.pdf",
+     "volume": 18,
+     "label": "18_76768.pdf",
+     "bytes": 15733421,
+     "sha256": "4195ce38d78c7706bfeaf3d5dfdb938bcae3a5219e8db3474e6323fa3c010b1e"
+    },
+    {
+     "file": "w035/20.pdf",
+     "volume": 19,
+     "label": "19_76769.pdf",
+     "bytes": 12456573,
+     "sha256": "37552a96ec4f4cb9a1db857da3a0ab8e032df722bf583644e8299e78f11c6c91"
+    },
+    {
+     "file": "w035/21.pdf",
+     "volume": 20,
+     "label": "20_76770.pdf",
+     "bytes": 16858138,
+     "sha256": "46d525ca1adc02c15e000710e30659c9618bbb269e43c7c81be70ca8cce04f11"
+    },
+    {
+     "file": "w035/22.pdf",
+     "volume": 21,
+     "label": "21_76771.pdf",
+     "bytes": 15698239,
+     "sha256": "8b7d3388d64ba920f712755464e404a497298c20e369d57a4331b06c4d2c6d58"
+    },
+    {
+     "file": "w035/23.pdf",
+     "volume": 22,
+     "label": "22_76772.pdf",
+     "bytes": 16119099,
+     "sha256": "1480ec4a1ec700da4d35aaf9c926ba635f92fd22f98c85a54bade2403c40d1ad"
+    },
+    {
+     "file": "w035/24.pdf",
+     "volume": 23,
+     "label": "23_76773.pdf",
+     "bytes": 17812618,
+     "sha256": "949d1ac139455f2cad6d7582884fae652ad7e033afb44b26b1b3fc2a44c84c4d"
+    },
+    {
+     "file": "w035/25.pdf",
+     "volume": 24,
+     "label": "24_76774.pdf",
+     "bytes": 16888430,
+     "sha256": "63c7f8c7de8e11ebd15a60a29a3c1ca94521534cac5aea01b20c7d89575d3f63"
+    },
+    {
+     "file": "w035/26.pdf",
+     "volume": 25,
+     "label": "25_76775.pdf",
+     "bytes": 14957654,
+     "sha256": "9add53da106c5732ac7750ef9135c02b159f3092251f8b784ad1c2f81a7e31f0"
+    },
+    {
+     "file": "w035/27.pdf",
+     "volume": 26,
+     "label": "26_76776.pdf",
+     "bytes": 15896613,
+     "sha256": "b18acabb047c4dd21b35c6d6b5f7cbd63817fd8ad4ab492b37f922bb682dfae1"
+    },
+    {
+     "file": "w035/28.pdf",
+     "volume": 27,
+     "label": "27_76777.pdf",
+     "bytes": 11924306,
+     "sha256": "a92e95c28158c52abe607b7343497433acbf7819d58d5eda140410254c298e42"
+    }
+   ]
+  },
+  {
+   "slug": "w038",
+   "title": "منهج الطلاب في فقه الإمام الشافعي",
+   "author": "زكريا الأنصاري",
+   "death_hijri": 926,
+   "madhab": "شافعي",
+   "shafii_layer": null,
+   "editor": "صلاح بن محمد بن عويضة",
+   "publisher": "دار الكتب العلمية - بيروت",
+   "volumes": 1,
+   "pages": 205,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%85%D9%86%D9%87%D8%AC-%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8-%D9%81%D9%8A-%D9%81%D9%82%D9%87-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%B4%D8%A7%D9%81%D8%B9%D9%8A-%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-7f211c84011e45b5adc08eca72c69b13",
+   "archive_identifier": "fp66488_202503",
+   "files": [
+    {
+     "file": "w038/01.pdf",
+     "volume": 1,
+     "label": "66488.pdf",
+     "bytes": 4001261,
+     "sha256": "60b30c985cba9518136dc969dece51b03a701fc194019fe3f100aa8933c222f1"
+    }
+   ]
+  },
+  {
+   "slug": "w044",
+   "title": "مغني المحتاج إلى معرفة معاني ألفاظ المنهاج",
+   "author": "الخطيب الشربيني",
+   "death_hijri": 977,
+   "madhab": "شافعي",
+   "shafii_layer": null,
+   "editor": "علي محمد معوض - عادل أحمد عبد الموجود",
+   "publisher": "دار الكتب العلمية - بيروت",
+   "volumes": 6,
+   "pages": 3401,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%85%D8%BA%D9%86%D9%8A-%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D8%A7%D8%AC-%D8%A5%D9%84%D9%89-%D9%85%D8%B9%D8%B1%D9%81%D8%A9-%D9%85%D8%B9%D8%A7%D9%86%D9%8A-%D8%A3%D9%84%D9%81%D8%A7%D8%B8-%D8%A7%D9%84%D9%85%D9%86%D9%87%D8%A7%D8%AC-%D8%B7-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9-b52bac11ca4c45c18f0b77ea41c6c344",
+   "archive_identifier": "fp74111_202504",
+   "files": [
+    {
+     "file": "w044/01.pdf",
+     "volume": 0,
+     "label": "00_74111.pdf",
+     "bytes": 763532,
+     "sha256": "9234dedbc66caaa7b5be1d61f0cf67eb049a68016b7e7b87b2435d490bc1d63c"
+    },
+    {
+     "file": "w044/02.pdf",
+     "volume": 1,
+     "label": "01_74111.pdf",
+     "bytes": 19027499,
+     "sha256": "335c645a8a0fe0a22debdf74c34b8811e88aa9d0abebb85f73b7e376a9f81ff7"
+    },
+    {
+     "file": "w044/03.pdf",
+     "volume": 2,
+     "label": "02_74112.pdf",
+     "bytes": 15040980,
+     "sha256": "d9b5fc93d3f61829ec3399ece17d07be3fe943a35db160a14165f68f79da658b"
+    },
+    {
+     "file": "w044/04.pdf",
+     "volume": 3,
+     "label": "03_74113.pdf",
+     "bytes": 16947847,
+     "sha256": "7d2883dee53058d2f1cef4b35b54ac98d3ff5b5a10d64ba803daa08680fe52ce"
+    },
+    {
+     "file": "w044/05.pdf",
+     "volume": 4,
+     "label": "04_74114.pdf",
+     "bytes": 16393194,
+     "sha256": "d6906f9671866158386a9a830ab8827afab77dd1124edf91fa9a4accbaa9579d"
+    },
+    {
+     "file": "w044/06.pdf",
+     "volume": 5,
+     "label": "05_74115.pdf",
+     "bytes": 15311806,
+     "sha256": "cf0601709f77fc24e9ae0a202b4f7a370b14e0c6c2786308b292b105a33ea179"
+    },
+    {
+     "file": "w044/07.pdf",
+     "volume": 6,
+     "label": "06_74116.pdf",
+     "bytes": 14824087,
+     "sha256": "b56455f685f76eaced4b46b2c7328bca0bf0db86319039e028f1642b63b2310b"
+    }
+   ]
+  },
+  {
+   "slug": "w049",
+   "title": "مسند الشافعي ويليه ترتيب المسند",
+   "author": "محمد بن إدريس الشافعي",
+   "death_hijri": 204,
+   "madhab": "شافعي",
+   "shafii_layer": "shared",
+   "editor": "رفعت فوزي عبد المطلب",
+   "publisher": "",
+   "volumes": 1,
+   "pages": 2775,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%85%D8%B3%D9%86%D8%AF-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%A5%D8%AF%D8%B1%D9%8A%D8%B3-%D8%A7%D9%84%D8%B4%D8%A7%D9%81%D8%B9%D9%8A-%D9%88%D9%8A%D9%84%D9%8A%D9%87-%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8-%D9%85%D8%B3%D9%86%D8%AF-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%AA-%D8%B1%D9%81%D8%B9%D8%AA-9a4d17bb4a9e468eae3a4c0051f64c0d",
+   "archive_identifier": "FP67179",
+   "files": [
+    {
+     "file": "w049/01.pdf",
+     "volume": 1,
+     "label": "67179.pdf",
+     "bytes": 39704617,
+     "sha256": "85380fe40a76931155b8a41fb70b2952fa8c8fdebd26bbe17f1fef3c8088be59"
+    }
+   ]
+  },
+  {
+   "slug": "w060",
+   "title": "الرسالة",
+   "author": "محمد بن إدريس الشافعي",
+   "death_hijri": 204,
+   "madhab": "شافعي",
+   "shafii_layer": "egyptian",
+   "editor": "خالد السبع العلمي - زهير شفيق الكبي",
+   "publisher": "دار الكتاب العربي - بيروت",
+   "volumes": 1,
+   "pages": 414,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%84%D8%A9--%D8%AA-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A-%D9%88%D8%A7%D9%84%D9%83%D8%A8%D9%8A-da2ddc15649d46bbb2ba26842a740b71",
+   "archive_identifier": "FP166724",
+   "files": [
+    {
+     "file": "w060/01.pdf",
+     "volume": 1,
+     "label": "166724.pdf",
+     "bytes": 9435725,
+     "sha256": "8beda7b6e2cce020f0ba029bd8b111f3ffc1c651ccab4abdb24c71459e495b4d"
+    }
+   ]
+  },
+  {
+   "slug": "w066",
+   "title": "السنن المأثورة",
+   "author": "محمد بن إدريس الشافعي",
+   "death_hijri": 204,
+   "madhab": "شافعي",
+   "shafii_layer": "shared",
+   "editor": "عبد المعطي أمين قلعجي",
+   "publisher": "",
+   "volumes": 1,
+   "pages": 520,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%B3%D9%86%D9%86-%D8%A7%D9%84%D9%85%D8%A3%D8%AB%D9%88%D8%B1%D8%A9-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%A5%D8%AF%D8%B1%D9%8A%D8%B3-%D8%A7%D9%84%D8%B4%D8%A7%D9%81%D8%B9%D9%8A-%D8%AA-%D9%82%D9%84%D8%B9%D8%AC%D9%8A-c8d825f1dc38452d8e702d4c61abc587",
+   "archive_identifier": "FP78808",
+   "files": [
+    {
+     "file": "w066/01.pdf",
+     "volume": 1,
+     "label": "78808.pdf",
+     "bytes": 9511652,
+     "sha256": "5ecbbd6aa285a0ffa86d47725c8522c50fa49192dbbd23577162d9d1a335a86a"
+    }
+   ]
+  },
+  {
+   "slug": "w071",
+   "title": "الأم",
+   "author": "محمد بن إدريس الشافعي",
+   "death_hijri": 204,
+   "madhab": "شافعي",
+   "shafii_layer": "egyptian",
+   "editor": "رفعت فوزي عبد المطلب",
+   "publisher": "دار الوفاء",
+   "volumes": 11,
+   "pages": 6464,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%A3%D9%85-%D8%B7-%D8%A7%D9%84%D9%88%D9%81%D8%A7%D8%A1-600ea104307f43a1b06ccf360823dcff",
+   "archive_identifier": "FP31003",
+   "files": [
+    {
+     "file": "w071/01.pdf",
+     "volume": 0,
+     "label": "alom00.pdf",
+     "bytes": 849617,
+     "sha256": "6f1f6870a6a675fedd6966eac63c33c41f1f970fb5aa7d684241b3f88f7f4de2"
+    },
+    {
+     "file": "w071/02.pdf",
+     "volume": 1,
+     "label": "alom01.pdf",
+     "bytes": 6522253,
+     "sha256": "565984d142cd8937ab0aeefa72e3868344adc45e961c0620de57fde1812bdd71"
+    },
+    {
+     "file": "w071/03.pdf",
+     "volume": 1,
+     "label": "alom01p.pdf",
+     "bytes": 3651021,
+     "sha256": "ff48538bacccce0025974ed305c21d416b92f032e1e1bfcbe5e605775291d87f"
+    },
+    {
+     "file": "w071/04.pdf",
+     "volume": 2,
+     "label": "alom02.pdf",
+     "bytes": 14628803,
+     "sha256": "9eb3cb8ca83f3a02975fffc2e9db2293ef55725cbcc75799a115cd86763d9cc7"
+    },
+    {
+     "file": "w071/05.pdf",
+     "volume": 3,
+     "label": "alom03.pdf",
+     "bytes": 15266046,
+     "sha256": "1f8a6a4339bbf2bc22e2cb970836b54e64e33cb666633cfc507acc2ac2950a24"
+    },
+    {
+     "file": "w071/06.pdf",
+     "volume": 4,
+     "label": "alom04.pdf",
+     "bytes": 11635944,
+     "sha256": "9fa905554cfa5763682b750ba2fc4bea5f4effdbdbdf7b2526d609baa4c86f1d"
+    },
+    {
+     "file": "w071/07.pdf",
+     "volume": 5,
+     "label": "alom05.pdf",
+     "bytes": 15859618,
+     "sha256": "8611ccf9d588898cf87b473912526ecf0abf42e2fa354cc592a578ad30c4ee9f"
+    },
+    {
+     "file": "w071/08.pdf",
+     "volume": 6,
+     "label": "alom06.pdf",
+     "bytes": 16815950,
+     "sha256": "4398ece3aa794a3b16e2f853e24882342f76b982b6fdf1e93c32de2999eef005"
+    },
+    {
+     "file": "w071/09.pdf",
+     "volume": 7,
+     "label": "alom07.pdf",
+     "bytes": 12696154,
+     "sha256": "665d670958e26ac7fdbf5eb2fd0294b6cf51087f2a1b95e3de8eb69d1faf0280"
+    },
+    {
+     "file": "w071/10.pdf",
+     "volume": 8,
+     "label": "alom08.pdf",
+     "bytes": 17672087,
+     "sha256": "114efbe94c33a69dbc96d73b9e2a1e0514859480a682d256730fc7c49bfbf046"
+    },
+    {
+     "file": "w071/11.pdf",
+     "volume": 9,
+     "label": "alom09.pdf",
+     "bytes": 9912888,
+     "sha256": "a26bbb9ed94c5f42b8a30056bde16e9ff2748ea98d1438e831aac84715cecb23"
+    },
+    {
+     "file": "w071/12.pdf",
+     "volume": 10,
+     "label": "alom10.pdf",
+     "bytes": 6046712,
+     "sha256": "332c5c810fb6361320d7f646500617e993c235498641368c69bb2e1c0c07b755"
+    },
+    {
+     "file": "w071/13.pdf",
+     "volume": 11,
+     "label": "alom11.pdf",
+     "bytes": 5689587,
+     "sha256": "6bfa1b36fb43418372e36fdafbde7fd2b9b60f3e92c057968ee14aa72002388d"
+    }
+   ]
+  },
+  {
+   "slug": "w003",
+   "title": "الأشربة",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "صبحي جاسم",
+   "publisher": "وزارة الأوقاف - العراق",
+   "volumes": 1,
+   "pages": 108,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%A3%D8%B4%D8%B1%D8%A8%D8%A9-%D8%B7-%D8%A7%D9%84%D8%A3%D9%88%D9%82%D8%A7%D9%81-%D8%A7%D9%84%D8%B9%D8%B1%D8%A7%D9%82%D9%8A%D8%A9-1be48eae312846cfbe66e8ba9ba96863",
+   "archive_identifier": "waq8120",
+   "files": [
+    {
+     "file": "w003/01.pdf",
+     "volume": 1,
+     "label": "8120.pdf",
+     "bytes": 2098894,
+     "sha256": "c260321c3e625365bc0a31f05a81961cb9e4cec6548068402c807398406dce7b"
+    }
+   ]
+  },
+  {
+   "slug": "w010",
+   "title": "فضائل الصحابة",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "وصي الله بن محمد عباس",
+   "publisher": "جامعة أم القرى",
+   "volumes": 2,
+   "pages": 1103,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%81%D8%B6%D8%A7%D8%A6%D9%84-%D8%A7%D9%84%D8%B5%D8%AD%D8%A7%D8%A8%D8%A9-%D8%B7-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%A3%D9%85-%D8%A7%D9%84%D9%82%D8%B1%D9%89-0bb29e8af2754caf9ed382961b3ca5f2",
+   "archive_identifier": "FPfshaba",
+   "files": [
+    {
+     "file": "w010/01.pdf",
+     "volume": 1,
+     "label": "fshaba.pdf",
+     "bytes": 16257861,
+     "sha256": "adeb9b3e64ca21a9d5eab86d147c87b0a7ec487a15479fb76b487504984c4d6e"
+    }
+   ]
+  },
+  {
+   "slug": "w026",
+   "title": "العلل ومعرفة الرجال (رواية المروذي وصالح والميموني)",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "محمد بن علي الأزهري",
+   "publisher": "",
+   "volumes": 1,
+   "pages": 316,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%B9%D9%84%D9%84-%D9%88%D9%85%D8%B9%D8%B1%D9%81%D8%A9-%D8%A7%D9%84%D8%B1%D8%AC%D8%A7%D9%84-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%A3%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%AD%D9%86%D8%A8%D9%84-%D8%B1%D9%88%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%B0%D9%8A-%D9%88%D8%B5%D8%A7%D9%84%D8%AD-%D9%88%D8%A7%D9%84%D9%85%D9%8A%D9%85%D9%88%D9%86%D9%8A-%D9%88%D9%81%D9%8A%D9%87-%D8%A3%D8%AD%D8%A7%D8%AF%D9%8A%D8%AB-%D9%88%D8%AD%D9%83%D8%A7%D9%8A%D8%A7%D8%AA-%D9%88%D8%BA%D9%8A%D8%B1-%D8%B0%D9%84%D9%83-8947e5a84d394442a08ae82cb2a89e41",
+   "archive_identifier": "so2alat-17FP",
+   "files": [
+    {
+     "file": "w026/01.pdf",
+     "volume": 1,
+     "label": "so2alat-17.pdf",
+     "bytes": 12513250,
+     "sha256": "73db63b2ecfe0c4937d82a67a7aff6b0999572ee5080dedc573175c70ab55aab"
+    }
+   ]
+  },
+  {
+   "slug": "w028",
+   "title": "الإنصاف في معرفة الراجح من الخلاف",
+   "author": "المرداوي",
+   "death_hijri": 885,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "محمد حامد الفقي",
+   "publisher": "مطبعة السنة المحمدية",
+   "volumes": 12,
+   "pages": 6043,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%A5%D9%86%D8%B5%D8%A7%D9%81-%D9%81%D9%8A-%D9%85%D8%B9%D8%B1%D9%81%D8%A9-%D8%A7%D9%84%D8%B1%D8%A7%D8%AC%D8%AD-%D9%85%D9%86-%D8%A7%D9%84%D8%AE%D9%84%D8%A7%D9%81-%D8%AA-%D8%A7%D9%84%D9%81%D9%82%D9%8A-9f505ff79dd749b79a889c2ad96ec657",
+   "archive_identifier": "FP6973",
+   "files": [
+    {
+     "file": "w028/01.pdf",
+     "volume": 1,
+     "label": "01_6973.pdf",
+     "bytes": 10925017,
+     "sha256": "7ef383273c5f4e3bbef04e3019224e1c347653654a4b59ee5d3469416efc80ba"
+    },
+    {
+     "file": "w028/02.pdf",
+     "volume": 2,
+     "label": "02_6974.pdf",
+     "bytes": 11824299,
+     "sha256": "f3a6bcb8345067bc6f3ab48ac9e4abc020a1b4519d557f75c1969a778887bba5"
+    },
+    {
+     "file": "w028/03.pdf",
+     "volume": 3,
+     "label": "03_6975.pdf",
+     "bytes": 11942961,
+     "sha256": "eba9700bfcfc067ecb6f41e786640c5e15666464694257d09d6d4bd6f1444180"
+    },
+    {
+     "file": "w028/04.pdf",
+     "volume": 4,
+     "label": "04_6976.pdf",
+     "bytes": 9535464,
+     "sha256": "63235df0e3ab275313893bacb65a20c1abe17dac89a8cc8d6efa770b6a8fa206"
+    },
+    {
+     "file": "w028/05.pdf",
+     "volume": 5,
+     "label": "05_6977.pdf",
+     "bytes": 10735998,
+     "sha256": "93619a2595ec915c2f45335ac1d1b6efdbb835f49cbbc3c77e2c04044ceb7f83"
+    },
+    {
+     "file": "w028/06.pdf",
+     "volume": 6,
+     "label": "06_6978.pdf",
+     "bytes": 9941028,
+     "sha256": "f96a91a9e0ffacd21f7b87f0e87d4268f825a350d6d0dbe18ebf89b4e6725231"
+    },
+    {
+     "file": "w028/07.pdf",
+     "volume": 7,
+     "label": "07_6979.pdf",
+     "bytes": 9180813,
+     "sha256": "5366bca34e40a7807295f4d62b69267c8d656b931d2cd8ae34d4434f1720847b"
+    },
+    {
+     "file": "w028/08.pdf",
+     "volume": 8,
+     "label": "08_6980.pdf",
+     "bytes": 8961796,
+     "sha256": "3c4a8a204200e14204e2f793f41da661eade56764bea3056154857f8bcedfb8b"
+    },
+    {
+     "file": "w028/09.pdf",
+     "volume": 9,
+     "label": "09_6981.pdf",
+     "bytes": 65292,
+     "sha256": "6590fe02055fb80f2902c80d20eec277bb85c886779d43869187988824957e4b"
+    },
+    {
+     "file": "w028/10.pdf",
+     "volume": 10,
+     "label": "10_6982.pdf",
+     "bytes": 6929893,
+     "sha256": "11364291f92b3b4fe2a1cbe94c2fba36b256ffbb99e57892fd7bdc79d8eee802"
+    },
+    {
+     "file": "w028/11.pdf",
+     "volume": 11,
+     "label": "11_6983.pdf",
+     "bytes": 6675739,
+     "sha256": "0938d22ca9997a87b5afb78297075caa2ef36913c629072a17f245215177a96b"
+    },
+    {
+     "file": "w028/12.pdf",
+     "volume": 12,
+     "label": "12_6984.pdf",
+     "bytes": 5851777,
+     "sha256": "cb0fe46b9b1a42d3bccb5b607b302a94df11a18170b94c01ee6e81ae134a82b1"
+    }
+   ]
+  },
+  {
+   "slug": "w033",
+   "title": "كشاف القناع عن متن الإقناع",
+   "author": "البهوتي",
+   "death_hijri": 1051,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "لجنة متخصصة في وزارة العدل",
+   "publisher": "",
+   "volumes": 15,
+   "pages": 8201,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%83%D8%B4%D8%A7%D9%81-%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%B9-%D8%B9%D9%86-%D8%A7%D9%84%D8%A5%D9%82%D9%86%D8%A7%D8%B9--%D8%B7-%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D8%AF%D9%84-c16e5d8a71d34baf9a06a7a0bbbe13bc",
+   "archive_identifier": "FP144961",
+   "files": [
+    {
+     "file": "w033/01.pdf",
+     "volume": 0,
+     "label": "00_144961.pdf",
+     "bytes": 1127699,
+     "sha256": "cfb7e0682ba3ad341734ad7b287b0669c27f4eb2111ce794c59ffddbf8160f2a"
+    },
+    {
+     "file": "w033/02.pdf",
+     "volume": 1,
+     "label": "01_144961.pdf",
+     "bytes": 12716972,
+     "sha256": "6711f05c73f531773b88706befef4ef7eb3c407f0c42ed7a7e59198b786b375f"
+    },
+    {
+     "file": "w033/03.pdf",
+     "volume": 1,
+     "label": "01_144961p.pdf",
+     "bytes": 1122412,
+     "sha256": "177430a0c6af9e113542a3326ce59e4982a39a183e2797e4ef659db81dda6d91"
+    },
+    {
+     "file": "w033/04.pdf",
+     "volume": 2,
+     "label": "02_144962.pdf",
+     "bytes": 12179152,
+     "sha256": "5187c74b579a562dc5df32169c1a8bd962c5a1fae23e31d04f08e084bc087da5"
+    },
+    {
+     "file": "w033/05.pdf",
+     "volume": 3,
+     "label": "03_144963.pdf",
+     "bytes": 11435230,
+     "sha256": "de242c722e4d2395518ec101223ba60135ef784d5aab264b4006185a0d616d00"
+    },
+    {
+     "file": "w033/06.pdf",
+     "volume": 4,
+     "label": "04_144964.pdf",
+     "bytes": 11188482,
+     "sha256": "098775fdf957dee0d018ad124eb954eb884cd34fdb93574ab7004c810acd34c4"
+    },
+    {
+     "file": "w033/07.pdf",
+     "volume": 5,
+     "label": "05_144965.pdf",
+     "bytes": 11779418,
+     "sha256": "15b90d892a5cae508bdd0badec94ec0aa062e1857f885ea306869aeba5751f67"
+    },
+    {
+     "file": "w033/08.pdf",
+     "volume": 6,
+     "label": "06_144966.pdf",
+     "bytes": 12179390,
+     "sha256": "39d5c1f384c375353861c3f2175886886429b07be7494e755b6dcfd4059bc07f"
+    },
+    {
+     "file": "w033/09.pdf",
+     "volume": 7,
+     "label": "07_144967.pdf",
+     "bytes": 13498477,
+     "sha256": "ecf6e2e54de20c390e86db9b6d8d0ba0c6f3449e373005e80c5e05af8bf32534"
+    },
+    {
+     "file": "w033/10.pdf",
+     "volume": 8,
+     "label": "08_144968.pdf",
+     "bytes": 15578280,
+     "sha256": "cb2e1d9e3c5b076b3c437dae763103980b987b3edcbe7c7f615da7b55ea29eaa"
+    },
+    {
+     "file": "w033/11.pdf",
+     "volume": 9,
+     "label": "09_144969.pdf",
+     "bytes": 15332490,
+     "sha256": "2ee2c93024a64ea77dc9b65e1492a0e7962cf2e4e74855c4d54b515768de20c5"
+    },
+    {
+     "file": "w033/12.pdf",
+     "volume": 10,
+     "label": "10_144970.pdf",
+     "bytes": 13044838,
+     "sha256": "722ba1327c8026e20cedb971dd8051658af0d0bc504f4d12741f7695569fcdf0"
+    },
+    {
+     "file": "w033/13.pdf",
+     "volume": 11,
+     "label": "11_144971.pdf",
+     "bytes": 11366667,
+     "sha256": "ed0009386b4749eced3a39fca1f669fb0760d59b9b5170fe16e4d8690db36def"
+    },
+    {
+     "file": "w033/14.pdf",
+     "volume": 12,
+     "label": "12_144972.pdf",
+     "bytes": 12096476,
+     "sha256": "019ed80d01eb6937fd576ff59a503a3511371c52e76e51caca58f186f9d65af7"
+    },
+    {
+     "file": "w033/15.pdf",
+     "volume": 13,
+     "label": "13_144973.pdf",
+     "bytes": 11537341,
+     "sha256": "f3f7af5ebf777a304dc4ae1b0c436c51e495b94a42d06867d432bdcaf1546902"
+    },
+    {
+     "file": "w033/16.pdf",
+     "volume": 14,
+     "label": "14_144974.pdf",
+     "bytes": 10932363,
+     "sha256": "394f49a9225a1520bb0ef0b9550eb668c8bd4be2b3152fa013f904b9a48929bb"
+    },
+    {
+     "file": "w033/17.pdf",
+     "volume": 15,
+     "label": "15_144975.pdf",
+     "bytes": 9403511,
+     "sha256": "41be1edc160a193f5d3f7c81d9bbf295d54b20d5b4b3a4d1c0f52aefde5a655a"
+    }
+   ]
+  },
+  {
+   "slug": "w039",
+   "title": "مسائل الإمام أحمد (رواية صالح)",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "محمد بن علي الأزهري",
+   "publisher": "",
+   "volumes": 1,
+   "pages": 423,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%85%D8%B3%D8%A7%D8%A6%D9%84-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%A3%D8%A8%D9%8A-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%84%D9%87-%D8%A3%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%AD%D9%86%D8%A8%D9%84-%D8%B1%D9%88%D8%A7%D9%8A%D8%A9-%D8%A7%D8%A8%D9%86%D9%87-%D8%A3%D8%A8%D9%8A-%D8%A7%D9%84%D9%81%D8%B6%D9%84-%D8%B5%D8%A7%D9%84%D8%AD-faf80fc7afbd4acb8ba2fbd480989fe4",
+   "archive_identifier": "so2alat-21FP",
+   "files": [
+    {
+     "file": "w039/01.pdf",
+     "volume": 1,
+     "label": "so2alat-21.pdf",
+     "bytes": 14172418,
+     "sha256": "282bad39dd65d755f44834a3a2d4975392f19a8a9bb2e5006c312d827f4d9218"
+    }
+   ]
+  },
+  {
+   "slug": "w041",
+   "title": "المبدع شرح المقنع",
+   "author": "ابن مفلح",
+   "death_hijri": 763,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "عالم الكتب",
+   "volumes": 10,
+   "pages": 3737,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D8%A8%D8%AF%D8%B9-%D8%B4%D8%B1%D8%AD-%D8%A7%D9%84%D9%85%D9%82%D9%86%D8%B9-%D8%B7-%D8%B9%D8%A7%D9%84%D9%85-%D8%A7%D9%84%D9%83%D8%AA%D8%A8-ca06e216fdb44ad9a0b7ece1ebc49caf",
+   "archive_identifier": "fp61477_202504",
+   "files": [
+    {
+     "file": "w041/01.pdf",
+     "volume": 0,
+     "label": "00_61477.pdf",
+     "bytes": 670901,
+     "sha256": "5a306e4b89c1442854defd56245113ee28a6700350103d8c68fc0eb1fc8c7ee6"
+    },
+    {
+     "file": "w041/02.pdf",
+     "volume": 1,
+     "label": "01_61477.pdf",
+     "bytes": 8991278,
+     "sha256": "e7ab3c79872c9d348c5802eae77eacd62dd9381a6c6a09d2859545a18d5fe9e9"
+    },
+    {
+     "file": "w041/03.pdf",
+     "volume": 2,
+     "label": "02_61478.pdf",
+     "bytes": 9055535,
+     "sha256": "fd8804bebbde2467b5718f648a182a4928dc66991ba34fd763871ce9d01e1fa0"
+    },
+    {
+     "file": "w041/04.pdf",
+     "volume": 3,
+     "label": "03_61479.pdf",
+     "bytes": 8965996,
+     "sha256": "ae2bcfa8a4e144837e994a297577c257d46e132adbb55be83cc934380e72ec60"
+    },
+    {
+     "file": "w041/05.pdf",
+     "volume": 4,
+     "label": "04_61480.pdf",
+     "bytes": 6129330,
+     "sha256": "5c4b884a03da8c5b549c73b53b8b64b3649fe828172880a6cd38570030ea2c02"
+    },
+    {
+     "file": "w041/06.pdf",
+     "volume": 5,
+     "label": "05_61481.pdf",
+     "bytes": 6360658,
+     "sha256": "afedc099c7f9647170faae720e50f215c6e315dc9548ec33514768d1d1489bd6"
+    },
+    {
+     "file": "w041/07.pdf",
+     "volume": 6,
+     "label": "06_61482.pdf",
+     "bytes": 6980989,
+     "sha256": "efb9a24465bece894842cf1a0f7123f7651439c75b3c50a19e4a64719858c9b9"
+    },
+    {
+     "file": "w041/08.pdf",
+     "volume": 7,
+     "label": "07_61483.pdf",
+     "bytes": 7669235,
+     "sha256": "a3cc9d14f0988409fdf1030bb16bb1db2b397ac717967dc6a9650d9315598220"
+    },
+    {
+     "file": "w041/09.pdf",
+     "volume": 8,
+     "label": "08_61484.pdf",
+     "bytes": 7384210,
+     "sha256": "3586f77e42f6105a2a97be2bf468beab3770f4ddbbd6e71d99fee34759b57d16"
+    },
+    {
+     "file": "w041/10.pdf",
+     "volume": 9,
+     "label": "09_61485.pdf",
+     "bytes": 6372954,
+     "sha256": "e9d4eedb50491f25fb0f9ce89622bdf9d201efb04413dc9ab0485fc0d79d19ec"
+    },
+    {
+     "file": "w041/11.pdf",
+     "volume": 10,
+     "label": "10_61486.pdf",
+     "bytes": 5930727,
+     "sha256": "4ca4d3dc0647b385168c61bd97f0c075d751e58a847aaf05d500b734a8a847e8"
+    }
+   ]
+  },
+  {
+   "slug": "w043",
+   "title": "المغني",
+   "author": "ابن قدامة",
+   "death_hijri": 620,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "",
+   "volumes": 10,
+   "pages": 8463,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D8%BA%D9%86%D9%8A-%D8%B7-%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9-bfaa5ad280c64610986908cbab100d84",
+   "archive_identifier": "FPelmoghni",
+   "files": [
+    {
+     "file": "w043/01.pdf",
+     "volume": 1,
+     "label": "01_elmoghni.pdf",
+     "bytes": 18785348,
+     "sha256": "6c82d0cdf0a220b306e638b7d3b0873e3de98b0a128e0594e2d146c0a028286d"
+    },
+    {
+     "file": "w043/02.pdf",
+     "volume": 1,
+     "label": "01p_elmoghni.pdf",
+     "bytes": 1359154,
+     "sha256": "9fffaf1818eb1d32c0031c6abf8b432e8200c707c8b9ac532b7bc65c6ace30ba"
+    },
+    {
+     "file": "w043/03.pdf",
+     "volume": 2,
+     "label": "02_elmoghni.pdf",
+     "bytes": 17117121,
+     "sha256": "60d69fdc7a88080657951c98d2e06ff1cd08cc60ec1c746692e85b748892655a"
+    },
+    {
+     "file": "w043/04.pdf",
+     "volume": 3,
+     "label": "03_elmoghni.pdf",
+     "bytes": 14224100,
+     "sha256": "8386e2fe6d9613c9196be57d197c95b50dd2e6f9a0655908973d862245638504"
+    },
+    {
+     "file": "w043/05.pdf",
+     "volume": 4,
+     "label": "04_elmoghni.pdf",
+     "bytes": 12274489,
+     "sha256": "5a96bd7241a16efdc651b1bf7d1983cb452a31a3ca68451642f29d9deff4acdf"
+    },
+    {
+     "file": "w043/06.pdf",
+     "volume": 5,
+     "label": "05_elmoghni.pdf",
+     "bytes": 11477930,
+     "sha256": "65eb32d0d3f2f492e3eb47dc3c6bc158913181581d16292f6da1cb381528d7ee"
+    },
+    {
+     "file": "w043/07.pdf",
+     "volume": 6,
+     "label": "06_elmoghni.pdf",
+     "bytes": 13177171,
+     "sha256": "bec75c8c218b671e6cd24eb0539215f15ca80e1b4bf067b42b9ecb20d877e568"
+    },
+    {
+     "file": "w043/08.pdf",
+     "volume": 7,
+     "label": "07_elmoghni.pdf",
+     "bytes": 14621174,
+     "sha256": "26d0ce613ae1162be58e6860c3866f5f61bf216f7042596b0e701e6a9d5905cc"
+    },
+    {
+     "file": "w043/09.pdf",
+     "volume": 8,
+     "label": "08_elmoghni.pdf",
+     "bytes": 13687737,
+     "sha256": "182c65a58523bd0334c770a2c029e42c54e27a74b320f1ac970c5d9bd458e426"
+    },
+    {
+     "file": "w043/10.pdf",
+     "volume": 9,
+     "label": "09_elmoghni.pdf",
+     "bytes": 15834521,
+     "sha256": "67b4e591aea837e07ac212d5a1f609af36c24ced5bde8d532282490d26b7feb2"
+    },
+    {
+     "file": "w043/11.pdf",
+     "volume": 10,
+     "label": "10_elmoghni.pdf",
+     "bytes": 12228269,
+     "sha256": "4b51b975ac2c31e2807a4313369d0a359d0edf50e703b39e12db944b607a2855"
+    }
+   ]
+  },
+  {
+   "slug": "w048",
+   "title": "المسند (ت. شعيب الأرنؤوط)",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "شعيب الأرناؤوط وآخرون",
+   "publisher": "مؤسسة الرسالة",
+   "volumes": 50,
+   "pages": 26612,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D9%85%D8%B3%D9%86%D8%AF-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%A3%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%AD%D9%86%D8%A8%D9%84-%D8%AA-%D8%A7%D9%84%D8%A3%D8%B1%D9%86%D8%A7%D8%A4%D9%88%D8%B7-cb3e4ea97f7e4b19ab344fecbcd2bb71",
+   "archive_identifier": "FP47507",
+   "files": [
+    {
+     "file": "w048/01.pdf",
+     "volume": 0,
+     "label": "msnda00.pdf",
+     "bytes": 642875,
+     "sha256": "86a9e45d7bbd919953e38afe6b5c942fd4484a029a35fbe92a9119c582f0c15b"
+    },
+    {
+     "file": "w048/02.pdf",
+     "volume": 1,
+     "label": "msnda01.pdf",
+     "bytes": 9879876,
+     "sha256": "4213d7439326c295a3c52201f2cb0ae064d0afe8c646a5318821175d36f21a72"
+    },
+    {
+     "file": "w048/03.pdf",
+     "volume": 2,
+     "label": "msnda02.pdf",
+     "bytes": 7808740,
+     "sha256": "76284b8b081907dd558b93f1f941a77d24787a0b014f37ecf4247b9bb54cd480"
+    },
+    {
+     "file": "w048/04.pdf",
+     "volume": 3,
+     "label": "msnda03.pdf",
+     "bytes": 8405106,
+     "sha256": "ae920c705018de3bfc818913443135f1c553daeb0a504c8a6baf482af2f6f49c"
+    },
+    {
+     "file": "w048/05.pdf",
+     "volume": 4,
+     "label": "msnda04.pdf",
+     "bytes": 8322609,
+     "sha256": "3dd9e891155277935667b5b78543a75fd9ab99222c71d01f59a4a83ef3b31a77"
+    },
+    {
+     "file": "w048/06.pdf",
+     "volume": 5,
+     "label": "msnda05.pdf",
+     "bytes": 7713746,
+     "sha256": "b25583f77679f6a709aaf81a873b9e3944e33c89e3ec9ab04c0b4e30f959c9b9"
+    },
+    {
+     "file": "w048/07.pdf",
+     "volume": 6,
+     "label": "msnda06.pdf",
+     "bytes": 6593528,
+     "sha256": "adfa53d0a31c7e3988d3ad1f2add1d4015e439eeda5f7b47bf6086c1696fc100"
+    },
+    {
+     "file": "w048/08.pdf",
+     "volume": 7,
+     "label": "msnda07.pdf",
+     "bytes": 6832442,
+     "sha256": "6ed71a9d4633906dcc9e69e3985df06e66836d33cb2daafb459839fb8ff5d84e"
+    },
+    {
+     "file": "w048/09.pdf",
+     "volume": 8,
+     "label": "msnda08.pdf",
+     "bytes": 7894147,
+     "sha256": "a920cb23c35fe1ea5b4d282824f95c4981a8cc7ddcc48e11fb199a39af3f7060"
+    },
+    {
+     "file": "w048/10.pdf",
+     "volume": 9,
+     "label": "msnda09.pdf",
+     "bytes": 7604938,
+     "sha256": "f3a8a62b40926b29316766d6a9ed64a055b92a61769d2ededf3e919b5d03e8a7"
+    },
+    {
+     "file": "w048/11.pdf",
+     "volume": 10,
+     "label": "msnda10.pdf",
+     "bytes": 7700638,
+     "sha256": "066860b2fef98fbdce027dcc79316ccfd62e4cf6b0de7ff2f2cf163e170e0ad6"
+    },
+    {
+     "file": "w048/12.pdf",
+     "volume": 11,
+     "label": "msnda11.pdf",
+     "bytes": 10240425,
+     "sha256": "dac18adede1523aaec58801bad58524d9eb80becc395ab93e777bd96dfe58ee0"
+    },
+    {
+     "file": "w048/13.pdf",
+     "volume": 12,
+     "label": "msnda12.pdf",
+     "bytes": 7730242,
+     "sha256": "2a25ac5167826857ba9d77862408cc2b8ca49b21ee16004acec1446b346aca6f"
+    },
+    {
+     "file": "w048/14.pdf",
+     "volume": 13,
+     "label": "msnda13.pdf",
+     "bytes": 7931642,
+     "sha256": "f36a3709cf9354a1e50c98f49b109b633d688ebdcfee4720b61eed327e7f5693"
+    },
+    {
+     "file": "w048/15.pdf",
+     "volume": 14,
+     "label": "msnda14.pdf",
+     "bytes": 8115696,
+     "sha256": "fc79d40c6f7aa7522a9dd6ab645df0df30f7a016bb92af89892f7e37660187be"
+    },
+    {
+     "file": "w048/16.pdf",
+     "volume": 15,
+     "label": "msnda15.pdf",
+     "bytes": 7838337,
+     "sha256": "429b8cc5749f37421db70bcd0f57b40b11fadb42b4816392dbc1d124dd10225e"
+    },
+    {
+     "file": "w048/17.pdf",
+     "volume": 16,
+     "label": "msnda16.pdf",
+     "bytes": 8753743,
+     "sha256": "d8fd664e10eb849bfc6bcb7e4cf1773f5ccead1f66e0477a69446d352fcd8e2d"
+    },
+    {
+     "file": "w048/18.pdf",
+     "volume": 17,
+     "label": "msnda17.pdf",
+     "bytes": 7273705,
+     "sha256": "365acf937a2cecedd78d1886968b751f29a8ff5b55d1e4cbe18947affb718857"
+    },
+    {
+     "file": "w048/19.pdf",
+     "volume": 18,
+     "label": "msnda18.pdf",
+     "bytes": 6400314,
+     "sha256": "65ce1aeb5be7148e88544a04a4e2253aa6977d00851c6b0808fa94c15b5b0b92"
+    },
+    {
+     "file": "w048/20.pdf",
+     "volume": 19,
+     "label": "msnda19.pdf",
+     "bytes": 7341439,
+     "sha256": "c6bc41b5bea030f76c39d5188ad988c3e6bdd89c1d77d15e048c5f23251785cb"
+    },
+    {
+     "file": "w048/21.pdf",
+     "volume": 20,
+     "label": "msnda20.pdf",
+     "bytes": 6766755,
+     "sha256": "884eb897c0bf4c062db718b64c1a27f914c6da68db759ada8588d3ff8b1cbbad"
+    },
+    {
+     "file": "w048/22.pdf",
+     "volume": 21,
+     "label": "msnda21.pdf",
+     "bytes": 7225277,
+     "sha256": "e15d9a45641dd6e5aa6e74e159751115a8639981bf7186323706b21840948d03"
+    },
+    {
+     "file": "w048/23.pdf",
+     "volume": 22,
+     "label": "msnda22.pdf",
+     "bytes": 7462197,
+     "sha256": "cf7fa49cf96c20df87373620839d72691b61a6358f0b6e98c656d575020cc575"
+    },
+    {
+     "file": "w048/24.pdf",
+     "volume": 23,
+     "label": "msnda23.pdf",
+     "bytes": 6713439,
+     "sha256": "ef5c0f1d647b3e8a10c73a113c2dd5943e32ab5dd6a9757ec258d965b4aa70a1"
+    },
+    {
+     "file": "w048/25.pdf",
+     "volume": 24,
+     "label": "msnda24.pdf",
+     "bytes": 7852792,
+     "sha256": "712c2bf4b022668a45c453c68259622fbd7f78f69b673bd02f0585e9ddd966f7"
+    },
+    {
+     "file": "w048/26.pdf",
+     "volume": 25,
+     "label": "msnda25.pdf",
+     "bytes": 7994719,
+     "sha256": "7b138a2664f7f71848cd8ba96818287a2f8ef44e6b60a1ad69095e26ed2b7934"
+    },
+    {
+     "file": "w048/27.pdf",
+     "volume": 26,
+     "label": "msnda26.pdf",
+     "bytes": 6168130,
+     "sha256": "7fda40a85cf38e5871750046ebebe819ccf9cd282c142187eb9e5c0679e360d1"
+    },
+    {
+     "file": "w048/28.pdf",
+     "volume": 27,
+     "label": "msnda27.pdf",
+     "bytes": 5721788,
+     "sha256": "0102e30fc02f5492bad43bce780bf83cfa8b6affb873343845bf70cb3929d6d4"
+    },
+    {
+     "file": "w048/29.pdf",
+     "volume": 28,
+     "label": "msnda28.pdf",
+     "bytes": 10206911,
+     "sha256": "d7aaf576e52753de6877ecded62eace3434b0b393c0e55b6c80c246e38509624"
+    },
+    {
+     "file": "w048/30.pdf",
+     "volume": 29,
+     "label": "msnda29.pdf",
+     "bytes": 9362404,
+     "sha256": "35520cb5d3a57ccd8379125cc8b485c8d759bf3b23c4f5611afaccebc3a81e02"
+    },
+    {
+     "file": "w048/31.pdf",
+     "volume": 30,
+     "label": "msnda30.pdf",
+     "bytes": 9955302,
+     "sha256": "b74a85a7af30cdded600d690d1b37ca941d6d615b55dc4ee0b27aaecc271e3d0"
+    },
+    {
+     "file": "w048/32.pdf",
+     "volume": 31,
+     "label": "msnda31.pdf",
+     "bytes": 8737412,
+     "sha256": "1b5c7294b2f620b433fb6faadc02ed0f918f7073f537228988608f7e26ed07c5"
+    },
+    {
+     "file": "w048/33.pdf",
+     "volume": 32,
+     "label": "msnda32.pdf",
+     "bytes": 8554605,
+     "sha256": "236c6a18c72f73052f746979c9a1fba81a2da0d8891e500b4bc91def4cec48fc"
+    },
+    {
+     "file": "w048/34.pdf",
+     "volume": 33,
+     "label": "msnda33.pdf",
+     "bytes": 7274858,
+     "sha256": "93dd7b7e39b534c59869f31339f07867dc83ed43ca4520dbacfa55590786527c"
+    },
+    {
+     "file": "w048/35.pdf",
+     "volume": 34,
+     "label": "msnda34.pdf",
+     "bytes": 9431403,
+     "sha256": "a89f6f9de57cf04a55252050f950026433586c417184a062ad06d31d39a9dfc8"
+    },
+    {
+     "file": "w048/36.pdf",
+     "volume": 35,
+     "label": "msnda35.pdf",
+     "bytes": 8497572,
+     "sha256": "e6434118fd16915e01f358c87d3850c21a9fca6d800afc38a0818cb9f851042f"
+    },
+    {
+     "file": "w048/37.pdf",
+     "volume": 36,
+     "label": "msnda36.pdf",
+     "bytes": 11067330,
+     "sha256": "2e63b0484da4735129951f3ba5e16f7798ccda33520021b6ab1e44f1bea84f6d"
+    },
+    {
+     "file": "w048/38.pdf",
+     "volume": 37,
+     "label": "msnda37.pdf",
+     "bytes": 8541311,
+     "sha256": "9b5e5ba1ee7e4dba80e5524003875793a7b093d823f8b7b284728d4e5911c866"
+    },
+    {
+     "file": "w048/39.pdf",
+     "volume": 38,
+     "label": "msnda38.pdf",
+     "bytes": 8726673,
+     "sha256": "7a36bed5d0a85178fa8d0a8be0af6ded8f821e789e7a769098aff21215a2ec3d"
+    },
+    {
+     "file": "w048/40.pdf",
+     "volume": 39,
+     "label": "msnda39.pdf",
+     "bytes": 8405939,
+     "sha256": "c0f504348eb69ed66e68d70884bca9c8cedde1a765ec50a18eb39febef77dbef"
+    },
+    {
+     "file": "w048/41.pdf",
+     "volume": 40,
+     "label": "msnda40.pdf",
+     "bytes": 7785265,
+     "sha256": "29683bdb68ca310a451dd790e98c41cbf28f684b8d9975a259ff326a23a78d79"
+    },
+    {
+     "file": "w048/42.pdf",
+     "volume": 41,
+     "label": "msnda41.pdf",
+     "bytes": 8346635,
+     "sha256": "2879c839b3e21113f4448b1cbbddb43aeaf769e04b2243e101299805a6202e3c"
+    },
+    {
+     "file": "w048/43.pdf",
+     "volume": 42,
+     "label": "msnda42.pdf",
+     "bytes": 7924009,
+     "sha256": "dd72cd503991677b48fec46cd545b8c474aa98734c762d94a24b8b793dc0f4ab"
+    },
+    {
+     "file": "w048/44.pdf",
+     "volume": 43,
+     "label": "msnda43.pdf",
+     "bytes": 6691880,
+     "sha256": "fe2126a37e897ab6bc5f73c6753566d513c8309773ef9cde76b2f374905e6e5d"
+    },
+    {
+     "file": "w048/45.pdf",
+     "volume": 44,
+     "label": "msnda44.pdf",
+     "bytes": 9659360,
+     "sha256": "f0c0d3b22772a264696525e805b3a8793a7b711646de59990fffaf5167b59c5c"
+    },
+    {
+     "file": "w048/46.pdf",
+     "volume": 45,
+     "label": "msnda45.pdf",
+     "bytes": 9112568,
+     "sha256": "3a010d5d35aca06c8b17069e5f19b430d938a89547fafcfc93a53c288edf56e7"
+    },
+    {
+     "file": "w048/47.pdf",
+     "volume": 46,
+     "label": "msnda46.pdf",
+     "bytes": 6818681,
+     "sha256": "f43799d657eb07db547e1ba234b7d4224d332304746cb1f940f18fb8ae5ffe78"
+    },
+    {
+     "file": "w048/48.pdf",
+     "volume": 47,
+     "label": "msnda47.pdf",
+     "bytes": 7266036,
+     "sha256": "856fb04e0c1384f8b70c9bfeba961b8951de4f2d92f496a8d97c8d59eb41045a"
+    },
+    {
+     "file": "w048/49.pdf",
+     "volume": 48,
+     "label": "msnda48.pdf",
+     "bytes": 7106702,
+     "sha256": "4e2e191976e1fb7307c0f828ff58fbded4f442257a9dfe672de5e3f0ecf02afa"
+    },
+    {
+     "file": "w048/50.pdf",
+     "volume": 49,
+     "label": "msnda49.pdf",
+     "bytes": 6168422,
+     "sha256": "450edb4635e37f81564f7a2e637f340e93dcadb28bf2c6f81eb059aeac64ba04"
+    },
+    {
+     "file": "w048/51.pdf",
+     "volume": 50,
+     "label": "msnda50.pdf",
+     "bytes": 5953881,
+     "sha256": "beef5d5ce5694ae04d8c86771496942abc6071fb30ba271f2a726250889bd33d"
+    }
+   ]
+  },
+  {
+   "slug": "w050",
+   "title": "المسند (ت. أحمد شاكر)",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "أحمد محمد شاكر؛ أحمد بن محمد شاكر بن أحمد بن عبد القادر، من آل أبي علياء، يرفع نسبه إلى الحسين بن علي",
+   "publisher": "دار المعارف",
+   "volumes": 16,
+   "pages": 5616,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D8%B3%D9%86%D8%AF-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%A3%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%AD%D9%86%D8%A8%D9%84-%D8%AA-%D8%A3%D8%AD%D9%85%D8%AF-%D8%B4%D8%A7%D9%83%D8%B1--%D8%B7-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B1%D9%81-96f14ea2bc8c48e38315f47694eb568b",
+   "archive_identifier": "FP15603",
+   "files": [
+    {
+     "file": "w050/01.pdf",
+     "volume": 1,
+     "label": "01_15603.pdf",
+     "bytes": 16979334,
+     "sha256": "0289598a3ebe37f8b4294e6beb00eeaef59618298b51eacaaa21da6f0be3d5c5"
+    },
+    {
+     "file": "w050/02.pdf",
+     "volume": 2,
+     "label": "02_15603.pdf",
+     "bytes": 12898783,
+     "sha256": "510db6204a14f84a3df1fc0f607ae78a11052a68ca562d3272dbb6c57605691a"
+    },
+    {
+     "file": "w050/03.pdf",
+     "volume": 3,
+     "label": "03_15604.pdf",
+     "bytes": 11235389,
+     "sha256": "7025e28995cfd430007f07636974da8119c4f3353d8db2ea48c23c621cd78dbe"
+    },
+    {
+     "file": "w050/04.pdf",
+     "volume": 4,
+     "label": "04_15604.pdf",
+     "bytes": 11631162,
+     "sha256": "f4e5bd2f63934317058288f44b2b2115788c49e735f3092dbdbe12a793894c9d"
+    },
+    {
+     "file": "w050/05.pdf",
+     "volume": 5,
+     "label": "05_15605.pdf",
+     "bytes": 14735921,
+     "sha256": "c1be27437137c5157095adc7943c51194274a406b49a4aa9f85682d5c38dafbd"
+    },
+    {
+     "file": "w050/06.pdf",
+     "volume": 6,
+     "label": "06_15605.pdf",
+     "bytes": 17116437,
+     "sha256": "0fb2fabc6e86095989a41d9f6f641af99c1e03476ac3018f21c1323efaecc90c"
+    },
+    {
+     "file": "w050/07.pdf",
+     "volume": 7,
+     "label": "07_15606.pdf",
+     "bytes": 11885453,
+     "sha256": "c9556a13aaf006b85926f1db67763544acc41a5f01a35f3594bdcc0425be7538"
+    },
+    {
+     "file": "w050/08.pdf",
+     "volume": 8,
+     "label": "08_15606.pdf",
+     "bytes": 12859036,
+     "sha256": "a7bef3e6cc20d1a91ba8bce3e2cfdfac0e7b6be55783a244c167b1fcf51f9662"
+    },
+    {
+     "file": "w050/09.pdf",
+     "volume": 9,
+     "label": "09_15607.pdf",
+     "bytes": 9971560,
+     "sha256": "25c03265561f6242433ea251fb9871d4757c4c4b6b88ea4d41433165406b0ef8"
+    },
+    {
+     "file": "w050/10.pdf",
+     "volume": 10,
+     "label": "10_15607.pdf",
+     "bytes": 11514930,
+     "sha256": "d86fb7e62ad2782d20f1dbd42a254f3e7e21185c7cff52494f4b16c5ec8672f1"
+    },
+    {
+     "file": "w050/11.pdf",
+     "volume": 11,
+     "label": "11_15608.pdf",
+     "bytes": 10870789,
+     "sha256": "505b9dfad90ea8d6e400abb7d94e35b353a0d5ecfe78b6d14ad4ada110f85c11"
+    },
+    {
+     "file": "w050/12.pdf",
+     "volume": 12,
+     "label": "12_15608.pdf",
+     "bytes": 10978979,
+     "sha256": "6c18b6f6dc36926e22d9d0357f23dde34f05dae143d42311f714a768a1d8bd37"
+    },
+    {
+     "file": "w050/13.pdf",
+     "volume": 13,
+     "label": "13_15609.pdf",
+     "bytes": 12379225,
+     "sha256": "a4f54ea9d6dfbb14a5f829e99b2ba841f73ef9174e4cf6238bf4a8d86b946429"
+    },
+    {
+     "file": "w050/14.pdf",
+     "volume": 14,
+     "label": "14_15609.pdf",
+     "bytes": 8993064,
+     "sha256": "456cc6ebb293c1b8fe9e785efb6bb2395ddda95c93ce39f3cb9a79f86db09a8c"
+    },
+    {
+     "file": "w050/15.pdf",
+     "volume": 15,
+     "label": "15_15610.pdf",
+     "bytes": 9279092,
+     "sha256": "1ced8197dc216f7963c7309e3d88b16ba54525200ac1ff820c0eebc37d8b12c8"
+    },
+    {
+     "file": "w050/16.pdf",
+     "volume": 16,
+     "label": "16_15610.pdf",
+     "bytes": 13223946,
+     "sha256": "37fb41889bd83c448a13127de908f2b69b806a700f635adcd1221651314c5892"
+    }
+   ]
+  },
+  {
+   "slug": "w057",
+   "title": "الرد على الجهمية والزنادقة",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "صبري بن سلامة شاهين",
+   "publisher": "دار الثبات",
+   "volumes": 1,
+   "pages": 175,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%B1%D8%AF-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AC%D9%87%D9%85%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B2%D9%86%D8%A7%D8%AF%D9%82%D8%A9-%D9%81%D9%8A%D9%85%D8%A7-%D8%B4%D9%83%D9%88%D8%A7-%D9%81%D9%8A%D9%87-%D9%85%D9%86-%D9%85%D8%AA%D8%B4%D8%A7%D8%A8%D9%87-%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86-%D9%88%D8%AA%D8%A3%D9%88%D9%84%D9%88%D9%87-%D8%B9%D9%84%D9%89-%D8%BA%D9%8A%D8%B1-%D8%AA%D8%A3%D9%88%D9%8A%D9%84%D9%87-f4cca566c5044336a02da107d61916a2",
+   "archive_identifier": "FP60746",
+   "files": [
+    {
+     "file": "w057/01.pdf",
+     "volume": 1,
+     "label": "60746.pdf",
+     "bytes": 3107599,
+     "sha256": "592a765978f28fc532af8bba3da2cceafc7f2289b122cb1934a2c6536a4fdbf6"
+    }
+   ]
+  },
+  {
+   "slug": "w059",
+   "title": "الروض المربع شرح زاد المستقنع",
+   "author": "البهوتي",
+   "death_hijri": 1051,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "",
+   "publisher": "مكتبة الرياض الحديثة - مطبعة السعادة",
+   "volumes": 3,
+   "pages": 1508,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%B1%D9%88%D8%B6-%D8%A7%D9%84%D9%85%D8%B1%D8%A8%D8%B9-%D8%B4%D8%B1%D8%AD-%D8%B2%D8%A7%D8%AF-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%82%D9%86%D8%B9-%D9%88%D8%AD%D8%A7%D8%B4%D9%8A%D8%A9-%D8%A7%D9%84%D8%B1%D9%88%D8%B6-%D8%A7%D9%84%D9%85%D8%B1%D8%A8%D8%B9-%D8%B7-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6-4f0834bd03fe4499ac0ec7d845a51220",
+   "archive_identifier": "fp7953_202604",
+   "files": [
+    {
+     "file": "w059/01.pdf",
+     "volume": 0,
+     "label": "00_7953.pdf",
+     "bytes": 308604,
+     "sha256": "7ca37c8302166f2c306b6e55072b0c20a471d995e569ebd218c28add97aaa3c7"
+    },
+    {
+     "file": "w059/02.pdf",
+     "volume": 1,
+     "label": "01_7953.pdf",
+     "bytes": 13891439,
+     "sha256": "647b820edc77d0f5a46b7ca585ee1a754e9ae283f88a8e00b3eacffde7e690c3"
+    },
+    {
+     "file": "w059/03.pdf",
+     "volume": 2,
+     "label": "02_7954.pdf",
+     "bytes": 12119054,
+     "sha256": "b0f44b7d99c4b93b1c3fd1778a12f4dad5f6fc6f6888bdfd6c1b30434c54e92e"
+    },
+    {
+     "file": "w059/04.pdf",
+     "volume": 3,
+     "label": "03_7955.pdf",
+     "bytes": 10868076,
+     "sha256": "c268c4891ba3c5ce18783825f8516bf5c646748f0eb6ceabe6d2293931c17a60"
+    }
+   ]
+  },
+  {
+   "slug": "w067",
+   "title": "السنة (رواية عبد الله بن أحمد)",
+   "author": "عبد الله بن أحمد بن حنبل",
+   "death_hijri": 290,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "محمد بن سعيد بن سالم القحطاني",
+   "publisher": "دار ابن القيم",
+   "volumes": 2,
+   "pages": 764,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%B3%D9%86%D8%A9-%D8%AA-%D8%A7%D9%84%D9%82%D8%AD%D8%B7%D8%A7%D9%86%D9%8A-f7f7f3f5cd50400685b14ebb3de32e53",
+   "archive_identifier": "waq16040",
+   "files": [
+    {
+     "file": "w067/01.pdf",
+     "volume": 1,
+     "label": "16040.pdf",
+     "bytes": 13134354,
+     "sha256": "4ade0593365ac05ebf9570d3875be48917056de240fc996c28166d982d2bca6c"
+    }
+   ]
+  },
+  {
+   "slug": "w075",
+   "title": "الزهد",
+   "author": "أحمد بن حنبل",
+   "death_hijri": 241,
+   "madhab": "حنبلي",
+   "shafii_layer": null,
+   "editor": "حامد أحمد طاهر حامد البسيوني",
+   "publisher": "",
+   "volumes": 1,
+   "pages": 456,
+   "source": "waqfeya.net",
+   "source_url": "https://waqfeya.net/books/%D8%A7%D9%84%D8%B2%D9%87%D8%AF-%D8%AA-%D8%A7%D9%84%D8%A8%D8%B3%D9%8A%D9%88%D9%86%D9%8A-fe43805dba7a4ff39bbe820b3fb49c50",
+   "archive_identifier": "FP148034s",
+   "files": [
+    {
+     "file": "w075/01.pdf",
+     "volume": 1,
+     "label": "148034s.pdf",
+     "bytes": 10694887,
+     "sha256": "5e671f81b220e7378cbf6394bfec9e973189df9a96e7d422b3042c1583916cf1"
+    }
+   ]
+  }
+ ]
+}

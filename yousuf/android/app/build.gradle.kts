@@ -17,6 +17,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        // ملفات الأذان تُشغَّل بـMediaPlayer من الأصول مباشرة.
+        noCompress += listOf("ogg", "mp3")
+    }
+
     defaultConfig {
         applicationId = "app.yousuf"
         // أدنى إصدار مدعوم حسب SPEC §3: Android 8.0 (API 26)
@@ -28,6 +33,13 @@ android {
 
     buildTypes {
         release {
+            // R8 يكسر WorkManager/Room بلا قواعد الإبقاء (proguard-rules.pro).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")

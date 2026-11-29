@@ -19,5 +19,15 @@ class LocaleNotifier extends Notifier<Locale?> {
   }
 }
 
-final localeProvider =
-    NotifierProvider<LocaleNotifier, Locale?>(LocaleNotifier.new);
+/// لغات الواجهة بأسمائها الأصلية (ترتيب العرض في الاختيار).
+const kUiLanguages = <(String, String)>[
+  ('ar', 'العربية'),
+  ('en', 'English'),
+  ('tr', 'Türkçe'),
+  ('ur', 'اردو'),
+  ('de', 'Deutsch'),
+];
+
+final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(
+  LocaleNotifier.new,
+);

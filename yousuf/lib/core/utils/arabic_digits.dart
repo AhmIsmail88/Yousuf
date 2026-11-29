@@ -2,6 +2,15 @@
 /// حسب إعداد المستخدم في شاشة الإعدادات (قسم المظهر).
 library;
 
+/// صيغة عرض الأرقام في الواجهة — SPEC §8.
+enum DigitStyle { hindi, arabic }
+
+/// الصيغة الفعّالة؛ تُضبط من الإعدادات عند بدء التشغيل وعند تغييرها.
+DigitStyle digitStyle = DigitStyle.hindi;
+
+/// يضبط صيغة الأرقام العامة (يُنادى من جذر التطبيق).
+void setDigitStyle(DigitStyle style) => digitStyle = style;
+
 const _arabicToHindi = {
   '0': '٠',
   '1': '١',
@@ -28,17 +37,24 @@ const _hindiToArabic = {
   '٩': '9',
 };
 
-/// يحوّل الأرقام العربية (123) في النص إلى هندية (١٢٣).
-String toHindiDigits(String input) => input.replaceAllMapped(
-      RegExp(r'[0-9]'),
-      (m) => _arabicToHindi[m.group(0)]!,
-    );
+/// يعيد الأرقام في النص إلى الصيغة الهندية (١٢٣) صراحةً.
+///
+/// يُستخدم حيث تكون الهندية جزءاً من الشكل المقصود (أرقام الآيات في المصحف
+/// لا تُمسّ — انظر `toArabicDigits`).
+String toHindiDigits(String input) {
+  final normalized = toArabicDigits(input);
+  if (digitStyle == DigitStyle.arabic) return normalized;
+  return normalized.replaceAllMapped(
+    RegExp(r'[0-9]'),
+    (m) => _arabicToHindi[m.group(0)]!,
+  );
+}
 
 /// يحوّل الأرقام الهندية (١٢٣) في النص إلى عربية (123).
 String toArabicDigits(String input) => input.replaceAllMapped(
-      RegExp(r'[٠-٩]'),
-      (m) => _hindiToArabic[m.group(0)]!,
-    );
+  RegExp(r'[٠-٩]'),
+  (m) => _hindiToArabic[m.group(0)]!,
+);
 
 /// ينسّق أرقام النص حسب إعداد المستخدم.
 String formatDigits(String input, {required bool hindi}) =>

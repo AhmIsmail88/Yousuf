@@ -25,8 +25,8 @@ void main() {
     expect(find.text('رفيقك في الطاعة'), findsOneWidget);
     expect(find.text('صدقة جارية — فكرة يوسف'), findsOneWidget);
 
-    // بعد 1.4 ثانية: يُعرض الترحيب (أول تشغيل)
-    await tester.pump(const Duration(seconds: 2));
+    // بعد اكتمال الحركة (٣٫٢ ث): يُعرض الترحيب (أول تشغيل)
+    await tester.pump(const Duration(seconds: 8));
     await tester.pump();
 
     expect(find.text('YOUSUF'), findsNothing);

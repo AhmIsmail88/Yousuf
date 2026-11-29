@@ -43,10 +43,9 @@ class QuranRepository {
 
   /// كل آيات سورة.
   List<Ayah> ayatOfSurah(int surahId) => _content.db
-      .select(
-        'SELECT * FROM ayah WHERE surah_id = ? ORDER BY number',
-        [surahId],
-      )
+      .select('SELECT * FROM ayah WHERE surah_id = ? ORDER BY number', [
+        surahId,
+      ])
       .map((row) => Ayah.fromRow(row))
       .toList(growable: false);
 
@@ -82,6 +81,53 @@ class QuranRepository {
 
   /// أول صفحة تبدأ بها سورة.
   int startPageOfSurah(int surahId) => surah(surahId)?.startPage ?? 1;
+
+  /// أول جزء تبدأ به كل سورة — لفهرس الأجزاء (وضع الأطفال والمصحف).
+  Map<int, int> startJuzOfSurahs() => {
+    for (final row in _content.db.select(
+      'SELECT surah_id, MIN(juz) AS juz FROM ayah '
+      'WHERE juz IS NOT NULL GROUP BY surah_id',
+    ))
+      row['surah_id']! as int: row['juz']! as int,
+  };
+
+  /// بدايات الأجزاء الثلاثين — للفهرس.
+  List<JuzStart> juzStarts() => _content.db
+      .select(
+        'SELECT juz, MIN(page) AS page FROM ayah '
+        'WHERE juz IS NOT NULL GROUP BY juz ORDER BY juz',
+      )
+      .map(
+        (row) => JuzStart(juz: row['juz']! as int, page: row['page']! as int),
+      )
+      .toList(growable: false);
+
+  /// مدى معرّفات الآيات لسورة (شامل الطرفين) — للتحميل.
+  ({int first, int last}) rangeOfSurah(int surahId) =>
+      _range('surah_id = ?', [surahId]);
+
+  /// مدى معرّفات الآيات لجزء.
+  ({int first, int last}) rangeOfJuz(int juz) => _range('juz = ?', [juz]);
+
+  /// مدى معرّفات الآيات لصفحة.
+  ({int first, int last}) rangeOfPage(int page) => _range('page = ?', [page]);
+
+  /// مدى المصحف كاملاً.
+  ({int first, int last}) wholeMushaf() => _range('1 = 1', const []);
+
+  /// مدى معرّفات الآيات بشرط — المعرّفات متصلة بترتيب المصحف.
+  ({int first, int last}) _range(String where, List<Object?> args) {
+    final row = _content.db
+        .select(
+          'SELECT MIN(id) AS first, MAX(id) AS last FROM ayah WHERE $where',
+          args,
+        )
+        .first;
+    return (
+      first: (row['first'] as int?) ?? 0,
+      last: (row['last'] as int?) ?? 0,
+    );
+  }
 
   /// يبني استعلام FTS آمن: تطبيع لكل كلمة + بادئة.
   String? _buildMatchQuery(String raw) {
