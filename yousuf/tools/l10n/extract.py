@@ -19,7 +19,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGS = ("tr", "ur", "de")
+LANGS = ("tr", "ur", "de", "fr")
+
+# زوج (عربي، إنجليزي) متجاور في الكود: موضعي ('أم القرى', 'Umm al-Qura')
+# أو مسمّى (titleAr: 'تاسوعاء', titleEn: 'Tasua') — يمر بـ UiStrings.localize.
+PAIR = re.compile(
+    r"(?:\w+Ar:\s*)?'([^'\n]*[ء-ي][^'\n]*)'\s*,\s*(?:\w+En:\s*)?"
+    r"'([^'\n]*[A-Za-z][^'\n]*)'"
+)
 
 
 def _string(src: str, i: int) -> tuple[str, int] | None:
@@ -92,6 +99,16 @@ def extract() -> list[str]:
             second = _string(src, i + 1)
             if second:
                 keys[template(second[0])] = None
+        # أزواج (عربي، إنجليزي) في الجداول والتعدادات تُمرَّر إلى tr بمتغيرات:
+        # ('full', 'أذان كامل', 'Full adhan')، CalculationMethod(… 'أم القرى', 'Umm al-Qura').
+        for m in re.finditer(PAIR, src):
+            en = m.group(2)
+            # أجزاء نص مقسوم على أسطر أو قصير جداً (رموز لغات) ليست مفاتيح.
+            tail = src[m.end():m.end() + 40].lstrip()
+            if (re.search(r"[؀-ۿ]", en) or "$" in en or en.endswith(("\\", " "))
+                    or len(en) < 3 or tail.startswith("'")):
+                continue
+            keys[template(en)] = None
     return list(keys)
 
 

@@ -26,6 +26,15 @@ const _otherWeekdays = <String, List<String>>{
     'Samstag',
     'Sonntag',
   ],
+  'fr': [
+    'lundi',
+    'mardi',
+    'mercredi',
+    'jeudi',
+    'vendredi',
+    'samedi',
+    'dimanche',
+  ],
 };
 const _otherMonths = <String, List<String>>{
   'tr': [
@@ -70,6 +79,41 @@ const _otherMonths = <String, List<String>>{
     'November',
     'Dezember',
   ],
+  'fr': [
+    'janvier',
+    'février',
+    'mars',
+    'avril',
+    'mai',
+    'juin',
+    'juillet',
+    'août',
+    'septembre',
+    'octobre',
+    'novembre',
+    'décembre',
+  ],
+};
+
+/// وحدتا المدة (ساعة، دقيقة) المختصرتان لكل لغة.
+const _durationUnits = <String, (String, String)>{
+  'en': ('h', 'min'),
+  'fr': ('h', 'min'),
+  'de': ('Std.', 'Min.'),
+  'tr': ('sa', 'dk'),
+  'ur': ('گھنٹے', 'منٹ'),
+};
+
+/// لغات تكتب الوقت بنظام ٢٤ ساعة.
+const _clock24 = {'fr', 'de', 'tr'};
+
+/// لاحقة السنة الهجرية.
+const _hijriSuffix = <String, String>{
+  'en': 'AH',
+  'fr': 'H',
+  'de': 'n. H.',
+  'tr': 'H',
+  'ur': 'ھ',
 };
 
 const _enWeekdays = <int, String>{
@@ -159,7 +203,8 @@ extension FormatContext on BuildContext {
   /// «٣٠ جمادى الأولى ١٤٤٨هـ» أو «30 Jumada al-Ula 1448 AH».
   String formatHijri(HijriDay day) => isArabic
       ? digits(day.formatted)
-      : '${day.day} ${_enHijriMonths[day.month]} ${day.year} AH';
+      : '${day.day} ${_enHijriMonths[day.month]} ${day.year} '
+            '${_hijriSuffix[uiLanguage] ?? 'AH'}';
 
   /// "16:05" ← «٤:٠٥ م» أو «4:05 PM».
   String formatTime(String hhmm, {bool withPeriod = true}) {
@@ -169,6 +214,8 @@ extension FormatContext on BuildContext {
     final isPm = hour24 >= 12;
     var hour12 = hour24 % 12;
     if (hour12 == 0) hour12 = 12;
+    // الفرنسية والألمانية والتركية تكتب الوقت بنظام ٢٤ ساعة.
+    if (_clock24.contains(uiLanguage)) return '$hour24:$minute';
     final period = isArabic ? (isPm ? 'م' : 'ص') : (isPm ? 'PM' : 'AM');
     final text = withPeriod ? '$hour12:$minute $period' : '$hour12:$minute';
     return digits(text);
@@ -180,8 +227,9 @@ extension FormatContext on BuildContext {
     final hours = minutes ~/ 60;
     final rest = minutes % 60;
     if (!isArabic) {
-      if (hours == 0) return '$rest min';
-      return rest == 0 ? '$hours h' : '$hours h $rest min';
+      final (hu, mu) = _durationUnits[uiLanguage] ?? ('h', 'min');
+      if (hours == 0) return '$rest $mu';
+      return rest == 0 ? '$hours $hu' : '$hours $hu $rest $mu';
     }
     String h() => hours == 1
         ? 'ساعة'

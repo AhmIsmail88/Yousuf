@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:yousuf/core/l10n/ui_strings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/db/content_db.dart';
 import '../../../core/prefs/shared_preferences_provider.dart';
+import '../data/mushaf_qpc_store.dart';
 import '../data/quran_repository.dart';
+import '../domain/mushaf_qpc.dart';
 import '../domain/quran_models.dart';
 import '../../recitations/domain/recitation_catalog.dart';
 
@@ -242,3 +245,78 @@ final bookmarkedAyahsProvider = FutureProvider<List<AyahSearchHit>>((
   }
   return hits;
 });
+
+const String _pageTurnKey = 'quran.page_turn';
+
+/// طريقة تقليب صفحات المصحف — يختارها المستخدم.
+enum MushafPageTurn {
+  horizontal,
+  vertical,
+  curl;
+
+  String label({required bool arabic}) => switch (this) {
+    horizontal =>
+      arabic ? 'أفقي' : UiStrings.localize('Horizontal', ar: 'أفقي'),
+    vertical => arabic ? 'رأسي' : UiStrings.localize('Vertical', ar: 'رأسي'),
+    curl =>
+      arabic ? 'قلب الصفحة' : UiStrings.localize('Page flip', ar: 'قلب الصفحة'),
+  };
+}
+
+class MushafPageTurnNotifier extends Notifier<MushafPageTurn> {
+  @override
+  MushafPageTurn build() {
+    final saved = ref.watch(sharedPreferencesProvider).getString(_pageTurnKey);
+    return MushafPageTurn.values.firstWhere(
+      (mode) => mode.name == saved,
+      orElse: () => MushafPageTurn.horizontal,
+    );
+  }
+
+  Future<void> set(MushafPageTurn mode) async {
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(_pageTurnKey, mode.name);
+    state = mode;
+  }
+}
+
+final mushafPageTurnProvider =
+    NotifierProvider<MushafPageTurnNotifier, MushafPageTurn>(
+      MushafPageTurnNotifier.new,
+    );
+
+/// حزمة رسم مصحف المدينة (نص المجمع وسطوره) إن نُزِّلت؛ null قبل ذلك.
+final qpcMushafProvider = FutureProvider<QpcMushaf?>(
+  (ref) => QpcMushafStore.load(),
+);
+
+/// حالة تنزيل حزمة الرسم: null = لا تنزيل جارٍ، رقم = التقدّم، سالب = فشل.
+class QpcDownloadNotifier extends Notifier<double?> {
+  @override
+  double? build() => null;
+
+  bool _running = false;
+
+  /// ينزّل الحزمة إن لم تكن موجودة (أول فتح للمصحف). لا يرمي.
+  Future<void> ensure() async {
+    if (QpcMushafStore.fromAssets) return;
+    if (_running || await QpcMushafStore.isInstalled()) return;
+    if (kQpcPackBytes == 0) return; // الحزمة لم تُرفع بعد.
+    _running = true;
+    state = 0;
+    try {
+      await QpcMushafStore.download(onProgress: (p) => state = p);
+      state = null;
+      ref.invalidate(qpcMushafProvider);
+    } catch (_) {
+      state = -1;
+    } finally {
+      _running = false;
+    }
+  }
+}
+
+final qpcDownloadProvider = NotifierProvider<QpcDownloadNotifier, double?>(
+  QpcDownloadNotifier.new,
+);

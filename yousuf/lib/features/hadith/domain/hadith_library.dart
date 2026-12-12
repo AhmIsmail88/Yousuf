@@ -4,6 +4,8 @@
 /// من fawazahmed0/hadith-api (Unlicense — ملكية عامة).
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 /// مكان ملفات الكتب — يمكن تغييره وقت البناء:
 /// `--dart-define=HADITH_BOOKS_URL=...` (ينتهي بـ /).
 const String hadithBooksBaseUrl = String.fromEnvironment(
@@ -40,10 +42,11 @@ class HadithCollection {
 
   String get fileName => '$slug.sqlite.gz';
   String get url => '$hadithBooksBaseUrl$fileName';
-  String name({required bool arabic}) => arabic ? nameAr : nameEn;
+  String name({required bool arabic}) =>
+      arabic ? nameAr : UiStrings.localize(nameEn, ar: nameAr);
 }
 
-/// الكتب التسعة (ناتج `hadith_books.py books` — catalog.json).
+/// الكتب القابلة للتنزيل (ناتج `hadith_books.py books` — catalog.json).
 const List<HadithCollection> hadithCatalog = [
   HadithCollection(
     slug: 'bukhari',
@@ -107,6 +110,71 @@ const List<HadithCollection> hadithCatalog = [
     sha256: 'a4a26f8f1bc0be048ae41a619f5de22770980df47c8c066b9692627d3497f2ab',
     count: 1829,
     graded: true,
+  ),
+  // hadith_books_extra.py — بلا درجات في المصدر.
+  HadithCollection(
+    slug: 'riyad',
+    nameAr: 'رياض الصالحين',
+    nameEn: 'Riyad as-Salihin',
+    bytes: 460682,
+    sha256: '7532ad271ba7a875911e532172828b936cda42985b4e8ef88b03759b425f8f3b',
+    count: 1896,
+    graded: false,
+  ),
+  HadithCollection(
+    slug: 'adab_mufrad',
+    nameAr: 'الأدب المفرد',
+    nameEn: 'Al-Adab al-Mufrad',
+    bytes: 364744,
+    sha256: 'c84ac01c81fe6d7cbdba93c33c454cd7246a7b77db259009f6711a3d74e41c0c',
+    count: 1326,
+    graded: false,
+  ),
+  HadithCollection(
+    slug: 'shamail',
+    nameAr: 'الشمائل المحمدية',
+    nameEn: 'Shamail Muhammadiyah',
+    bytes: 111521,
+    sha256: 'cf7083fb23ee5022a5774c5698c3a58d5309deb52563254099c945d1e2077c85',
+    count: 402,
+    graded: false,
+  ),
+  // hadith_books_openiti.py — المتن بلا أحكام المحققين.
+  HadithCollection(
+    slug: 'ahmad',
+    nameAr: 'مسند أحمد',
+    nameEn: 'Musnad Ahmad',
+    bytes: 5596438,
+    sha256: '93833ea2b733179fdd6ec728870b64e4ea8ef708fb02de092a14fe4d610a7cb7',
+    count: 27596,
+    graded: false,
+  ),
+  HadithCollection(
+    slug: 'darimi',
+    nameAr: 'سنن الدارمي',
+    nameEn: 'Sunan ad-Darimi',
+    bytes: 678616,
+    sha256: '59d4f44a7c5f8e16c173de950516843e8b7913aacd2b5337edaf29a0b7315562',
+    count: 3543,
+    graded: false,
+  ),
+  HadithCollection(
+    slug: 'mishkat',
+    nameAr: 'مشكاة المصابيح',
+    nameEn: 'Mishkat al-Masabih',
+    bytes: 1209514,
+    sha256: '4216c1473ef398d3a2483462b47aa0c5d3be577ef56129e355c2f9318df863be',
+    count: 6327,
+    graded: false,
+  ),
+  HadithCollection(
+    slug: 'bulugh',
+    nameAr: 'بلوغ المرام',
+    nameEn: 'Bulugh al-Maram',
+    bytes: 247782,
+    sha256: '0ec4646b5e1b97a3394fdc51be90b1ea12f6592fc66cfb4c435161d2e0b3b11c',
+    count: 1577,
+    graded: false,
   ),
 ];
 

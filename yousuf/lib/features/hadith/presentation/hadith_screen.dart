@@ -6,8 +6,12 @@ import 'package:yousuf/core/l10n/tr.dart';
 import 'package:yousuf/core/share/share_card.dart';
 import 'package:yousuf/core/widgets/ornament.dart';
 
+import '../../history/data/library_store.dart';
+import '../../history/domain/library_catalog.dart';
+import '../../history/presentation/history_screen.dart';
 import '../domain/hadith_library.dart';
 import '../domain/hadith_models.dart';
+import 'hadith_global_search.dart';
 import 'hadith_providers.dart';
 
 /// مكتبة الحديث (SPEC §7.6): الأربعينات مع التطبيق، والكتب التسعة تُنزَّل
@@ -22,6 +26,9 @@ class HadithScreen extends ConsumerWidget {
     final downloaded =
         ref.watch(downloadedHadithBooksProvider).value ?? const <String>{};
     final progress = ref.watch(hadithDownloadsProvider);
+    final libraryDownloaded =
+        ref.watch(downloadedLibraryProvider).value ?? const <String>{};
+    final libraryProgress = ref.watch(libraryDownloadsProvider);
 
     Widget header(String title, [String? subtitle]) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
@@ -36,7 +43,23 @@ class HadithScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('الحديث', 'Hadith'))),
+      appBar: AppBar(
+        title: Text(context.tr('الحديث', 'Hadith')),
+        actions: [
+          IconButton(
+            tooltip: context.tr(
+              'بحث في كل الكتب المحمَّلة',
+              'Search all downloaded books',
+            ),
+            icon: const Icon(Icons.manage_search),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HadithGlobalSearchScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
         children: [
@@ -68,6 +91,19 @@ class HadithScreen extends ConsumerWidget {
               downloaded: downloaded.contains(book.slug),
               progress: progress[book.slug],
             ),
+          header(
+            context.tr('كتب الحديث وشروحه', 'Hadith works & commentaries'),
+            context.tr(
+              'صحيح البخاري، واللؤلؤ والمرجان، وتهذيب السنن لابن القيم…',
+              'Bukhari, al-Lulu wal-Marjan, Ibn al-Qayyim on Abu Dawud…',
+            ),
+          ),
+          for (final book in hadithLibraryBooks)
+            LibraryBookTile(
+              book: book,
+              downloaded: libraryDownloaded.contains(book.slug),
+              progress: libraryProgress[book.slug],
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 14, 4, 0),
             child: Text(
@@ -76,6 +112,18 @@ class HadithScreen extends ConsumerWidget {
                     'تُعرض بدرجتها عند المحققين كما في المصدر.',
                 'Texts from hadith-api (public domain). Sunan and Muwatta '
                     'hadith show their grades as given in the source.',
+              ),
+              style: theme.textTheme.labelSmall,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+              context.tr(
+                'رياض الصالحين والأدب المفرد والشمائل معروضة بلا درجات: ليس '
+                    'كل ما فيها صحيحاً.',
+                'Riyad as-Salihin, al-Adab al-Mufrad and the Shamail are shown '
+                    'without grades: not every narration in them is authentic.',
               ),
               style: theme.textTheme.labelSmall,
             ),
@@ -327,16 +375,12 @@ class HadithBookScreen extends ConsumerWidget {
                 ),
               ),
               title: Text(
-                context.tr(
-                  'الكتاب ${context.digits(section.id)}',
-                  'Book ${section.id}',
-                ),
+                sectionTitle(context, ref, book.slug, section),
+                style: context.isArabic
+                    ? const TextStyle(fontFamily: 'Amiri', fontSize: 17)
+                    : null,
               ),
-              // اسم الباب في المصدر بالإنجليزية فقط — يُعرض كما هو.
-              subtitle: Text(
-                section.nameEn.isEmpty ? range : '$range\n${section.nameEn}',
-              ),
-              isThreeLine: section.nameEn.isNotEmpty,
+              subtitle: Text(range),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -377,10 +421,7 @@ class HadithSectionScreen extends ConsumerWidget {
           children: [
             Text(book.name(arabic: context.isArabic)),
             Text(
-              context.tr(
-                'الكتاب ${context.digits(section.id)}',
-                'Book ${section.id}',
-              ),
+              sectionTitle(context, ref, book.slug, section),
               style: Theme.of(context).textTheme.labelSmall,
             ),
           ],
@@ -699,4 +740,22 @@ class HadithDetailScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// اسم «الكتاب» (الباب) داخل كتاب الحديث: بالعربية من sunnah.com
+/// (assets/hadith/sections_ar.json)، وبالإنجليزية من المصدر.
+String sectionTitle(
+  BuildContext context,
+  WidgetRef ref,
+  String slug,
+  HadithSection section,
+) {
+  if (context.isArabic) {
+    final ar = ref
+        .watch(hadithSectionNamesArProvider)
+        .value?[slug]?[section.id];
+    if (ar != null) return ar;
+    return 'الكتاب ${context.digits(section.id)}';
+  }
+  return section.nameEn.isEmpty ? 'Book ${section.id}' : section.nameEn;
 }

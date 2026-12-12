@@ -11,6 +11,7 @@ import '../domain/quran_models.dart' show surahAyahOf;
 import 'download_manager.dart';
 import 'quran_providers.dart';
 import 'reciter_picker.dart';
+import 'stored_content.dart';
 
 /// السور التي تغطي مدى آيات (معرّفات عامة) — يُنزَّل ملف السورة كاملاً.
 List<int> surahsOfRange(int firstAyahId, int lastAyahId) {
@@ -413,6 +414,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
             ],
           ),
           const SizedBox(height: 12),
+          const StoredContentSection(),
+          const SizedBox(height: 12),
           Text(
             context.tr(
               'التحميل اختياري ويعمل بعد ذلك بلا إنترنت. الملفات تُحفظ على جهازك ولا تُرسل لأي سيرفر.',
@@ -498,7 +501,12 @@ class _DownloadTile extends StatelessWidget {
       ),
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_left, size: 18),
+      trailing: Icon(
+        Directionality.of(context) == TextDirection.rtl
+            ? Icons.chevron_left
+            : Icons.chevron_right,
+        size: 18,
+      ),
       onTap: enabled ? onTap : null,
     );
   }

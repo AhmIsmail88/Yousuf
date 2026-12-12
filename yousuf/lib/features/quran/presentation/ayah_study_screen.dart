@@ -200,9 +200,11 @@ class AyahStudyScreen extends ConsumerWidget {
               arabic
                   ? 'التفسير الميسر وأسباب النزول للواحدي وابن كثير والطبري من '
                         'Quranpedia.net، ولباب النقول للسيوطي من المكتبة الشاملة '
-                        '(رُبطت رواياته بالآيات آلياً). الترجمات في الملكية العامة.'
+                        '(رُبطت رواياته بالآيات آلياً). الترجمتان الفرنسية والألمانية '
+                        'من QuranEnc.com، وبقية الترجمات في الملكية العامة.'
                   : 'Muyassar, asbab al-nuzul, Ibn Kathir and al-Tabari from '
-                        'Quranpedia.net. Translations are in the public domain.',
+                        'Quranpedia.net. French and German translations from '
+                        'QuranEnc.com; the others are in the public domain.',
               style: theme.textTheme.labelSmall,
             ),
           ),

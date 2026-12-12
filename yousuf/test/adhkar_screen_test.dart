@@ -116,8 +116,8 @@ void main() {
 
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
     expect(find.text('رواه مسلم'), findsOneWidget);
-    // المحتوى غير موقّع ⇒ تنبيه المراجعة ظاهر.
-    expect(find.textContaining('قيد المراجعة الشرعية'), findsWidgets);
+    // روجع المحتوى واعتُمد: لا تنبيه «قيد المراجعة».
+    expect(find.textContaining('قيد المراجعة'), findsNothing);
 
     await _pumpUntilFound(tester, find.text('مرة واحدة'));
     await tester.tap(find.text('مرة واحدة'));

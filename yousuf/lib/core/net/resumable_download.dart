@@ -7,7 +7,8 @@ import 'package:http/http.dart' as http;
 ///
 /// بعض الشبكات تُعلّق الاتصال بالـ CDN قرب آخر الملف (لوحظ على جهاز حقيقي:
 /// ٩٦٪ ثم لا شيء). بدل الفشل نطلب الباقي بـ `Range` ونكمل الملف نفسه.
-/// [expectedBytes] حجم الملف الكامل (من الفهرس) لحساب التقدّم والتحقق.
+/// [shared] عميل يُعاد استعماله بين ملفات صغيرة كثيرة (يوفّر مصافحة الاتصال)
+/// ولا يُغلق هنا. [expectedBytes] حجم الملف الكامل (من الفهرس) لحساب التقدّم والتحقق.
 Future<void> downloadResumable({
   required Uri url,
   required File part,
@@ -15,9 +16,11 @@ Future<void> downloadResumable({
   void Function(double progress)? onProgress,
   int attempts = 4,
   Duration stall = const Duration(seconds: 20),
+  Duration connect = const Duration(seconds: 30),
+  http.Client? shared,
 }) async {
   if (part.existsSync()) part.deleteSync();
-  final client = http.Client();
+  final client = shared ?? http.Client();
   try {
     for (var attempt = 1; ; attempt++) {
       final have = part.existsSync() ? part.lengthSync() : 0;
@@ -25,9 +28,7 @@ Future<void> downloadResumable({
       try {
         final request = http.Request('GET', url);
         if (have > 0) request.headers['Range'] = 'bytes=$have-';
-        final response = await client
-            .send(request)
-            .timeout(const Duration(seconds: 30));
+        final response = await client.send(request).timeout(connect);
         final resumed = response.statusCode == 206;
         if (response.statusCode != 200 && !resumed) {
           throw HttpException('HTTP ${response.statusCode}');
@@ -54,6 +55,6 @@ Future<void> downloadResumable({
       }
     }
   } finally {
-    client.close();
+    if (shared == null) client.close();
   }
 }

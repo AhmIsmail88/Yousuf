@@ -336,6 +336,11 @@ class _LanguageStep extends StatelessWidget {
               'Deutsch',
               'Deutsche Oberfläche (Quran und Adhkar bleiben arabisch)',
             ),
+            (
+              'fr',
+              'Français',
+              'Interface en français (le Coran et les adhkar restent en arabe)',
+            ),
           ]) ...[
             const SizedBox(height: 12),
             _ChoiceCard(

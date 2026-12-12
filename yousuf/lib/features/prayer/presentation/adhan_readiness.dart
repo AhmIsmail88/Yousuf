@@ -251,13 +251,33 @@ class _ReadinessRow extends StatelessWidget {
         size: 20,
       ),
       title: Text(title),
-      subtitle: Text(hint),
+      // زر الإجراء تحت الوصف لا بجانبه: النص الطويل (الفرنسية والألمانية…)
+      // كان يزاحم الوصف حتى يصير كلمة في كل سطر.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(hint),
+          if (!ok)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  visualDensity: VisualDensity.compact,
+                ),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: Text(actionLabel),
+              ),
+            ),
+        ],
+      ),
       trailing: ok
           ? Text(
               context.tr('جاهز', 'Ready'),
               style: const TextStyle(fontSize: 11),
             )
-          : TextButton(onPressed: onAction, child: Text(actionLabel)),
+          : null,
     );
   }
 }

@@ -8,8 +8,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <!-- نافذة «السماح بالعمل في الخلفية» المباشرة لاستثناء الأذان من تحسين البطارية -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <!-- التنزيل الاختياري للتلاوات (SPEC §4) -->
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -116,6 +114,11 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- فتح خريطة الهيئة الرسمية في المتصفح (url_launcher) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
         <!-- شاشات «التشغيل التلقائي» لدى الشركات التي تقتل المنبّهات -->
         <package android:name="com.miui.securitycenter"/>
         <package android:name="com.huawei.systemmanager"/>

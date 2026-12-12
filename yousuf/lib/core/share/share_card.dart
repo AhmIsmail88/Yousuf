@@ -17,12 +17,18 @@ Future<void> showShareSheet(
   required String text,
   required String source,
   String? title,
+  String? fontFamily,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (_) => ShareContentSheet(text: text, source: source, title: title),
+    builder: (_) => ShareContentSheet(
+      text: text,
+      source: source,
+      title: title,
+      fontFamily: fontFamily,
+    ),
   );
 }
 
@@ -32,11 +38,15 @@ class ShareContentSheet extends StatefulWidget {
     required this.text,
     required this.source,
     this.title,
+    this.fontFamily,
   });
 
   final String text;
   final String source;
   final String? title;
+
+  /// خط النص إن لم يكن نص حفص (مصاحف الروايات بخطوطها).
+  final String? fontFamily;
 
   @override
   State<ShareContentSheet> createState() => _ShareContentSheetState();
@@ -73,8 +83,8 @@ class _ShareContentSheetState extends State<ShareContentSheet> {
       await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
       await SharePlus.instance.share(
         ShareParams(
+          // الصورة وحدها: النص في الصورة نفسها، ومن أراد النص فـ«نص فقط».
           files: [XFile(file.path, mimeType: 'image/png')],
-          text: '${widget.text}\n\n${widget.source}\n— تطبيق يوسف',
         ),
       );
     } catch (error) {
@@ -119,6 +129,7 @@ class _ShareContentSheetState extends State<ShareContentSheet> {
                         text: widget.text,
                         source: widget.source,
                         title: widget.title,
+                        fontFamily: widget.fontFamily,
                       ),
                     ),
                   ),
@@ -172,11 +183,13 @@ class ShareCard extends StatelessWidget {
     required this.text,
     required this.source,
     this.title,
+    this.fontFamily,
   });
 
   final String text;
   final String source;
   final String? title;
+  final String? fontFamily;
 
   @override
   Widget build(BuildContext context) {
@@ -207,12 +220,13 @@ class ShareCard extends StatelessWidget {
             ),
           const SizedBox(height: 14),
           Text(
-            quranFontText(text),
+            fontFamily == null ? quranFontText(text) : text,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontFamily: AppTheme.quranFont,
+              fontFamily: fontFamily ?? AppTheme.quranFont,
+              letterSpacing: 0,
               fontFamilyFallback: AppTheme.quranFallback,
               fontSize: 21,
               height: 2.0,

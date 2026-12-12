@@ -47,6 +47,20 @@ const Duration kHapticThrottle = Duration(milliseconds: 1500);
 /// فرق القراءات الذي يُعدّ تذبذباً يستدعي المعايرة (بالدرجات).
 const double kCalibrationJitterDegrees = 25.0;
 
+/// معامل تنعيم القراءات (متوسط دائري متحرك): أصغر = أهدأ وأبطأ.
+const double kHeadingSmoothing = 0.22;
+
+/// فرق يُعدّ دوراناً حقيقياً سريعاً فيُتبع فوراً دون تنعيم.
+const double kHeadingJumpDegrees = 45.0;
+
+/// تنعيم اتجاه البوصلة على الدائرة (يتعامل مع العبور بين ٣٥٩° و٠°).
+double smoothHeading(double? previous, double reading) {
+  if (previous == null) return reading;
+  final delta = shortestDelta(previous, reading);
+  if (delta.abs() >= kHeadingJumpDegrees) return reading;
+  return normalizeAngle(previous + delta * kHeadingSmoothing);
+}
+
 /// شاشة القبلة — بوصلة حية مع بديل بالشمس عند غياب الحساس (SPEC §7.5).
 class QiblaScreen extends ConsumerStatefulWidget {
   const QiblaScreen({super.key});
@@ -132,14 +146,14 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     final now = DateTime.now();
     // تصحيح الشمال المغناطيسي إلى الجغرافي.
     final declination = ref.read(magneticDeclinationProvider).value ?? 0;
-    final heading = normalizeAngle(reading + declination);
+    final raw = normalizeAngle(reading + declination);
     final previous = _heading;
+    // الحساس يتذبذب بدرجات قليلة باستمرار: متوسط دائري يثبّت السهم.
+    final heading = smoothHeading(previous, raw);
     final elapsed = _lastReadingAt == null
         ? null
         : now.difference(_lastReadingAt!);
-    final step = previous == null
-        ? 180.0
-        : shortestDelta(previous, heading).abs();
+    final step = previous == null ? 180.0 : shortestDelta(previous, raw).abs();
 
     // تذبذب: قراءتان متتاليتان خلال ثانية بفرق يتجاوز 25°.
     final unstable =
@@ -251,12 +265,12 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                 _HintCard(
                   icon: Icons.explore_outlined,
                   title: context.tr(
-                    'المعايرة: حرّك الهاتف على شكل ٨',
-                    'Calibrate: move your phone in a figure 8',
+                    'المعايرة: حرّك الهاتف على شكل ∞',
+                    'Calibrate: move your phone in an ∞ shape',
                   ),
                   body: context.tr(
-                    'حرّك الهاتف على شكل ٨ في الهواء عدة مرات ثم أعد توجيهه نحو القبلة.',
-                    'Move the phone in a figure 8 a few times, then point it to the Qibla again.',
+                    'حرّك الهاتف في الهواء على شكل ∞ عدة مرات، ثم أعد توجيهه نحو القبلة.',
+                    'Move the phone through the air in an ∞ shape a few times, then point it to the Qibla again.',
                   ),
                 ),
               ],
@@ -518,7 +532,7 @@ class _CompassDial extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300, maxHeight: 300),
+        constraints: const BoxConstraints(maxWidth: 330, maxHeight: 330),
         child: AspectRatio(
           aspectRatio: 1,
           child: CustomPaint(
@@ -586,103 +600,160 @@ class _CompassDialPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-    final radius = math.min(size.width, size.height) / 2 - 2;
+    final radius = math.min(size.width, size.height) / 2 - 4;
     if (radius <= 0) return;
 
+    // الإطار: حلقة خارجية تتلوّن بالأخضر عند المحاذاة.
     canvas.drawCircle(center, radius, Paint()..color = faceColor);
     canvas.drawCircle(
       center,
       radius,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = borderColor,
+        ..strokeWidth = aligned ? 5 : 2
+        ..color = aligned ? needleColor : borderColor,
     );
+
+    final rotation = headingDegrees == null
+        ? 0.0
+        : -headingDegrees! * math.pi / 180.0;
 
     canvas.save();
     canvas.translate(center.dx, center.dy);
     // القرص يدور بعكس اتجاه الجهاز ليبقى الشمال في موضعه الحقيقي.
-    final rotation = headingDegrees == null
-        ? 0.0
-        : -headingDegrees! * math.pi / 180.0;
     canvas.rotate(rotation);
-
     _paintTicks(canvas, radius);
     _paintCardinals(canvas, radius);
+    canvas.restore();
 
-    // عقرب القبلة.
-    final needleAngle = qiblaDegrees * math.pi / 180.0;
-    canvas.save();
-    canvas.rotate(needleAngle);
-    final needlePaint = Paint()
+    // اتجاه القبلة على الشاشة بعد دوران القرص.
+    final qibla = qiblaDegrees * math.pi / 180.0 + rotation;
+    final dir = Offset(math.sin(qibla), -math.cos(qibla));
+
+    // السهم: من المركز إلى رمز الكعبة.
+    final tip = center + dir * radius * 0.70;
+    final normal = Offset(-dir.dy, dir.dx);
+    final shaft = Paint()
       ..color = needleColor
-      ..strokeWidth = 3
+      ..strokeWidth = radius * 0.035
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset.zero, Offset(0, -radius * 0.58), needlePaint);
-    // رأس العقرب.
+    canvas.drawLine(
+      center - dir * radius * 0.16,
+      tip - dir * radius * 0.08,
+      shaft,
+    );
     final head = Path()
-      ..moveTo(0, -radius * 0.66)
-      ..lineTo(-6, -radius * 0.55)
-      ..lineTo(6, -radius * 0.55)
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(
+        (tip - dir * radius * 0.16 + normal * radius * 0.08).dx,
+        (tip - dir * radius * 0.16 + normal * radius * 0.08).dy,
+      )
+      ..lineTo(
+        (tip - dir * radius * 0.16 - normal * radius * 0.08).dx,
+        (tip - dir * radius * 0.16 - normal * radius * 0.08).dy,
+      )
       ..close();
     canvas.drawPath(head, Paint()..color = needleColor);
-    // علامة الكعبة عند الطرف.
-    canvas.drawCircle(
-      Offset(0, -radius * 0.72),
-      radius * 0.045,
-      Paint()..color = needleColor,
-    );
-    canvas.restore();
+    canvas.drawCircle(center, radius * 0.045, Paint()..color = needleColor);
+    canvas.drawCircle(center, radius * 0.02, Paint()..color = faceColor);
 
-    // نقطة المركز.
-    canvas.drawCircle(Offset.zero, 5, Paint()..color = needleColor);
-    canvas.restore();
+    // رمز الكعبة على حافة القرص، قائماً دائماً.
+    _paintKaaba(canvas, center + dir * radius * 0.90, radius * 0.16);
 
-    // مؤشر أعلى الشاشة = اتجاه نظر المستخدم (ثابت لا يدور).
+    // مؤشر ثابت أعلى القرص = اتجاه أعلى الهاتف.
     final marker = Path()
-      ..moveTo(center.dx, center.dy - radius + 12)
-      ..lineTo(center.dx - 8, center.dy - radius + 1)
-      ..lineTo(center.dx + 8, center.dy - radius + 1)
+      ..moveTo(center.dx, center.dy - radius + radius * 0.13)
+      ..lineTo(center.dx - radius * 0.06, center.dy - radius - 2)
+      ..lineTo(center.dx + radius * 0.06, center.dy - radius - 2)
       ..close();
-    canvas.drawPath(marker, Paint()..color = northColor);
+    canvas.drawPath(
+      marker,
+      Paint()..color = aligned ? needleColor : northColor,
+    );
+  }
+
+  /// مكعب أسود بحزام ذهبي (الكسوة) وباب — رمز الكعبة.
+  void _paintKaaba(Canvas canvas, Offset at, double size) {
+    final body = Rect.fromCenter(center: at, width: size, height: size * 0.95);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        body.shift(const Offset(1.5, 2)),
+        Radius.circular(size * 0.08),
+      ),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.25)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(body, Radius.circular(size * 0.08)),
+      Paint()..color = const Color(0xFF1B1B1B),
+    );
+    const gold = Color(0xFFD4AF37);
+    final band = Rect.fromLTWH(
+      body.left,
+      body.top + body.height * 0.22,
+      body.width,
+      body.height * 0.12,
+    );
+    canvas.drawRect(band, Paint()..color = gold);
+    final door = Rect.fromLTWH(
+      body.left + body.width * 0.58,
+      body.top + body.height * 0.5,
+      body.width * 0.2,
+      body.height * 0.38,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(door, Radius.circular(size * 0.03)),
+      Paint()..color = gold,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(body, Radius.circular(size * 0.08)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = aligned ? 2.5 : 1.2
+        ..color = aligned ? needleColor : gold.withValues(alpha: 0.7),
+    );
   }
 
   void _paintTicks(Canvas canvas, double radius) {
-    final majorPaint = Paint()
+    final minor = Paint()
+      ..color = tickColor.withValues(alpha: 0.45)
+      ..strokeWidth = 1
+      ..strokeCap = StrokeCap.round;
+    final major = Paint()
       ..color = tickColor
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-    final minorPaint = Paint()
-      ..color = tickColor.withValues(alpha: 0.6)
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-
-    for (var i = 0; i < 8; i++) {
-      final angle = i * 45.0 * math.pi / 180.0;
-      final isMajor = i.isEven;
-      final inner = radius * (isMajor ? 0.82 : 0.87);
-      final outer = radius * 0.95;
+    for (var deg = 0; deg < 360; deg += 5) {
+      final angle = deg * math.pi / 180.0;
       final direction = Offset(math.sin(angle), -math.cos(angle));
+      final isMajor = deg % 30 == 0;
       canvas.drawLine(
-        direction * inner,
-        direction * outer,
-        isMajor ? majorPaint : minorPaint,
+        direction * radius * (isMajor ? 0.86 : 0.91),
+        direction * radius * 0.96,
+        isMajor ? major : minor,
       );
+      if (isMajor && deg % 90 != 0) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: '$deg',
+            style: TextStyle(color: tickColor, fontSize: radius * 0.065),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        canvas.save();
+        canvas.translate(
+          direction.dx * radius * 0.77,
+          direction.dy * radius * 0.77,
+        );
+        canvas.rotate(angle);
+        painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
+        canvas.restore();
+      }
     }
   }
 
   void _paintCardinals(Canvas canvas, double radius) {
-    // خط الشمال أطول وأوضح.
-    final northPaint = Paint()
-      ..color = northColor
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-      Offset(0, -radius * 0.95),
-      Offset(0, -radius * 0.74),
-      northPaint,
-    );
-
     for (final entry in (arabic ? _cardinalsAr : _cardinalsEn).entries) {
       final angle = entry.key * math.pi / 180.0;
       final painter = TextPainter(
@@ -690,21 +761,22 @@ class _CompassDialPainter extends CustomPainter {
           text: entry.value,
           style: TextStyle(
             color: entry.key == 0 ? northColor : labelColor,
-            fontSize: radius * 0.11,
-            fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.w500,
+            fontSize: radius * (entry.key == 0 ? 0.13 : 0.1),
+            fontWeight: entry.key == 0 ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
         textDirection: TextDirection.rtl,
         textAlign: TextAlign.center,
       )..layout();
       final position = Offset(
-        math.sin(angle) * radius * 0.66,
-        -math.cos(angle) * radius * 0.66,
+        math.sin(angle) * radius * 0.6,
+        -math.cos(angle) * radius * 0.6,
       );
-      painter.paint(
-        canvas,
-        position - Offset(painter.width / 2, painter.height / 2),
-      );
+      canvas.save();
+      canvas.translate(position.dx, position.dy);
+      canvas.rotate(angle);
+      painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
+      canvas.restore();
     }
   }
 

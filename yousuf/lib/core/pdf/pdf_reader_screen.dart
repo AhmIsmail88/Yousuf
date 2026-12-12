@@ -120,14 +120,19 @@ class _PdfReaderScreenState extends ConsumerState<PdfReaderScreen> {
                       setState(() => _pages = document.pages.length);
                     }
                   },
-                  errorBannerBuilder: (context, error, stack, ref) => Center(
-                    child: Text(
-                      context.tr(
-                        'تعذّر فتح الملف — احذفه وأعد تنزيله',
-                        'Could not open the file — delete and download it again',
+                  errorBannerBuilder: (context, error, stack, ref) {
+                    debugPrint(
+                      '[YousufPdf] تعذّر فتح ${widget.asset.key}: $error',
+                    );
+                    return Center(
+                      child: Text(
+                        context.tr(
+                          'تعذّر فتح الملف — احذفه وأعد تنزيله',
+                          'Could not open the file — delete and download it again',
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -142,6 +147,8 @@ Future<void> openPdf(
   PdfAsset asset,
   String title,
 ) async {
+  // لمسة ثانية أثناء التنزيل لا تفتح نسخة أخرى من الملف نفسه.
+  if (ref.read(pdfDownloadsProvider).containsKey(asset.key)) return;
   final downloaded = ref.read(downloadedPdfsProvider).value ?? const {};
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
@@ -152,7 +159,9 @@ Future<void> openPdf(
   if (!downloaded.contains(asset.key)) {
     try {
       await ref.read(pdfDownloadsProvider.notifier).download(asset);
-    } catch (_) {
+      debugPrint('[YousufPdf] نُزّل ${asset.key}');
+    } catch (error) {
+      debugPrint('[YousufPdf] فشل تنزيل ${asset.key}: $error');
       messenger.showSnackBar(SnackBar(content: Text(failed)));
       return;
     }

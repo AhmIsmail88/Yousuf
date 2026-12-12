@@ -599,7 +599,12 @@ class _KidTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left, size: 18),
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left
+                    : Icons.chevron_right,
+                size: 18,
+              ),
             ],
           ),
         ),

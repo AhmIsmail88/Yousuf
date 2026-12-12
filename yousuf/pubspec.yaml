@@ -57,6 +57,8 @@ dependencies:
   record: ^7.2.0
   video_player: ^2.14.1
   pdfrx: 2.6.6
+  url_launcher: ^6.3.3
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:
@@ -89,9 +91,17 @@ flutter:
     - assets/audio/recitations.json
     - assets/audio/recitation_timings.json
     - assets/l10n/
+    - assets/mushaf_editions/
+    - assets/mushaf_frames/
+    - assets/mushaf/
     - assets/kids/
     - assets/library/
+    - assets/hadith/
     - assets/brand/
+    - assets/haramain/
+    - assets/new_muslims/
+    - assets/haramain/icons/
+    - assets/haramain/map3d/
 
   # توليد ملفات الترجمة من lib/l10n (انظر l10n.yaml)
   generate: true
@@ -109,6 +119,15 @@ flutter:
     - family: Hafs
       fonts:
         - asset: assets/fonts/KFGQPC-HafsUthmanic.otf
+    # خط مصحف المجمع KFGQPC Uthmanic Hafs v22 — لآيات الأذكار (أرقام الآيات
+    # يرسمها الخط من الأرقام العربية). المصحف نفسه يسجّله أيضاً من حزمته.
+    - family: QpcHafs
+      fonts:
+        - asset: assets/fonts/uthmanic_hafs_v22.ttf
+    # Noto Nastaliq Urdu (OFL 1.1، google/fonts) — الواجهة بالأردية بخط النستعليق.
+    - family: Noto Nastaliq Urdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu.ttf
     # IBM Plex Sans Arabic — الواجهة
     - family: IBM Plex Sans Arabic
       fonts:
@@ -119,6 +138,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+    # أسماء السور بخط مصحف المدينة (مجمع الملك فهد، QCF_BSML).
+    - family: QcfSurahNames
+      fonts:
+        - asset: assets/fonts/QCF_BSML.ttf
     # Cinzel — الاسم اللاتيني YOUSUF
     - family: Cinzel
       fonts:

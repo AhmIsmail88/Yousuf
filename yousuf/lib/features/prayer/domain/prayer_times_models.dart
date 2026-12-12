@@ -1,6 +1,8 @@
 /// نماذج حساب المواقيت — Dart خالص بلا اعتماد على Flutter (SPEC §2).
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 /// طرق الحساب المعتمدة (CONTRACTS §2).
 ///
 /// «طهران» محسوبة بالمعاملات نفسها في Dart وKotlin (فجر ١٧٫٧° وعشاء ١٤°،
@@ -43,7 +45,8 @@ enum CalculationMethod {
   /// الاسم الإنجليزي للعرض.
   final String labelEn;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 
   /// الطرق المعروضة للاختيار.
   static const List<CalculationMethod> selectable = values;
@@ -65,7 +68,8 @@ enum AsrMadhab {
   final String labelAr;
   final String labelEn;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 
   static AsrMadhab fromId(String? id) => values.firstWhere(
     (madhab) => madhab.id == id,
@@ -89,7 +93,8 @@ enum HighLatRule {
   final String labelAr;
   final String labelEn;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 
   static HighLatRule fromId(String? id) => values.firstWhere(
     (rule) => rule.id == id,
@@ -112,7 +117,8 @@ enum PrayerName {
   final String labelAr;
   final String labelEn;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 
   static PrayerName fromId(String? id) => values.firstWhere(
     (prayer) => prayer.id == id,

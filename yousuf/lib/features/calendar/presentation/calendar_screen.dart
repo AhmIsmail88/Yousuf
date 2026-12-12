@@ -125,7 +125,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             children: [
               IconButton(
                 tooltip: context.tr('الشهر السابق', 'Previous month'),
-                icon: const Icon(Icons.chevron_right),
+                icon: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_right
+                      : Icons.chevron_left,
+                ),
                 onPressed: () => setState(() => _monthOffset--),
               ),
               Expanded(
@@ -139,7 +143,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
               IconButton(
                 tooltip: context.tr('الشهر التالي', 'Next month'),
-                icon: const Icon(Icons.chevron_left),
+                icon: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left
+                      : Icons.chevron_right,
+                ),
                 onPressed: () => setState(() => _monthOffset++),
               ),
             ],

@@ -45,4 +45,27 @@ void main() {
       }
     });
   });
+
+  test('localize: أسماء النماذج بلغة الواجهة، والأردية تعود للعربية', () {
+    UiStrings.register('de', {'Kuwait': 'Kuwait', 'Fajr': 'Fadschr'});
+    UiStrings.register('ur', {'Fajr': 'فجر'});
+    addTearDown(() => UiStrings.language = 'ar');
+    UiStrings.language = 'de';
+    expect(UiStrings.localize('Fajr', ar: 'الفجر'), 'Fadschr');
+    expect(UiStrings.localize('Unknown', ar: 'مجهول'), 'Unknown');
+    UiStrings.language = 'ur';
+    expect(UiStrings.localize('Fajr', ar: 'الفجر'), 'فجر');
+    expect(
+      UiStrings.localize('Mishary Alafasy', ar: 'مشاري العفاسي'),
+      'مشاري العفاسي',
+    );
+    UiStrings.language = 'en';
+    expect(UiStrings.localize('Fajr', ar: 'الفجر'), 'Fajr');
+  });
+
+  test('القالب الذي يبدأ بنص ثابت يسبق ما يبدأ بمتغير', () {
+    UiStrings.register('xx', {'{0} min': '{0} min', 'in {0}': 'dans {0}'});
+    expect(UiStrings.lookup('xx', 'in 2 h 32 min'), 'dans 2 h 32 min');
+    expect(UiStrings.lookup('xx', '5 min'), '5 min');
+  });
 }

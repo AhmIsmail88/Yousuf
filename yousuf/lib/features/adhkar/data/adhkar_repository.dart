@@ -18,7 +18,7 @@ class AdhkarRepository {
 
   /// أذكار قسم واحد بالترتيب.
   List<Dhikr> dhikrOf(int categoryId) => _content.db
-      .select('SELECT * FROM dhikr WHERE category_id = ? ORDER BY id', [
+      .select('SELECT * FROM dhikr WHERE category_id = ? ORDER BY position, id', [
         categoryId,
       ])
       .map((row) => Dhikr.fromRow(row))

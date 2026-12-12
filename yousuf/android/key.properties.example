@@ -1,0 +1,6 @@
+# انسخ هذا الملف باسم key.properties (في نفس المجلد) واملأ القيم.
+# key.properties و*.jks خارج git — لا ترفعهما أبداً، واحتفظ بنسخة احتياطية آمنة.
+storeFile=C:/Users/Ahmed/keys/yousuf-upload.jks
+storePassword=ضع_كلمة_السر_هنا
+keyAlias=upload
+keyPassword=ضع_كلمة_السر_هنا

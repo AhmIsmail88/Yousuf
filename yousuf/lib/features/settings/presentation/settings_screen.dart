@@ -170,21 +170,39 @@ class _SettingTile extends StatelessWidget {
       subtitle: subtitle == null
           ? null
           : Text(subtitle!, style: theme.textTheme.labelSmall),
+      // القيمة لا تتجاوز نحو نصف العرض كي لا يُعصر العنوان (في الفرنسية مثلاً
+      // «Adhan complet · …» كانت تدفع اسم الصلاة إلى سطر لكل حرف).
       trailing:
           trailing ??
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (value != null)
-                Text(
-                  context.digits(value!),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.46,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (value != null)
+                  Flexible(
+                    child: Text(
+                      context.digits(value!),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
-              if (onTap != null) const Icon(Icons.chevron_left, size: 18),
-            ],
+                if (onTap != null)
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_left
+                        : Icons.chevron_right,
+                    size: 18,
+                  ),
+              ],
+            ),
           ),
       onTap: onTap,
     );
@@ -1400,10 +1418,10 @@ class SourcesPage extends StatelessWidget {
         context.tr(
           'حصن المسلم — الشيخ سعيد بن علي بن وهف القحطاني. المتن والتخريج من نسخة '
               'مفتوحة برخصة MIT (abdalrhmanreda/islamic-data-assets). الآيات من نص المصحف. '
-              'المحتوى قيد المراجعة الشرعية.',
+              'روجع المحتوى واعتُمد شرعياً.',
           'Hisn al-Muslim — Sheikh Said al-Qahtani. Text from an MIT-licensed open '
               'dataset (abdalrhmanreda/islamic-data-assets); verses from the Mushaf text. '
-              'Under scholarly review.',
+              'Reviewed and approved by scholars.',
         ),
       ),
       (

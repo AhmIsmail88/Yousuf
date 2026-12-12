@@ -276,14 +276,18 @@ class _NextPrayerCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      Text(
-                        prayer.label(arabic: arabic),
-                        maxLines: 1,
-                        overflow: TextOverflow.fade,
-                        softWrap: false,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.white70,
-                          fontSize: 11,
+                      // الاسم الطويل («Lever du soleil»، «Sonnenaufgang»)
+                      // يُصغَّر ليتسع عموده بدل أن يُقطع.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          prayer.label(arabic: arabic),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),

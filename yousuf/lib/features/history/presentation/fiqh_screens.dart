@@ -23,6 +23,7 @@ class FiqhSectionList extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final worksAsync = ref.watch(fiqhWorksProvider);
     final downloaded = ref.watch(downloadedPdfsProvider).value ?? const {};
+    final progress = ref.watch(pdfDownloadsProvider);
     return worksAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(child: Text('$error')),
@@ -94,7 +95,20 @@ class FiqhSectionList extends ConsumerWidget {
                           _megabytes(context, work.bytes),
                         ].join(' · '),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing:
+                          progress[work.volumes.first.pdf.key] != null &&
+                              work.volumes.length == 1
+                          ? SizedBox(
+                              width: 26,
+                              height: 26,
+                              child: CircularProgressIndicator(
+                                value: progress[work.volumes.first.pdf.key]! > 0
+                                    ? progress[work.volumes.first.pdf.key]
+                                    : null,
+                                strokeWidth: 3,
+                              ),
+                            )
+                          : const Icon(Icons.chevron_right),
                       onTap: work.volumes.length == 1
                           ? () => openPdf(
                               context,

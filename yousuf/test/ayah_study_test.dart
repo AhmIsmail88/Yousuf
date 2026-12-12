@@ -54,6 +54,8 @@ void main() {
       'en_pickthall',
       'tr_elmalili',
       'ur_junagarhi',
+      'fr_maach',
+      'de_bubenheim',
       'asbab_suyuti',
     ]);
     expect(quranExtrasCatalog.last.kind, QuranExtraKind.asbab);

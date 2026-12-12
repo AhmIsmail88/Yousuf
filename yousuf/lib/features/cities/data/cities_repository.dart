@@ -1,6 +1,8 @@
 /// مدينة من قاعدة GeoNames المدمجة (SPEC §7.1).
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -43,7 +45,8 @@ class City {
   );
 
   /// اسم المدينة بلغة الواجهة.
-  String name({required bool arabic}) => arabic ? nameAr : nameEn;
+  String name({required bool arabic}) =>
+      arabic ? nameAr : UiStrings.localize(nameEn, ar: nameAr);
 
   PrayerLocation toPrayerLocation() => PrayerLocation(
     latitude: latitude,

@@ -1,0 +1,883 @@
+{
+ "tracks": {
+  "en": {
+   "title": "Your first week after the shahada",
+   "introduction": "A flexible learning plan, not a waiting period. Open the prayer and ablution guides on day one; do not wait for later lessons or until you have memorized everything. Ask a trusted teacher if you need help.",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "The meaning of the shahada",
+     "summary": "The shahada affirms that none is worthy of worship except Allah and that Muhammad ﷺ is His messenger.",
+     "exercise": "Read the short introduction, then explain the two parts in your own words.",
+     "resources": [
+      {
+       "book": "il_intro_islam_en"
+      },
+      {
+       "video": "video-2844300"
+      },
+      {
+       "video": "video-2844648"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "Learn wudu",
+     "summary": "Wudu is ritual washing that prepares you for prayer. The video demonstrates the steps in order.",
+     "exercise": "Watch the demonstration and practice alongside it once.",
+     "resources": [
+      {
+       "video": "video-2844300"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "Practice the prayer",
+     "summary": "The five daily prayers are a central act of worship. Today’s lesson revisits the order of the movements and where the recitations fit.",
+     "exercise": "Follow the demonstration, then ask someone you trust to help you with a part you find difficult.",
+     "resources": [
+      {
+       "video": "video-2844648"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "Begin with Al-Fatiha",
+     "summary": "Al-Fatiha is the opening chapter of the Qur’an and is recited in prayer. Listen to the Arabic and learn its meaning in your language.",
+     "exercise": "Listen to one verse, pause and repeat it slowly. Keep practicing prayer while you learn.",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "Build a prayer routine",
+     "summary": "Each daily prayer has an appointed time. A reliable local timetable can help you plan around school, work or family commitments.",
+     "exercise": "Find today’s local prayer times and decide where you can pray when the next one comes.",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "Meet the Prophet ﷺ",
+     "summary": "The seerah is the account of the Prophet Muhammad’s life. Its early chapters introduce his family, the first revelation and the beginning of his message.",
+     "exercise": "Read one short passage and write down one thing you learned.",
+     "resources": [
+      {
+       "book": "il_en_prophets_biography"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "Review and take the next step",
+     "summary": "You can revisit any lesson at any time. Write down what you can do now and the questions you still have.",
+     "exercise": "Repeat a practice that needs work, and choose one question to ask a trusted teacher or local Muslim community.",
+     "resources": []
+    }
+   ]
+  },
+  "fr": {
+   "title": "Votre première semaine après la shahada",
+   "introduction": "Ce parcours est un guide souple, pas un délai d’attente. Consultez dès le premier jour les guides des ablutions et de la prière : n’attendez ni les leçons suivantes ni d’avoir tout mémorisé. Demandez de l’aide à une personne qualifiée en qui vous avez confiance.",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "Le sens de la shahada",
+     "summary": "La shahada affirme que nul ne mérite d’être adoré en dehors d’Allah et que Muhammad ﷺ est Son messager.",
+     "exercise": "Lisez l’introduction, puis expliquez les deux parties avec vos propres mots.",
+     "resources": [
+      {
+       "book": "il_intro_islam_fr"
+      },
+      {
+       "video": "video-2844400"
+      },
+      {
+       "video": "video-2845081"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "Apprendre les ablutions",
+     "summary": "Les ablutions, ou wudu, sont une purification rituelle qui prépare à la prière. La vidéo présente les étapes dans l’ordre.",
+     "exercise": "Regardez la démonstration et refaites les gestes une fois en la suivant.",
+     "resources": [
+      {
+       "video": "video-2844400"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "S’exercer à la prière",
+     "summary": "Les cinq prières quotidiennes sont au cœur de la pratique. Cette leçon revient sur l’ordre des gestes et le moment des récitations.",
+     "exercise": "Suivez la démonstration, puis demandez à une personne de confiance de vous aider sur un point difficile.",
+     "resources": [
+      {
+       "video": "video-2845081"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "Commencer par Al-Fatiha",
+     "summary": "Al-Fatiha est la première sourate du Coran ; elle est récitée dans la prière. Écoutez-la en arabe et découvrez son sens dans votre langue.",
+     "exercise": "Écoutez un verset, faites une pause et répétez-le lentement. Continuez à prier pendant votre apprentissage.",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "Prendre le rythme des prières",
+     "summary": "Chaque prière a un horaire. Un calendrier local fiable vous aide à vous organiser au travail, à l’école ou à la maison.",
+     "exercise": "Trouvez les horaires d’aujourd’hui et choisissez l’endroit où vous pourrez faire la prochaine prière.",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "Découvrir le Prophète ﷺ",
+     "summary": "La sîra raconte la vie du Prophète Muhammad. Les premiers chapitres présentent sa famille, la première révélation et les débuts de sa mission.",
+     "exercise": "Lisez un court passage et notez une chose que vous avez apprise.",
+     "resources": [
+      {
+       "book": "il_fr_abulfeda"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "Faire le point et poursuivre",
+     "summary": "Vous pouvez revenir à n’importe quelle leçon. Notez vos progrès et vos questions.",
+     "exercise": "Reprenez un exercice difficile et choisissez une question à poser à une personne qualifiée ou à une communauté musulmane locale.",
+     "resources": []
+    }
+   ]
+  },
+  "es": {
+   "title": "Tu primera semana después de la shahada",
+   "introduction": "Este itinerario es flexible; no es un período de espera. Consulta las guías de la oración y la ablución desde el primer día, sin esperar a las siguientes lecciones ni a memorizarlo todo. Si necesitas ayuda, recurre a una persona de confianza que pueda orientarte.",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "El significado de la shahada",
+     "summary": "La shahada afirma que nadie merece ser adorado excepto Alá y que Muhammad ﷺ es Su mensajero.",
+     "exercise": "Lee la introducción y explica las dos partes con tus propias palabras.",
+     "resources": [
+      {
+       "book": "il_intro_islam_es"
+      },
+      {
+       "video": "video-2846099"
+      },
+      {
+       "video": "video-2844953"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "Aprender la ablución",
+     "summary": "La ablución o wudu es una purificación ritual que te prepara para la oración. El video muestra los pasos en orden.",
+     "exercise": "Mira la demostración y practica una vez mientras sigues los pasos.",
+     "resources": [
+      {
+       "video": "video-2846099"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "Practicar la oración",
+     "summary": "Las cinco oraciones diarias son una parte central de la práctica. Esta lección repasa el orden de los movimientos y cuándo se recita.",
+     "exercise": "Sigue la demostración y pide ayuda a una persona de confianza con el paso que más te cueste.",
+     "resources": [
+      {
+       "video": "video-2844953"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "Empezar con Al-Fatiha",
+     "summary": "Al-Fatiha es la primera sura del Corán y se recita en la oración. Escúchala en árabe y conoce su significado en tu idioma.",
+     "exercise": "Escucha una aleya, haz una pausa y repítela despacio. Sigue orando mientras aprendes.",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "Organizar los horarios de oración",
+     "summary": "Cada oración tiene su horario. Un calendario local fiable te ayuda a organizarte en el trabajo, en la escuela o en casa.",
+     "exercise": "Consulta los horarios de hoy y elige un lugar donde puedas realizar la próxima oración.",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "Conocer al Profeta ﷺ",
+     "summary": "La sira relata la vida del profeta Muhammad. Los primeros capítulos presentan a su familia, la primera revelación y el comienzo de su mensaje.",
+     "exercise": "Lee un pasaje breve y anota algo nuevo que hayas aprendido.",
+     "resources": [
+      {
+       "book": "il_es_messenger"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "Repasar y continuar",
+     "summary": "Puedes volver a cualquier lección. Anota lo que ya sabes hacer y las dudas que te quedan.",
+     "exercise": "Repite una práctica que te cueste y elige una pregunta para una persona cualificada o una comunidad musulmana de tu zona.",
+     "resources": []
+    }
+   ]
+  },
+  "pt": {
+   "title": "Sua primeira semana após a shahada",
+   "introduction": "Este roteiro é flexível e não é um período de espera. Abra os guias da oração e da ablução já no primeiro dia; não espere as próximas lições nem a memorização completa. Se precisar, peça ajuda a alguém qualificado em quem confie.",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "O significado da shahada",
+     "summary": "A shahada afirma que ninguém merece adoração a não ser Allah e que Muhammad ﷺ é Seu mensageiro.",
+     "exercise": "Leia a introdução e explique as duas partes com suas próprias palavras.",
+     "resources": [
+      {
+       "book": "il_intro_islam_pt"
+      },
+      {
+       "video": "video-2846102"
+      },
+      {
+       "video": "video-2845088"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "Aprender a ablução",
+     "summary": "A ablução, ou wudu, é uma purificação ritual que prepara para a oração. O vídeo mostra as etapas na ordem.",
+     "exercise": "Assista à demonstração e pratique uma vez, acompanhando os passos.",
+     "resources": [
+      {
+       "video": "video-2846102"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "Praticar a oração",
+     "summary": "As cinco orações diárias são centrais na prática. Nesta lição, reveja a ordem dos movimentos e quando fazer as recitações.",
+     "exercise": "Acompanhe a demonstração e peça ajuda a alguém de confiança na etapa que achar mais difícil.",
+     "resources": [
+      {
+       "video": "video-2845088"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "Começar por Al-Fatiha",
+     "summary": "Al-Fatiha é a primeira surata do Alcorão e é recitada na oração. Ouça em árabe e procure entender o significado na sua língua.",
+     "exercise": "Ouça um versículo, faça uma pausa e repita devagar. Continue orando enquanto aprende.",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "Organizar os horários das orações",
+     "summary": "Cada oração tem seu horário. Um calendário local confiável ajuda a se organizar na escola, no trabalho ou em casa.",
+     "exercise": "Consulte os horários de hoje e escolha onde poderá fazer a próxima oração.",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "Conhecer o Profeta ﷺ",
+     "summary": "A sira conta a vida do profeta Muhammad. Os primeiros capítulos apresentam sua família, a primeira revelação e o início da sua missão.",
+     "exercise": "Leia um trecho curto e anote algo novo que aprendeu.",
+     "resources": [
+      {
+       "book": "il_pt_messenger"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "Rever e seguir em frente",
+     "summary": "Você pode voltar a qualquer lição. Anote o que já aprendeu e as dúvidas que ainda tem.",
+     "exercise": "Repita uma prática que precisa de atenção e escolha uma pergunta para fazer a alguém qualificado ou a uma comunidade muçulmana local.",
+     "resources": []
+    }
+   ]
+  },
+  "id": {
+   "title": "Pekan pertama setelah bersyahadat",
+   "introduction": "Panduan ini fleksibel, bukan masa tunggu. Buka panduan wudu dan salat sejak hari pertama; tidak perlu menunggu pelajaran berikutnya atau hafal semuanya. Jika perlu, mintalah bantuan pengajar yang tepercaya.",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "Memahami makna syahadat",
+     "summary": "Syahadat menyatakan bahwa tidak ada yang berhak disembah selain Allah dan bahwa Muhammad ﷺ adalah utusan-Nya.",
+     "exercise": "Baca pengantar singkat, lalu jelaskan kedua bagian syahadat dengan kata-kata sendiri.",
+     "resources": [
+      {
+       "book": "il_intro_islam_id"
+      },
+      {
+       "video": "video-2846100"
+      },
+      {
+       "video": "video-2844951"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "Belajar wudu",
+     "summary": "Wudu adalah cara bersuci untuk mempersiapkan diri sebelum salat. Video memperlihatkan urutan langkahnya.",
+     "exercise": "Tonton contoh wudu dan praktikkan sekali sambil mengikuti langkahnya.",
+     "resources": [
+      {
+       "video": "video-2846100"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "Berlatih salat",
+     "summary": "Salat lima waktu adalah ibadah yang utama. Pelajaran ini mengulang urutan gerakan dan kapan bacaan dibaca.",
+     "exercise": "Ikuti contoh dalam video, lalu minta bantuan orang tepercaya pada bagian yang masih terasa sulit.",
+     "resources": [
+      {
+       "video": "video-2844951"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "Mulai dari Al-Fatihah",
+     "summary": "Al-Fatihah adalah surah pembuka Al-Qur'an yang dibaca dalam salat. Dengarkan dalam bahasa Arab dan pahami artinya dalam bahasamu.",
+     "exercise": "Dengarkan satu ayat, jeda, lalu ulangi pelan-pelan. Tetaplah salat sambil belajar.",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "Membangun kebiasaan salat",
+     "summary": "Setiap salat memiliki waktunya. Jadwal setempat yang tepercaya memudahkanmu menyesuaikan kegiatan di sekolah, tempat kerja, atau rumah.",
+     "exercise": "Cari jadwal salat hari ini dan tentukan tempat untuk menunaikan salat berikutnya.",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "Mengenal Nabi Muhammad ﷺ",
+     "summary": "Sirah menceritakan kehidupan Nabi Muhammad. Bagian awal memperkenalkan keluarga beliau, turunnya wahyu pertama, dan awal dakwah.",
+     "exercise": "Baca satu bagian singkat dan catat satu hal yang baru kamu ketahui.",
+     "resources": [
+      {
+       "book": "il_id_messenger"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "Meninjau dan melanjutkan",
+     "summary": "Kamu bisa kembali ke pelajaran kapan saja. Catat yang sudah bisa kamu lakukan dan pertanyaan yang masih ada.",
+     "exercise": "Ulangi satu latihan yang masih sulit dan pilih satu pertanyaan untuk ditanyakan kepada pengajar tepercaya atau komunitas Muslim setempat.",
+     "resources": []
+    }
+   ]
+  },
+  "ru": {
+   "title": "Первая неделя после шахады",
+   "introduction": "Это гибкий план обучения, а не время ожидания. Откройте материалы об омовении и молитве уже в первый день. Не нужно ждать следующих уроков или заучивать всё заранее. За помощью можно обратиться к преподавателю, которому вы доверяете.",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "Смысл шахады",
+     "summary": "Шахада утверждает, что никто не достоин поклонения, кроме Аллаха, и что Мухаммад ﷺ — Его посланник.",
+     "exercise": "Прочитайте введение и объясните обе части своими словами.",
+     "resources": [
+      {
+       "book": "il_intro_islam_ru"
+      },
+      {
+       "video": "video-2846098"
+      },
+      {
+       "video": "video-2845087"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "Как совершать омовение",
+     "summary": "Вуду — это ритуальное омовение, которое подготавливает к молитве. В видео действия показаны по порядку.",
+     "exercise": "Посмотрите видео и один раз повторите действия по образцу.",
+     "resources": [
+      {
+       "video": "video-2846098"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "Практика молитвы",
+     "summary": "Пять ежедневных молитв занимают важное место в жизни мусульманина. На этом уроке вы повторите порядок действий и узнаете, когда произносятся слова молитвы.",
+     "exercise": "Следуйте показанному примеру и попросите человека, которому доверяете, помочь с трудным для вас шагом.",
+     "resources": [
+      {
+       "video": "video-2845087"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "Начните с «Аль-Фатихи»",
+     "summary": "«Аль-Фатиха» — первая сура Корана, которую читают в молитве. Послушайте её по-арабски и познакомьтесь со смыслом на своём языке.",
+     "exercise": "Послушайте один аят, поставьте запись на паузу и повторите его медленно. Продолжайте совершать молитву, пока учитесь.",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "Как привыкнуть к распорядку молитвы",
+     "summary": "У каждой молитвы есть установленное время. Надёжное местное расписание помогает найти время для молитвы на работе, учёбе или дома.",
+     "exercise": "Найдите расписание на сегодня и определите, где сможете совершить следующую молитву.",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "Знакомство с Пророком ﷺ",
+     "summary": "Сира рассказывает о жизни Пророка Мухаммада. В первых главах описаны его семья, первое откровение и начало его призыва.",
+     "exercise": "Прочитайте короткий отрывок и запишите один новый для вас факт.",
+     "resources": [
+      {
+       "book": "il_ru_messenger"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "Повторите и двигайтесь дальше",
+     "summary": "К любому уроку можно вернуться. Отметьте, что уже получается, и запишите оставшиеся вопросы.",
+     "exercise": "Повторите трудное упражнение и выберите один вопрос для преподавателя или местной мусульманской общины.",
+     "resources": []
+    }
+   ]
+  },
+  "zh": {
+   "title": "念清真言后的第一周",
+   "introduction": "这是可以灵活安排的学习计划，不是等待期。第一天就可打开小净和礼拜指南，不必等到相应课程，也不必先背熟所有内容。遇到问题时，可以向信任的老师请教。",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "认识清真言的含义",
+     "summary": "清真言表明，唯有真主值得崇拜，穆罕默德 ﷺ 是他的使者。",
+     "exercise": "读一读简明介绍，再用自己的话说出这两部分的含义。",
+     "resources": [
+      {
+       "book": "il_intro_islam_zh"
+      },
+      {
+       "video": "video-2844401"
+      },
+      {
+       "video": "video-2832073"
+      },
+      {
+       "video": "video-2833169"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "学习小净",
+     "summary": "小净是礼拜前的洁净方式。视频按顺序演示了各个步骤。",
+     "exercise": "观看演示，并跟着练习一次。",
+     "resources": [
+      {
+       "video": "video-2844401"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "练习礼拜",
+     "summary": "每天五次礼拜是重要的功修。这一课复习礼拜动作的顺序，以及何时诵读。",
+     "exercise": "跟着演示练习，再请信任的人帮助你弄清一个觉得困难的步骤。",
+     "resources": [
+      {
+       "video": "video-2832073"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "从《开端章》开始",
+     "summary": "《开端章》是《古兰经》的第一章，礼拜中会诵读它。听听阿拉伯语诵读，再用自己的语言了解它的含义。",
+     "exercise": "听一句经文，暂停后慢慢跟读。可以一边学习，一边继续做礼拜。",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "安排礼拜时间",
+     "summary": "每次礼拜都有规定的时间。可靠的当地礼拜时间表可以帮助你在上学、工作或在家时做好安排。",
+     "exercise": "查一下今天当地的礼拜时间，并想好下一次礼拜可以在哪里进行。",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "认识先知穆罕默德 ﷺ",
+     "summary": "先知传记讲述穆罕默德的一生。开头的篇章介绍他的家庭、首次启示和传播使命的开端。",
+     "exercise": "读一小段，记下一件你新了解到的事。",
+     "resources": [
+      {
+       "book": "il_zh_messenger"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "回顾并继续学习",
+     "summary": "任何一课都可以重看。记下自己已经会做的事，还有想问的问题。",
+     "exercise": "重做一项觉得困难的练习，再选一个问题，请教信任的老师或当地穆斯林社群。",
+     "resources": []
+    }
+   ]
+  },
+  "hi": {
+   "title": "शहादा के बाद आपका पहला हफ़्ता",
+   "introduction": "यह सीखने की एक लचीली योजना है, इंतज़ार की अवधि नहीं। पहले ही दिन वुज़ू और नमाज़ के मार्गदर्शक खोलें। बाद के पाठों या सब कुछ याद हो जाने की प्रतीक्षा न करें। मदद चाहिए तो किसी भरोसेमंद शिक्षक से पूछें।",
+   "review": "editorial_review_required",
+   "days": [
+    {
+     "day": 1,
+     "title": "शहादा का मतलब",
+     "summary": "शहादा इस बात की गवाही है कि अल्लाह के सिवा कोई इबादत के योग्य नहीं और मुहम्मद ﷺ उसके रसूल हैं।",
+     "exercise": "संक्षिप्त परिचय पढ़ें और दोनों बातों का मतलब अपने शब्दों में समझाएँ।",
+     "resources": [
+      {
+       "book": "il_intro_islam_hi"
+      },
+      {
+       "video": "video-2846101"
+      },
+      {
+       "video": "video-2844733"
+      }
+     ]
+    },
+    {
+     "day": 2,
+     "title": "वुज़ू सीखें",
+     "summary": "वुज़ू नमाज़ की तैयारी के लिए पाकी हासिल करने का एक तरीक़ा है। वीडियो में इसके कदम क्रम से दिखाए गए हैं।",
+     "exercise": "वीडियो देखें और उसमें दिखाए गए कदमों के साथ एक बार अभ्यास करें।",
+     "resources": [
+      {
+       "video": "video-2846101"
+      }
+     ]
+    },
+    {
+     "day": 3,
+     "title": "नमाज़ का अभ्यास करें",
+     "summary": "रोज़ की पाँच नमाज़ें इस्लामी इबादत का अहम हिस्सा हैं। इस पाठ में हरकतों का क्रम और पढ़ने की जगह दोहराएँ।",
+     "exercise": "वीडियो के साथ अभ्यास करें और किसी मुश्किल कदम में भरोसेमंद इंसान की मदद लें।",
+     "resources": [
+      {
+       "video": "video-2844733"
+      }
+     ]
+    },
+    {
+     "day": 4,
+     "title": "सूरह अल-फ़ातिहा से शुरुआत करें",
+     "summary": "अल-फ़ातिहा क़ुरआन की पहली सूरह है और इसे नमाज़ में पढ़ा जाता है। इसे अरबी में सुनें और अपनी भाषा में इसका अर्थ समझें।",
+     "exercise": "एक आयत सुनें, रुकें और धीरे से दोहराएँ। सीखते हुए नमाज़ पढ़ना जारी रखें।",
+     "resources": [
+      {
+       "url": "https://quran.com/1",
+       "label": "Al-Fatiha · 1"
+      }
+     ]
+    },
+    {
+     "day": 5,
+     "title": "नमाज़ के वक़्त की आदत बनाएँ",
+     "summary": "हर नमाज़ का एक तय वक़्त होता है। अपने इलाक़े की भरोसेमंद समय-सारणी से स्कूल, काम या घर की दिनचर्या में नमाज़ के लिए समय निकालें।",
+     "exercise": "आज की नमाज़ों का वक़्त देखें और तय करें कि अगली नमाज़ कहाँ पढ़ सकेंगे।",
+     "resources": [
+      {
+       "url": "https://quran.com/4/103",
+       "label": "An-Nisa · 4:103"
+      }
+     ]
+    },
+    {
+     "day": 6,
+     "title": "नबी मुहम्मद ﷺ को जानें",
+     "summary": "सीरत नबी मुहम्मद के जीवन का वर्णन है। शुरुआती हिस्सों में उनके परिवार, पहली वह्य और उनके संदेश की शुरुआत का परिचय मिलता है।",
+     "exercise": "एक छोटा हिस्सा पढ़ें और सीखी हुई एक नई बात लिखें।",
+     "resources": [
+      {
+       "book": "il_hi_messenger"
+      }
+     ]
+    },
+    {
+     "day": 7,
+     "title": "दोहराएँ और आगे बढ़ें",
+     "summary": "आप किसी भी पाठ पर फिर लौट सकते हैं। लिखें कि अब आप क्या कर सकते हैं और कौन-से सवाल बाकी हैं।",
+     "exercise": "एक मुश्किल अभ्यास फिर करें और किसी भरोसेमंद शिक्षक या स्थानीय मुस्लिम समुदाय से पूछने के लिए एक सवाल चुनें।",
+     "resources": []
+    }
+   ]
+  }
+ },
+ "videos": [
+  {
+   "id": "video-2833169",
+   "language": "zh",
+   "topic": "shahada",
+   "title": "作证言",
+   "url": "https://islamhouse.com/zh/videos/2833169/",
+   "credit": "Haytham Sarhan; IslamHouse.com"
+  },
+  {
+   "id": "video-2844300",
+   "language": "en",
+   "topic": "ablution",
+   "title": "How to Make Ablution",
+   "url": "https://islamhouse.com/en/videos/2844300/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2844400",
+   "language": "fr",
+   "topic": "ablution",
+   "title": "Description des ablutions",
+   "url": "https://islamhouse.com/fr/videos/2844400/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2846099",
+   "language": "es",
+   "topic": "ablution",
+   "title": "Cómo hacer la ablución",
+   "url": "https://islamhouse.com/es/videos/2846099/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2846102",
+   "language": "pt",
+   "topic": "ablution",
+   "title": "Descrição da ablução",
+   "url": "https://islamhouse.com/pt/videos/2846102/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2846100",
+   "language": "id",
+   "topic": "ablution",
+   "title": "Tata Cara Wudu",
+   "url": "https://islamhouse.com/id/videos/2846100/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2846098",
+   "language": "ru",
+   "topic": "ablution",
+   "title": "Описание малого ритуального омовения",
+   "url": "https://islamhouse.com/ru/videos/2846098/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2844401",
+   "language": "zh",
+   "topic": "ablution",
+   "title": "小净模式（简明实践讲解）",
+   "url": "https://islamhouse.com/zh/videos/2844401/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2846101",
+   "language": "hi",
+   "topic": "ablution",
+   "title": "वुज़ू का तरीक़ा",
+   "url": "https://islamhouse.com/hi/videos/2846101/",
+   "credit": "Message of the Two Holy Mosques; Scientific Committee at the Presidency of Religious Affairs for the Two Holy Mosques"
+  },
+  {
+   "id": "video-2844648",
+   "language": "en",
+   "topic": "prayer",
+   "title": "How to Perform Prayer",
+   "url": "https://islamhouse.com/en/videos/2844648/",
+   "credit": "IslamHouse.com; Scientific Team, Association for Multilingual Islamic Content"
+  },
+  {
+   "id": "video-2845081",
+   "language": "fr",
+   "topic": "prayer",
+   "title": "La description de la prière",
+   "url": "https://islamhouse.com/fr/videos/2845081/",
+   "credit": "IslamHouse.com; Scientific Team, Association for Multilingual Islamic Content"
+  },
+  {
+   "id": "video-2844953",
+   "language": "es",
+   "topic": "prayer",
+   "title": "La forma de hacer la oración",
+   "url": "https://islamhouse.com/es/videos/2844953/",
+   "credit": "IslamHouse.com; Scientific Team, Association for Multilingual Islamic Content"
+  },
+  {
+   "id": "video-2845088",
+   "language": "pt",
+   "topic": "prayer",
+   "title": "Descrição de Saláh",
+   "url": "https://islamhouse.com/pt/videos/2845088/",
+   "credit": "IslamHouse.com"
+  },
+  {
+   "id": "video-2844951",
+   "language": "id",
+   "topic": "prayer",
+   "title": "Tata Cara Salat",
+   "url": "https://islamhouse.com/id/videos/2844951/",
+   "credit": "IslamHouse.com; Scientific Team, Association for Multilingual Islamic Content"
+  },
+  {
+   "id": "video-2845087",
+   "language": "ru",
+   "topic": "prayer",
+   "title": "Описание молитвы",
+   "url": "https://islamhouse.com/ru/videos/2845087/",
+   "credit": "IslamHouse.com"
+  },
+  {
+   "id": "video-2832073",
+   "language": "zh",
+   "topic": "prayer",
+   "title": "礼拜的方式",
+   "url": "https://islamhouse.com/zh/videos/2832073/",
+   "credit": "IslamHouse.com"
+  },
+  {
+   "id": "video-2844733",
+   "language": "hi",
+   "topic": "prayer",
+   "title": "नमाज़ का तरीक़ा (संक्षिप्त वीडियो क्लिप)",
+   "url": "https://islamhouse.com/hi/videos/2844733/",
+   "credit": "IslamHouse.com; Scientific Team, Association for Multilingual Islamic Content"
+  },
+  {
+   "id": "video-369407",
+   "language": "en",
+   "topic": "ablution_and_prayer",
+   "title": "My Prayer",
+   "url": "https://islamhouse.com/en/videos/369407/",
+   "credit": "Bilal Dannoun; IslamHouse.com"
+  },
+  {
+   "id": "video-2821101",
+   "language": "es",
+   "topic": "ablution_and_prayer",
+   "title": "Cómo la oración y la ablución",
+   "url": "https://islamhouse.com/es/videos/2821101/",
+   "credit": "Nasser bin Muhammad Al-Muqbil; IslamHouse.com"
+  }
+ ],
+ "links": [
+  {
+   "id": "osoul-prayer-hi",
+   "title": "हमें नमाज़ कैसे पढ़नी चाहिए? प्रार्थना की विधि और उसके नियमों की सचित्र व्याख्य",
+   "language": "hi",
+   "topic": "وضوء وصلاة",
+   "author": "Osoul Center Team; Islamic Guidance & Community Awareness Association in Rabwah",
+   "url": "https://islamhouse.com/hi/books/2839333/"
+  },
+  {
+   "id": "sarhan-new-muslim-en",
+   "title": "The New Muslim Guide",
+   "language": "en",
+   "topic": "دليل عملي",
+   "author": "Haytham Sarhan",
+   "url": "https://islamhouse.com/en/books/2838874/"
+  }
+ ]
+}

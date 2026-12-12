@@ -6,6 +6,8 @@
 /// وضع ملفه بالمعرّف نفسه في الأصول بعد التحقق من ترخيصه.
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 class AdhanSound {
   const AdhanSound(this.id, this.labelAr, this.labelEn, {this.downloadUrl});
 
@@ -18,7 +20,8 @@ class AdhanSound {
 
   bool get downloadable => downloadUrl != null;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 }
 
 const String _aladhan = 'https://cdn.aladhan.com/audio/adhans';

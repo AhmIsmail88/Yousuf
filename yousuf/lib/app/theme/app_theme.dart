@@ -14,11 +14,17 @@ class AppTheme {
   /// خط الواجهة الأساسي.
   static const String uiFont = 'IBM Plex Sans Arabic';
 
+  /// خط الأردية: النستعليق (الأردية لا تُكتب بالنسخ).
+  static const String urduFont = 'Noto Nastaliq Urdu';
+
   /// خط العناوين والآيات.
   static const String displayFont = 'Amiri';
 
   /// خط نص القرآن: خط مجمع الملك فهد بنسخة Tanzil، ونص Tanzil كما هو.
   static const String quranFont = 'Hafs';
+
+  /// خط مصحف المجمع v22 — للنص المأخوذ من مصحف التطبيق (آيات الأذكار).
+  static const String qpcFont = 'QpcHafs';
 
   /// ما لا يغطيه خط المصحف (﴿ ﴾ والأقواس…) يُرسم بالأميري.
   static const List<String> quranFallback = ['Amiri'];
@@ -32,8 +38,12 @@ class AppTheme {
 
   /// ثيم بلون وصيغة أرقام محددة — تغيير الصيغة يُعيد بناء الواجهة فوراً
   /// (لأن الثيم InheritedWidget تعتمد عليه كل الشاشات).
-  static ThemeData of(Brightness brightness, DigitStyle digitStyle) =>
-      _theme(brightness, digitStyle: digitStyle);
+  /// [language] = لغة الواجهة؛ الأردية بخط النستعليق.
+  static ThemeData of(
+    Brightness brightness,
+    DigitStyle digitStyle, {
+    String? language,
+  }) => _theme(brightness, digitStyle: digitStyle, language: language);
 
   static ColorScheme scheme(Brightness brightness) {
     final isLight = brightness == Brightness.light;
@@ -89,31 +99,49 @@ class AppTheme {
   static ThemeData _theme(
     Brightness brightness, {
     DigitStyle digitStyle = DigitStyle.hindi,
+    String? language,
   }) {
     final colorScheme = scheme(brightness);
-    final baseText = ThemeData(brightness: brightness).textTheme;
+    final urdu = language == 'ur';
+    final textFont = urdu ? urduFont : uiFont;
+    final headFont = urdu ? urduFont : displayFont;
+    // تباعد الحروف يعطّل في Flutter خصائص الخط الاختيارية (liga/calt)، فتسقط
+    // ربطات الرسم العثماني (كالألف الخنجرية مع المد في «عَلَىٰٓ») — والعربية لا
+    // تُباعَد حروفها أصلاً.
+    final base = ThemeData(brightness: brightness).textTheme;
+    TextStyle? flat(TextStyle? s) => s?.copyWith(letterSpacing: 0);
+    final baseText = TextTheme(
+      displayLarge: flat(base.displayLarge),
+      displayMedium: flat(base.displayMedium),
+      displaySmall: flat(base.displaySmall),
+      headlineLarge: flat(base.headlineLarge),
+      headlineMedium: flat(base.headlineMedium),
+      headlineSmall: flat(base.headlineSmall),
+      titleLarge: flat(base.titleLarge),
+      titleMedium: flat(base.titleMedium),
+      titleSmall: flat(base.titleSmall),
+      bodyLarge: flat(base.bodyLarge),
+      bodyMedium: flat(base.bodyMedium),
+      bodySmall: flat(base.bodySmall),
+      labelLarge: flat(base.labelLarge),
+      labelMedium: flat(base.labelMedium),
+      labelSmall: flat(base.labelSmall),
+    );
 
     return ThemeData(
       brightness: brightness,
       colorScheme: colorScheme,
       extensions: [DigitsTheme(digitStyle)],
       scaffoldBackgroundColor: colorScheme.surface,
-      fontFamily: uiFont,
+      fontFamily: textFont,
+      fontFamilyFallback: urdu ? const [uiFont] : null,
       textTheme: baseText.copyWith(
-        displayLarge: baseText.displayLarge?.copyWith(fontFamily: displayFont),
-        displayMedium: baseText.displayMedium?.copyWith(
-          fontFamily: displayFont,
-        ),
-        displaySmall: baseText.displaySmall?.copyWith(fontFamily: displayFont),
-        headlineLarge: baseText.headlineLarge?.copyWith(
-          fontFamily: displayFont,
-        ),
-        headlineMedium: baseText.headlineMedium?.copyWith(
-          fontFamily: displayFont,
-        ),
-        headlineSmall: baseText.headlineSmall?.copyWith(
-          fontFamily: displayFont,
-        ),
+        displayLarge: baseText.displayLarge?.copyWith(fontFamily: headFont),
+        displayMedium: baseText.displayMedium?.copyWith(fontFamily: headFont),
+        displaySmall: baseText.displaySmall?.copyWith(fontFamily: headFont),
+        headlineLarge: baseText.headlineLarge?.copyWith(fontFamily: headFont),
+        headlineMedium: baseText.headlineMedium?.copyWith(fontFamily: headFont),
+        headlineSmall: baseText.headlineSmall?.copyWith(fontFamily: headFont),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,

@@ -1,0 +1,276 @@
+<!doctype html>
+<html dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Haram 3D</title>
+<link rel="stylesheet" href="maplibre-gl.css"><!--CSS-->
+<style>
+  html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #edeeef; overflow: hidden; }
+  body { font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+  .poi { display: flex; flex-direction: column; align-items: center; cursor: pointer; pointer-events: auto; }
+  .poi img { width: 26px; height: 26px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+  .poi span {
+    margin-top: 1px; font-size: 11.5px; font-weight: 600; color: #2e3b42; white-space: nowrap;
+    max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
+  }
+  .poi.hidden { display: none; }
+  .poi.nolabel span { display: none; }
+  .me { width: 16px; height: 16px; border-radius: 50%; background: #1e88e5; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(30,136,229,.18); }
+  .target { width: 22px; height: 30px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+window.onerror = function (m, src, line) {
+  try { Yousuf.postMessage(JSON.stringify({ type: 'error', m: String(m) + ' @' + src + ':' + line })); } catch (e) {}
+};
+</script>
+<script src="maplibre-gl.js"></script><!--JS-->
+<script>
+'use strict';
+// صفحة خريطة الحرم ثلاثية الأبعاد داخل تطبيق «يوسف» — بلا إنترنت.
+// البيانات تصل من التطبيق عبر setFloor / setPois / setMe / setTarget.
+const EXTRUDE = 2.6;      // تكبير ارتفاعات الهيئة (متر) لتبدو المجسّمات واضحة.
+const PITCH = 58;
+let map, ready = false, bounds = null, kaabaCenter = null;
+let poiMarkers = [], meMarker = null, targetMarker = null;
+let lang = 'ar';
+// أيقونات الفئات: روابط data: يرسلها التطبيق (الصفحة تُحمَّل نصاً بلا ملفات مجاورة).
+let ICONS = {};
+function setIcons(map) { ICONS = map || {}; }
+
+function post(msg) {
+  try { if (window.Yousuf) Yousuf.postMessage(JSON.stringify(msg)); } catch (e) {}
+}
+
+map = new maplibregl.Map({
+  container: 'map',
+  style: {
+    version: 8,
+    sources: {},
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#edeeef' } }],
+  },
+  center: [39.8262, 21.4225],
+  zoom: 16.2,
+  pitch: PITCH,
+  bearing: 0,
+  maxPitch: 75,
+  attributionControl: false,
+  dragRotate: true,
+  pitchWithRotate: true,
+  fadeDuration: 0,
+});
+map.on('error', (e) => post({ type: 'error', m: String(e && e.error && e.error.message || e) }));
+post({ type: 'log', m: 'map created, webgl=' + !!document.createElement('canvas').getContext('webgl') });
+map.touchZoomRotate.enable();
+map.touchPitch.enable();
+
+const empty = { type: 'FeatureCollection', features: [] };
+
+map.on('load', () => {
+  map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.35, position: [1.4, 210, 35] });
+  map.addSource('flat', { type: 'geojson', data: empty });
+  map.addSource('ext', { type: 'geojson', data: empty });
+  map.addSource('lines', { type: 'geojson', data: empty });
+  map.addSource('kaaba', { type: 'geojson', data: empty });
+  map.addLayer({ id: 'flat', type: 'fill', source: 'flat', paint: { 'fill-color': ['get', 'c'], 'fill-antialias': true } });
+  map.addLayer({ id: 'lines', type: 'line', source: 'lines',
+    paint: { 'line-color': ['get', 'c'], 'line-width': 0.8, 'line-opacity': 0.5 } });
+  map.addLayer({ id: 'ext', type: 'fill-extrusion', source: 'ext', paint: {
+    'fill-extrusion-color': ['get', 'c'],
+    'fill-extrusion-height': ['*', ['get', 'h'], EXTRUDE],
+    'fill-extrusion-base': 0,
+    'fill-extrusion-opacity': 0.96,
+    'fill-extrusion-vertical-gradient': true,
+  } });
+  map.addLayer({ id: 'kaaba', type: 'fill-extrusion', source: 'kaaba', paint: {
+    'fill-extrusion-color': ['get', 'c'],
+    'fill-extrusion-height': ['get', 'top'],
+    'fill-extrusion-base': ['get', 'base'],
+    'fill-extrusion-opacity': 1,
+  } });
+  map.on('move', declutterSoon);
+  map.on('moveend', declutter);
+  map.on('rotate', () => post({ type: 'bearing', value: map.getBearing() }));
+  ready = true;
+  post({ type: 'ready' });
+});
+
+// فك ترميز الحلقات: فروق أعداد صحيحة بوحدة ١/scale درجة حول origin [lat, lon].
+function ring(ints, o, scale) {
+  const out = [];
+  let x = 0, y = 0;
+  for (let i = 0; i + 1 < ints.length; i += 2) {
+    x += ints[i]; y += ints[i + 1];
+    out.push([o[1] + x / scale, o[0] + y / scale]);
+  }
+  return out;
+}
+
+function closed(r) {
+  if (r.length && (r[0][0] !== r[r.length - 1][0] || r[0][1] !== r[r.length - 1][1])) r.push(r[0]);
+  return r;
+}
+
+// p = {origin:[lat,lon], scale, layers:[{h,c,e,p}], lines:[{c,w,l}], kaaba:[[lat,lon]], fit:bool}
+function setFloor(p) {
+  if (!ready) { setTimeout(() => setFloor(p), 100); return; }
+  const flat = [], ext = [], lines = [];
+  let minX = 180, minY = 90, maxX = -180, maxY = -90;
+  for (const l of p.layers) {
+    for (const poly of l.p) {
+      const rings = poly.map(r => closed(ring(r, p.origin, p.scale)));
+      for (const pt of rings[0]) {
+        if (pt[0] < minX) minX = pt[0]; if (pt[0] > maxX) maxX = pt[0];
+        if (pt[1] < minY) minY = pt[1]; if (pt[1] > maxY) maxY = pt[1];
+      }
+      const f = { type: 'Feature', properties: { c: l.c, h: l.h }, geometry: { type: 'Polygon', coordinates: rings } };
+      (l.h > 0 ? ext : flat).push(f);
+    }
+  }
+  for (const l of (p.lines || [])) {
+    for (const ln of l.l) {
+      lines.push({ type: 'Feature', properties: { c: l.c }, geometry: { type: 'LineString', coordinates: ring(ln, p.origin, p.scale) } });
+    }
+  }
+  map.getSource('flat').setData({ type: 'FeatureCollection', features: flat });
+  map.getSource('ext').setData({ type: 'FeatureCollection', features: ext });
+  map.getSource('lines').setData({ type: 'FeatureCollection', features: lines });
+  // الكعبة: مجسّم أسود بارتفاعها الحقيقي (~١٣م) مع حزام الكسوة الذهبي.
+  const k = [];
+  if (p.kaaba && p.kaaba.length > 2) {
+    const r = closed(p.kaaba.map(q => [q[1], q[0]]));
+    kaabaCenter = [r.reduce((a, q) => a + q[0], 0) / r.length, r.reduce((a, q) => a + q[1], 0) / r.length];
+    const g = { type: 'Polygon', coordinates: [r] };
+    k.push({ type: 'Feature', properties: { c: '#151515', base: 0, top: 8.5 * 1.6 }, geometry: g });
+    k.push({ type: 'Feature', properties: { c: '#c9a227', base: 8.5 * 1.6, top: 9.6 * 1.6 }, geometry: g });
+    k.push({ type: 'Feature', properties: { c: '#151515', base: 9.6 * 1.6, top: 13.1 * 1.6 }, geometry: g });
+  }
+  map.getSource('kaaba').setData({ type: 'FeatureCollection', features: k });
+  bounds = [[minX, minY], [maxX, maxY]];
+  if (p.fit) fit(false);
+}
+
+function fit(animate) {
+  if (!bounds) return;
+  // نحسب الإطار بلا إمالة ثم نميل حول المركز نفسه، فيتوسّط الحرم على الشاشة.
+  const pitch = map.getPitch();
+  const cam = map.cameraForBounds(bounds, { padding: { top: 70, bottom: 20, left: 16, right: 16 }, bearing: map.getBearing() });
+  if (!cam) return;
+  const opts = { center: cam.center, zoom: cam.zoom + (pitch > 10 ? 0.2 : 0), pitch, bearing: map.getBearing() };
+  // مع الإمالة يفرغ أعلى الشاشة: نرفع الحرم قليلاً.
+  if (pitch > 10) opts.offset = [0, -map.getContainer().clientHeight * 0.12];
+  map.easeTo(Object.assign(opts, { duration: animate ? 600 : 0 }));
+}
+
+function focusKaaba() {
+  if (kaabaCenter) map.flyTo({ center: kaabaCenter, zoom: 18.6, pitch: PITCH, duration: 0 });
+}
+
+function setPitch3d(on) {
+  map.easeTo({ pitch: on ? PITCH : 0, duration: 500 });
+}
+
+function resetNorth() {
+  map.easeTo({ bearing: 0, duration: 500 });
+}
+
+function zoomBy(d) {
+  map.easeTo({ zoom: map.getZoom() + d, duration: 300 });
+}
+
+// pois = [{i, cat, lat, lon, name, num, pr, gate}]
+function setPois(list, language) {
+  lang = language || 'ar';
+  document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+  for (const m of poiMarkers) m.marker.remove();
+  poiMarkers = [];
+  for (const p of list) {
+    const el = document.createElement('div');
+    el.className = 'poi';
+    const img = document.createElement('img');
+    img.src = ICONS[p.icon] || ('../icons/cat_' + p.icon + '.png');
+    img.onerror = () => { img.style.display = 'none'; };
+    const span = document.createElement('span');
+    el.appendChild(img); el.appendChild(span);
+    el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'poi', i: p.i }); });
+    const marker = new maplibregl.Marker({ element: el, anchor: 'top', offset: [0, -13] })
+      .setLngLat([p.lon, p.lat]).addTo(map);
+    poiMarkers.push({ p, el, span, marker });
+  }
+  declutter();
+}
+
+let pending = false;
+function declutterSoon() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; declutter(); });
+}
+
+// إخفاء ما يتزاحم: الأولوية للمعالم ثم الأبواب ثم الخدمات؛ البعيد يظهر مع التكبير.
+function declutter() {
+  const z = map.getZoom();
+  const placed = [];
+  const sorted = [...poiMarkers].sort((a, b) => a.p.pr - b.p.pr);
+  for (const m of sorted) {
+    const p = m.p;
+    const minZ = p.pr <= 0 ? 0 : p.pr <= 1 ? 14.5 : p.pr <= 2 ? 16.2 : p.pr <= 3 ? 16.9 : 17.5;
+    if (z < minZ) { m.el.classList.add('hidden'); continue; }
+    // ما حول الكعبة يُخفى حتى التكبير الشديد كي يظهر مجسّمها.
+    if (kaabaCenter && z < 19.2 && Math.abs(p.lon - kaabaCenter[0]) < 0.0003 && Math.abs(p.lat - kaabaCenter[1]) < 0.0003) {
+      m.el.classList.add('hidden'); continue;
+    }
+    const s = map.project([p.lon, p.lat]);
+    const w = 26, h = 26;
+    const icon = { x: s.x - w / 2, y: s.y - h / 2, w, h };
+    if (overlaps(icon, placed)) { m.el.classList.add('hidden'); continue; }
+    m.el.classList.remove('hidden');
+    placed.push(icon);
+    const text = (p.gate && p.num && z < 17.3) ? p.num : p.name;
+    if (m.span.textContent !== text) m.span.textContent = text;
+    const tw = Math.min(140, text.length * 6.5 + 6);
+    const label = { x: s.x - tw / 2, y: s.y + h / 2, w: tw, h: 15 };
+    if ((z < 16.6 && !(p.gate || p.pr === 0)) || overlaps(label, placed)) {
+      m.el.classList.add('nolabel');
+    } else {
+      m.el.classList.remove('nolabel');
+      placed.push(label);
+    }
+  }
+}
+
+function overlaps(r, list) {
+  for (const q of list) {
+    if (r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) return true;
+  }
+  return false;
+}
+
+function setMe(lat, lon) {
+  if (lat == null) { if (meMarker) { meMarker.remove(); meMarker = null; } return; }
+  if (!meMarker) {
+    const el = document.createElement('div'); el.className = 'me';
+    meMarker = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+  } else meMarker.setLngLat([lon, lat]);
+}
+
+function setTarget(lat, lon, fly) {
+  if (lat == null) { if (targetMarker) { targetMarker.remove(); targetMarker = null; } return; }
+  if (!targetMarker) {
+    const el = document.createElement('div');
+    el.innerHTML = '<svg class="target" viewBox="0 0 22 30"><path d="M11 0C5 0 0 5 0 11c0 8 11 19 11 19s11-11 11-19C22 5 17 0 11 0z" fill="#d7263d"/><circle cx="11" cy="11" r="4.5" fill="#fff"/></svg>';
+    targetMarker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lon, lat]).addTo(map);
+  } else targetMarker.setLngLat([lon, lat]);
+  if (fly) map.flyTo({ center: [lon, lat], zoom: 17.6, pitch: map.getPitch(), duration: 0 });
+}
+
+function flyTo(lat, lon) {
+  map.flyTo({ center: [lon, lat], zoom: 18, duration: 700 });
+}
+</script>
+</body>
+</html>

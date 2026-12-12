@@ -143,7 +143,12 @@ class _KidQuranBrowserScreenState extends ConsumerState<KidQuranBrowserScreen> {
                             '${surah.ayahCount} ayahs · juz ${starts[surah.id] ?? 1}',
                           ),
                         ),
-                        trailing: const Icon(Icons.chevron_left, size: 18),
+                        trailing: Icon(
+                          Directionality.of(context) == TextDirection.rtl
+                              ? Icons.chevron_left
+                              : Icons.chevron_right,
+                          size: 18,
+                        ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) =>
@@ -920,7 +925,10 @@ class KidAdhkarScreen extends ConsumerWidget {
                             textDirection: TextDirection.rtl,
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
-                                  fontFamily: AppTheme.quranFont,
+                                  // الآيات بنص مصحف المجمع وخطه.
+                                  fontFamily: item.text.contains('ٱ')
+                                      ? AppTheme.qpcFont
+                                      : AppTheme.quranFont,
                                   fontFamilyFallback: AppTheme.quranFallback,
                                   fontSize: 22,
                                   height: 2,

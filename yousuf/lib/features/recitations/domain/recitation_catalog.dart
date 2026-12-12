@@ -4,6 +4,8 @@
 /// `assets/audio/recitations.json` ويُبنى بـ `tools/content_builder/recitations.py`.
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -46,7 +48,8 @@ class SurahRecitation {
   /// مدة كل سورة بالثواني.
   final List<int> seconds;
 
-  String name({required bool arabic}) => arabic ? nameAr : nameEn;
+  String name({required bool arabic}) =>
+      arabic ? nameAr : UiStrings.localize(nameEn, ar: nameAr);
 
   /// وصف مختصر: نوع الأداء والرواية.
   String get subtitle => '$style · $rewaya';
@@ -118,7 +121,8 @@ class AudioCollection {
   final String path;
   final List<CollectionItem> items;
 
-  String name({required bool arabic}) => arabic ? nameAr : nameEn;
+  String name({required bool arabic}) =>
+      arabic ? nameAr : UiStrings.localize(nameEn, ar: nameAr);
 
   int get totalBytes => items.fold(0, (a, i) => a + i.bytes);
   int get totalSeconds => items.fold(0, (a, i) => a + i.seconds);

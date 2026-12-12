@@ -6,6 +6,8 @@
 ///   مع ترديد الأطفال)، وهو ما يُعرض في قسم الأطفال.
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 import 'quran_models.dart';
 
 enum ReciterSource { islamicNetwork, everyAyah }
@@ -43,7 +45,8 @@ class QuranReciter {
   /// المصحف المعلّم (تلقين للأطفال).
   final bool teacher;
 
-  String name({required bool arabic}) => arabic ? nameAr : nameEn;
+  String name({required bool arabic}) =>
+      arabic ? nameAr : UiStrings.localize(nameEn, ar: nameAr);
 
   /// وصف مختصر للعرض.
   String get subtitle => '$style · ${bitrate}kbps';

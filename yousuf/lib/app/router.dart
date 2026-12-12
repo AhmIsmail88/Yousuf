@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,6 +7,12 @@ import '../../features/adhkar/presentation/adhkar_screen.dart';
 import '../../features/calendar/presentation/calendar_screen.dart';
 import '../../features/history/presentation/history_screen.dart';
 import '../../features/new_muslims/presentation/new_muslims_screen.dart';
+import '../../features/haramain/presentation/haramain_screen.dart';
+import '../../features/asma/presentation/asma_screen.dart';
+import '../../features/quran/data/riwaya_store.dart';
+import '../../features/quran/presentation/mushaf_chooser_screen.dart';
+import '../../features/quran/presentation/mushaf_home_screen.dart';
+import '../../features/quran/presentation/riwaya_screen.dart';
 import '../../features/recitations/presentation/recitations_screen.dart';
 import '../../features/more/presentation/more_screen.dart';
 import '../../features/hadith/presentation/hadith_screen.dart';
@@ -72,7 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/quran',
-                builder: (context, state) => const QuranScreen(),
+                builder: (context, state) => const MushafHomeScreen(),
               ),
             ],
           ),
@@ -123,6 +130,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/history',
         builder: (context, state) => const HistoryScreen(),
+      ),
+      GoRoute(path: '/asma', builder: (context, state) => const AsmaScreen()),
+      GoRoute(
+        path: '/mushafs',
+        builder: (context, state) => const MushafChooserScreen(),
+      ),
+      GoRoute(
+        path: '/mushaf-text',
+        builder: (context, state) => const QuranScreen(),
+      ),
+      GoRoute(
+        path: '/riwaya/:id',
+        builder: (context, state) => RiwayaScreen(
+          Riwaya.byId(state.pathParameters['id']) ?? Riwaya.all.first,
+        ),
+      ),
+      GoRoute(
+        path: '/haramain',
+        builder: (context, state) => const HaramainScreen(),
       ),
       GoRoute(
         path: '/new-muslims',
@@ -182,3 +208,42 @@ class RootShell extends StatelessWidget {
     );
   }
 }
+
+/// زر الرجوع في التطبيق كله: يرجع خطوة إن كان قبلها شيء، وإلا إلى الصفحة
+/// الرئيسية، ومن الرئيسية يُرسل التطبيق إلى الخلفية (لا يُغلقه).
+class AppBackButtonDispatcher extends RootBackButtonDispatcher {
+  AppBackButtonDispatcher(this.router);
+
+  final GoRouter router;
+  static const _system = MethodChannel('app.yousuf/system');
+
+  @override
+  Future<bool> didPopRoute() async {
+    // الشاشات المفتوحة والأوراق والحوارات (وما يمنع الرجوع بـ PopScope).
+    if (await invokeCallback(Future<bool>.value(false))) return true;
+    final path = router.routerDelegate.currentConfiguration.uri.path;
+    if (path != '/' && path != '/splash' && path != '/onboarding') {
+      router.go('/');
+      return true;
+    }
+    try {
+      await _system.invokeMethod<void>('moveToBack');
+      return true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+}
+
+/// إعداد الموجّه مع [AppBackButtonDispatcher].
+final routerConfigProvider = Provider<RouterConfig<Object>>((ref) {
+  final router = ref.watch(routerProvider);
+  return RouterConfig<Object>(
+    routeInformationProvider: router.routeInformationProvider,
+    routeInformationParser: router.routeInformationParser,
+    routerDelegate: router.routerDelegate,
+    backButtonDispatcher: AppBackButtonDispatcher(router),
+  );
+});

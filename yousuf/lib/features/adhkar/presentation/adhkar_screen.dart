@@ -63,7 +63,6 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
     final categoriesAsync = ref.watch(adhkarCategoriesProvider);
     final selection = ref.watch(adhkarSelectionProvider);
     final progress = ref.watch(adhkarProgressProvider);
-    final reviewedBy = ref.watch(contentReviewedByProvider).value;
 
     return Scaffold(
       appBar: AppBar(
@@ -96,7 +95,6 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
               const <DhikrCategory>[];
           return Column(
             children: [
-              if (reviewedBy == null) const _ReviewBanner(),
               _ChipsRow(
                 featured: featured,
                 selection: selection,
@@ -118,41 +116,6 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-/// تنبيه أن المحتوى لم يُعتمد بعد (reviewed_by فارغ).
-class _ReviewBanner extends StatelessWidget {
-  const _ReviewBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      color: scheme.secondaryContainer,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          Icon(
-            Icons.verified_outlined,
-            size: 16,
-            color: scheme.onSecondaryContainer,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.tr(
-                'المحتوى منقول من «حصن المسلم» — قيد المراجعة الشرعية.',
-                'Content from Hisn al-Muslim — under scholarly review.',
-              ),
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: scheme.onSecondaryContainer),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -274,6 +237,9 @@ class _ChapterView extends ConsumerWidget {
               source: dhikr.source,
               virtue: dhikr.virtue,
               instruction: dhikr.instruction,
+              translation: dhikr.translationEn,
+              translationSource: dhikr.translationSource,
+              transliteration: dhikr.transliterationEn,
               progressKey: dhikrProgressKey(dhikr.id),
             );
           },
@@ -366,7 +332,12 @@ class _ChaptersBrowser extends ConsumerWidget {
                               '$total adhkar',
                             ),
                     ),
-                    trailing: const Icon(Icons.chevron_left, size: 18),
+                    trailing: Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.chevron_left
+                          : Icons.chevron_right,
+                      size: 18,
+                    ),
                     onTap: () => ref
                         .read(adhkarSelectionProvider.notifier)
                         .select(category.slug),
@@ -514,7 +485,13 @@ class _UserEmptyState extends ConsumerWidget {
 
 /// سطر بسملة مستقل (بداية سورة داخل ذكر قرآني).
 bool _isBasmalaLine(String line) =>
-    line.startsWith('بِسْمِ ٱللَّهِ') && line.trim().length < 45;
+    (line.startsWith('بِسْمِ ٱللَّهِ') || line.startsWith('بِسۡمِ ٱللَّهِ')) &&
+    line.trim().length < 45;
+
+/// سطر آيات بنص مصحف المجمع (tools/content_builder/adhkar_qpc.py): يُرسم بخط
+/// المجمع كما هو، وأرقام الآيات فيه أرقام عربية يرسمها الخط داخل علامة الآية.
+/// كلام الأذكار نفسه بالإملاء الحديث فلا «ٱ» فيه.
+bool _isQuranLine(String line) => line.contains('ٱ');
 
 /// بطاقة ذكر واحدة: نص + تعليمة + مصدر + عدّاد تقدّم.
 class DhikrCard extends ConsumerWidget {
@@ -526,6 +503,9 @@ class DhikrCard extends ConsumerWidget {
     this.source,
     this.virtue,
     this.instruction,
+    this.translation,
+    this.translationSource,
+    this.transliteration,
     this.badge,
     this.onEdit,
     this.onDelete,
@@ -539,6 +519,12 @@ class DhikrCard extends ConsumerWidget {
 
   /// تعليمة المصدر («ثلاث مرات»، «إذا أصبح»…) — تُعرض منفصلة عن النص.
   final String? instruction;
+
+  /// ترجمة المعنى (إنجليزية من النسخة الرسمية للكتاب) — تُعرض في الواجهة غير
+  /// العربية تحت النص.
+  final String? translation;
+  final String? translationSource;
+  final String? transliteration;
   final String? badge;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -629,25 +615,67 @@ class DhikrCard extends ConsumerWidget {
               const SizedBox(height: 10),
               // النص القرآني بنص المصحف نفسه: علامات الوقف ملتصقة بالكلمة،
               // والبسملة في سطر وحدها في المنتصف كالمصحف.
-              for (final line in withMushafAyahMarks(
-                quranFontText(displayQuranText(text)),
-              ).split('\n'))
+              for (final line in text.split('\n'))
                 if (line.trim().isEmpty)
                   const SizedBox(height: 8)
                 else
                   Text(
-                    line,
+                    _isQuranLine(line)
+                        ? line
+                        : withMushafAyahMarks(
+                            quranFontText(displayQuranText(line)),
+                          ),
                     textDirection: TextDirection.rtl,
                     textAlign: _isBasmalaLine(line)
                         ? TextAlign.center
                         : TextAlign.justify,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontFamily: AppTheme.quranFont,
+                      fontFamily: _isQuranLine(line)
+                          ? AppTheme.qpcFont
+                          : AppTheme.quranFont,
                       fontFamilyFallback: AppTheme.quranFallback,
                       fontSize: 21,
                       height: 2.0,
                     ),
                   ),
+              if (!context.isArabic &&
+                  translation != null &&
+                  translation!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                if (_showTransliteration(transliteration, translation!))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      _readableLatin(transliteration!),
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontStyle: FontStyle.italic,
+                        color: scheme.onSurfaceVariant,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                Text(
+                  _readableLatin(translation!),
+                  textDirection: TextDirection.ltr,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                ),
+                if (translationSource != null ||
+                    !context.uiLanguage.startsWith('en'))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      translationSource ??
+                          context.tr(
+                            'الترجمة الإنجليزية الرسمية لحصن المسلم',
+                            'Official English translation of Hisn al-Muslim',
+                          ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.outline,
+                      ),
+                    ),
+                  ),
+              ],
               if (instruction != null && instruction!.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Row(
@@ -759,10 +787,7 @@ class _PendingContent extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              context.tr(
-                'المحتوى قيد المراجعة الشرعية',
-                'Content under scholarly review',
-              ),
+              context.tr('لا توجد أذكار بعد', 'No adhkar yet'),
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -772,3 +797,24 @@ class _PendingContent extends StatelessWidget {
     );
   }
 }
+
+/// في نسخة «حصن المسلم» الرسمية قد تأتي خانة النطق نسخةً من الترجمة نفسها:
+/// لا تُعرض مرتين.
+bool _showTransliteration(String? transliteration, String translation) {
+  if (transliteration == null || transliteration.trim().isEmpty) return false;
+  String norm(String t) => t.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+  final a = norm(transliteration), b = norm(translation);
+  if (a.isEmpty) return false;
+  if (a == b) return false;
+  // أغلب الكلمات مشتركة ⇒ ترجمة مكررة لا نطق.
+  final wa = transliteration.toLowerCase().split(RegExp(r'\W+')).toSet();
+  final wb = translation.toLowerCase().split(RegExp(r'\W+')).toSet();
+  final common = wa.intersection(wb).where((w) => w.length > 2).length;
+  return common < wa.where((w) => w.length > 2).length * 0.6;
+}
+
+/// المصدر يرمز للعين بـ «AA» داخل الكلمة (KaAAbah): تُعرض «ʿ».
+String _readableLatin(String text) => text.replaceAllMapped(
+  RegExp(r'([A-Za-z])AA([a-z])'),
+  (m) => '${m[1]}ʿ${m[2]}',
+);

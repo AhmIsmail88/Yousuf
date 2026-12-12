@@ -208,7 +208,7 @@ void main() {
       expect(find.textContaining('يساراً'), findsOneWidget);
     });
 
-    testWidgets('تذبذب القراءات يعرض بطاقة المعايرة (حركة ٨)', (tester) async {
+    testWidgets('تذبذب القراءات يعرض بطاقة المعايرة (حركة ∞)', (tester) async {
       final controller = await _pumpQiblaScreen(tester);
 
       await _emit(tester, controller, 10);
@@ -216,7 +216,7 @@ void main() {
 
       // فرق 70° خلال أقل من ثانية.
       await _emit(tester, controller, 80);
-      expect(find.text('المعايرة: حرّك الهاتف على شكل ٨'), findsOneWidget);
+      expect(find.text('المعايرة: حرّك الهاتف على شكل ∞'), findsOneWidget);
     });
 
     testWidgets('زر إعادة المحاولة يعيد حالة الانتظار', (tester) async {
@@ -229,6 +229,19 @@ void main() {
       await tester.pump();
 
       expect(find.textContaining('جارٍ قراءة البوصلة'), findsOneWidget);
+    });
+  });
+
+  group('تنعيم البوصلة', () {
+    test('يقترب تدريجياً ويعبر ٣٦٠° بلا قفزة', () {
+      expect(smoothHeading(null, 100), 100);
+      final next = smoothHeading(350, 10);
+      expect(next > 350 || next < 10, isTrue);
+      expect(shortestDelta(350, next).abs() < 20, isTrue);
+    });
+
+    test('الدوران الكبير يُتبع فوراً', () {
+      expect(smoothHeading(0, 90), 90);
     });
   });
 }

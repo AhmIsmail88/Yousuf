@@ -113,8 +113,12 @@ class _DateNavigator extends ConsumerWidget {
       children: [
         IconButton(
           onPressed: () => notifier.shift(-1),
-          // الأيقونة تنعكس تلقائياً مع اتجاه الواجهة.
-          icon: const Icon(Icons.chevron_right),
+          // «السابق» يشير إلى بداية السطر: يمين في العربية، يسار في غيرها.
+          icon: Icon(
+            Directionality.of(context) == TextDirection.rtl
+                ? Icons.chevron_right
+                : Icons.chevron_left,
+          ),
           tooltip: context.tr('اليوم السابق', 'Previous day'),
         ),
         Expanded(
@@ -126,7 +130,11 @@ class _DateNavigator extends ConsumerWidget {
         ),
         IconButton(
           onPressed: () => notifier.shift(1),
-          icon: const Icon(Icons.chevron_left),
+          icon: Icon(
+            Directionality.of(context) == TextDirection.rtl
+                ? Icons.chevron_left
+                : Icons.chevron_right,
+          ),
           tooltip: context.tr('اليوم التالي', 'Next day'),
         ),
         if (!isToday)

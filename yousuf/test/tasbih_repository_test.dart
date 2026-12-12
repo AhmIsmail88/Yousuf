@@ -135,4 +135,34 @@ void main() {
     expect(stored.length, 30);
     expect(trimmed.tapsToday(), 1);
   });
+
+  test('تصفير يومي: العدّاد يبدأ من الصفر في يوم جديد والمجموع يبقى', () async {
+    final yesterday = DateTime(2026, 11, 28, 22);
+    final today = DateTime(2026, 11, 29, 6);
+    final first = repository.loadCounters(now: yesterday).first;
+    await repository.increment(first.id, now: yesterday);
+    await repository.increment(first.id, now: yesterday);
+    expect(repository.loadCounters(now: yesterday).first.count, 2);
+    expect(repository.totalTaps(), 2);
+
+    // اليوم التالي: يُعرض صفراً، وأول ضغطة تبدأ من ١.
+    expect(repository.loadCounters(now: today).first.count, 0);
+    final next = await repository.increment(first.id, now: today);
+    expect(next!.count, 1);
+    expect(repository.totalTaps(), 3);
+
+    // التخزين يحفظ المجموع.
+    expect(TasbihRepository(prefs).totalTaps(), 3);
+  });
+
+  test('المجموع الكلي يبدأ من السجل اليومي للمستخدم القديم', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      TasbihRepository.dailyKey: jsonEncode([
+        {'dateKey': '2026-11-27', 'taps': 40},
+        {'dateKey': '2026-11-28', 'taps': 60},
+      ]),
+    });
+    final old = TasbihRepository(await SharedPreferences.getInstance());
+    expect(old.totalTaps(), 100);
+  });
 }

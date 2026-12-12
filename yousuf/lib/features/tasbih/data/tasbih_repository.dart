@@ -10,6 +10,10 @@ import '../domain/tasbih_models.dart';
 /// المفاتيح:
 /// - [countersKey]: قائمة العدّادات (JSON list).
 /// - [dailyKey]: الإحصاء اليومي (JSON list، آخر [dailyHistoryDays] يوماً).
+/// - [totalKey]: مجموع التسبيح منذ البداية.
+///
+/// العدّادات تُصفَّر كل يوم: عدّاد آخر تعديل له قبل اليوم يبدأ من الصفر
+/// (عند القراءة وعند أول ضغطة في يوم جديد)، والمجموع الكلي لا يُصفَّر.
 ///
 /// يحتفظ المستودع بنسخة حيّة في الذاكرة حتى لا تضيع الضغطات السريعة
 /// بين قراءة وأخرى قبل اكتمال الكتابة على القرص.
@@ -23,6 +27,9 @@ class TasbihRepository {
 
   /// مفتاح الإحصاء اليومي.
   static const String dailyKey = 'tasbih.daily';
+
+  /// مفتاح مجموع التسبيح الكلي.
+  static const String totalKey = 'tasbih.total';
 
   /// أقصى عدد أيام محفوظة في الإحصاء اليومي.
   static const int dailyHistoryDays = 30;
@@ -59,9 +66,31 @@ class TasbihRepository {
   }
 
   /// يقرأ العدّادات المحفوظة — والافتراضية عند أول تشغيل أو تلف البيانات.
-  List<TasbihCounter> loadCounters() {
+  List<TasbihCounter> loadCounters({DateTime? now}) {
     _counters ??= _readCounters();
+    _resetStale(now ?? DateTime.now());
     return List<TasbihCounter>.unmodifiable(_counters!);
+  }
+
+  /// تصفير يومي: كل عدّاد لم يُعدَّل اليوم يبدأ من الصفر.
+  void _resetStale(DateTime now) {
+    final today = TasbihDailyStat.dateKeyOf(now);
+    final counters = _counters!;
+    for (var i = 0; i < counters.length; i++) {
+      final counter = counters[i];
+      if (counter.count != 0 &&
+          TasbihDailyStat.dateKeyOf(counter.updatedAt) != today) {
+        counters[i] = counter.copyWith(count: 0);
+      }
+    }
+  }
+
+  /// مجموع التسبيح منذ البداية. أول مرة يُبدأ من مجموع السجل اليومي المحفوظ.
+  int totalTaps() {
+    final stored = _prefs.getInt(totalKey);
+    if (stored != null) return stored;
+    final daily = _daily ??= _readDaily();
+    return daily.fold<int>(0, (sum, stat) => sum + stat.taps);
   }
 
   /// يحفظ القائمة كاملة (يستبدل النسخة الحيّة أيضاً).
@@ -102,11 +131,14 @@ class TasbihRepository {
   }
 
   /// يزيد عدّاداً واحداً ويحدّث الإحصاء اليومي، ويرجع العدّاد الجديد.
-  Future<TasbihCounter?> increment(String id) async {
+  Future<TasbihCounter?> increment(String id, {DateTime? now}) async {
     final counters = _counters ??= _readCounters();
     final index = counters.indexWhere((item) => item.id == id);
     if (index < 0) return null;
-    final now = DateTime.now();
+    now ??= DateTime.now();
+    // يوم جديد والشاشة مفتوحة: يبدأ العدّاد من الصفر.
+    _resetStale(now);
+    final total = totalTaps() + 1;
     final updated = counters[index].copyWith(
       count: counters[index].count + 1,
       updatedAt: now,
@@ -114,6 +146,7 @@ class TasbihRepository {
     counters[index] = updated;
     await _persistCounters();
     await _bumpDaily(now);
+    await _prefs.setInt(totalKey, total);
     return updated;
   }
 

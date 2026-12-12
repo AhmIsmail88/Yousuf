@@ -34,6 +34,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
   List<TasbihCounter> _counters = const <TasbihCounter>[];
   String? _activeId;
   int _tapsToday = 0;
+  int _total = 0;
 
   @override
   void initState() {
@@ -42,6 +43,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
     _counters = _repository.loadCounters();
     _activeId = _counters.isEmpty ? null : _counters.first.id;
     _tapsToday = _repository.tapsToday();
+    _total = _repository.totalTaps();
   }
 
   /// العدّاد المختار حالياً (أو الأول إن فُقد الاختيار).
@@ -70,6 +72,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
         for (final item in _counters) item.id == updated.id ? updated : item,
       ];
       _tapsToday = _repository.tapsToday();
+      _total = _repository.totalTaps();
     });
   }
 
@@ -188,8 +191,9 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
                           : _CounterCard(counter: active, onTap: _handleTap),
                     ),
                   ),
-                  _TodayBar(
+                  _StatsBar(
                     tapsToday: _tapsToday,
+                    total: _total,
                     onReset: active.count == 0 ? null : _resetActive,
                   ),
                 ],
@@ -451,13 +455,11 @@ class _ClassicCard extends StatelessWidget {
                     child: CustomPaint(
                       painter: _BeadsPainter(
                         progress: counter.progress,
-                        beadColor: Theme.of(context).colorScheme.secondary,
-                        pendingColor: Theme.of(context)
-                            .colorScheme
-                            .outlineVariant,
-                        doneColor: theme.colorScheme.primary,
-                        stringColor: Theme.of(context).colorScheme.secondary
-                            .withValues(alpha: 0.45),
+                        beadColor: const Color(0xFF8D5A2B),
+                        pendingColor: const Color(0xFF6B4A33),
+                        doneColor: const Color(0xFFE0A33A),
+                        stringColor: theme.colorScheme.onSurfaceVariant
+                            .withValues(alpha: 0.5),
                       ),
                       child: Center(
                         child: Column(
@@ -528,7 +530,9 @@ class _ClassicCard extends StatelessWidget {
   }
 }
 
-/// رسم حلقة الحبات: ٣٣ حبة على محيط دائرة، المكتملة بلون، والباقي باهت.
+/// مسبحة واقعية: ٣٣ حبة مجسّمة على خيط، بين كل ١١ حبة فاصل، والإمام والشرّابة
+/// في الأسفل حيث يلتقي طرفا الخيط. الحبات المعدودة بلون الكهرمان، والحبة
+/// التالية محاطة بهالة خفيفة.
 class _BeadsPainter extends CustomPainter {
   const _BeadsPainter({
     required this.progress,
@@ -546,61 +550,161 @@ class _BeadsPainter extends CustomPainter {
 
   static const int beads = 33;
 
+  /// الفجوة السفلية (بالراديان) حيث الإمام.
+  static const double _gap = 0.55;
+
+  double _angle(double index) =>
+      math.pi / 2 + _gap / 2 + index * (2 * math.pi - _gap) / (beads - 1);
+
+  Offset _on(Offset center, double radius, double angle) => Offset(
+    center.dx + radius * math.cos(angle),
+    center.dy + radius * math.sin(angle),
+  );
+
+  void _bead(
+    Canvas canvas,
+    Offset at,
+    double r,
+    Color base, {
+    bool lit = false,
+  }) {
+    final light = Color.lerp(base, Colors.white, 0.55)!;
+    final dark = Color.lerp(base, Colors.black, 0.45)!;
+    // ظل خفيف تحت الحبة.
+    canvas.drawCircle(
+      at.translate(r * 0.12, r * 0.18),
+      r,
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+    canvas.drawCircle(
+      at,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.4),
+          radius: 0.95,
+          colors: [light, base, dark],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(Rect.fromCircle(center: at, radius: r)),
+    );
+    // لمعة.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: at.translate(-r * 0.32, -r * 0.38),
+        width: r * 0.55,
+        height: r * 0.32,
+      ),
+      Paint()..color = Colors.white.withValues(alpha: lit ? 0.55 : 0.35),
+    );
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = math.min(size.width, size.height) / 2 - 8;
-    final beadRadius = radius * 0.062;
-
-    // خيط المسبحة.
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = stringColor,
-    );
-
+    // الحلقة والإمام والشرّابة كلها داخل المساحة: ارتفاعها نحو ٢٫٦ نصف قطر.
+    final radius = math.min(size.width / 2.3, size.height / 2.7);
+    final center = Offset(size.width / 2, radius * 1.1);
+    final r = radius * 0.072;
     final filled = (progress.clamp(0.0, 1.0) * beads).floor();
-    for (var index = 0; index < beads; index++) {
-      final angle = -math.pi / 2 + index * 2 * math.pi / beads;
-      final position = Offset(
-        center.dx + radius * math.cos(angle),
-        center.dy + radius * math.sin(angle),
-      );
-      final isDone = index < filled;
-      canvas.drawCircle(
-        position,
-        beadRadius,
+
+    // الخيط: قوس الحلقة ثم نزول إلى الإمام.
+    final string = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = stringColor;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      _angle(0),
+      2 * math.pi - _gap,
+      false,
+      string,
+    );
+    final imam = Offset(center.dx, center.dy + radius + r * 2.2);
+    canvas.drawLine(_on(center, radius, _angle(0)), imam, string);
+    canvas.drawLine(_on(center, radius, _angle(beads - 1.0)), imam, string);
+
+    // الشرّابة تحت الإمام.
+    final tasselTop = imam.translate(0, r * 1.5);
+    for (var i = -3; i <= 3; i++) {
+      final path = Path()
+        ..moveTo(tasselTop.dx, tasselTop.dy)
+        ..quadraticBezierTo(
+          tasselTop.dx + i * r * 0.25,
+          tasselTop.dy + r * 2,
+          tasselTop.dx + i * r * 0.45,
+          tasselTop.dy + r * 3.6,
+        );
+      canvas.drawPath(
+        path,
         Paint()
-          ..color = isDone ? doneColor : pendingColor
-          ..style = PaintingStyle.fill,
-      );
-      canvas.drawCircle(
-        position,
-        beadRadius,
-        Paint()
-          ..color = beadColor.withValues(alpha: isDone ? 0.9 : 0.5)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.1,
-      );
-      // لمعة صغيرة أعلى الحبة.
-      canvas.drawCircle(
-        position.translate(-beadRadius * 0.3, -beadRadius * 0.3),
-        beadRadius * 0.22,
-        Paint()..color = Colors.white.withValues(alpha: isDone ? 0.35 : 0.18),
+          ..strokeWidth = 1.4
+          ..strokeCap = StrokeCap.round
+          ..color = beadColor.withValues(alpha: 0.75),
       );
     }
 
-    // حبة الإمام أعلى الحلقة (أكبر قليلاً).
-    final imam = Offset(center.dx, center.dy - radius);
-    canvas.drawCircle(imam, beadRadius * 1.5, Paint()..color = beadColor);
-    canvas.drawCircle(
-      imam,
-      beadRadius * 0.7,
-      Paint()..color = Colors.white.withValues(alpha: 0.5),
+    // الحبات والفواصل.
+    for (var i = 0; i < beads; i++) {
+      final at = _on(center, radius, _angle(i.toDouble()));
+      final done = i < filled;
+      if (i == filled && filled < beads) {
+        canvas.drawCircle(
+          at,
+          r * 1.55,
+          Paint()
+            ..color = doneColor.withValues(alpha: 0.28)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+        );
+      }
+      _bead(canvas, at, r, done ? doneColor : pendingColor, lit: done);
+      if (i == 10 || i == 21) {
+        // فاصل مسطّح بين الحبة ١١ و١٢ و٢٢ و٢٣.
+        final a = _angle(i + 0.5);
+        final sep = _on(center, radius, a);
+        canvas.save();
+        canvas.translate(sep.dx, sep.dy);
+        canvas.rotate(a);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: r * 1.5,
+              height: r * 0.7,
+            ),
+            Radius.circular(r * 0.3),
+          ),
+          Paint()..color = beadColor,
+        );
+        canvas.restore();
+      }
+    }
+
+    // الإمام: حبة مستطيلة أكبر.
+    canvas.save();
+    canvas.translate(imam.dx, imam.dy);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 1.9, height: r * 3.0),
+      Paint()
+        ..shader =
+            RadialGradient(
+              center: const Alignment(-0.3, -0.5),
+              colors: [
+                Color.lerp(beadColor, Colors.white, 0.5)!,
+                beadColor,
+                Color.lerp(beadColor, Colors.black, 0.45)!,
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ).createShader(
+              Rect.fromCenter(
+                center: Offset.zero,
+                width: r * 1.9,
+                height: r * 3.0,
+              ),
+            ),
     );
+    canvas.restore();
   }
 
   @override
@@ -643,40 +747,86 @@ class _CompletedBadge extends StatelessWidget {
   }
 }
 
-/// شريط إحصاء اليوم + زر التصفير.
-class _TodayBar extends StatelessWidget {
-  const _TodayBar({required this.tapsToday, required this.onReset});
+/// إحصاء اليوم (يُصفَّر كل يوم) والمجموع الكلي، وزر التصفير، وتنويه الإخلاص.
+class _StatsBar extends StatelessWidget {
+  const _StatsBar({
+    required this.tapsToday,
+    required this.total,
+    required this.onReset,
+  });
 
   final int tapsToday;
+  final int total;
   final VoidCallback? onReset;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
+    final scheme = theme.colorScheme;
+    Widget stat(IconData icon, String label, int value) => Expanded(
       child: Row(
         children: [
-          Icon(
-            Icons.today_outlined,
-            size: 18,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.tr(
-                'اليوم: ${context.digits(tapsToday)} تسبيحة',
-                'Today: $tapsToday tasbihs',
+          Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '$label '),
+                  TextSpan(
+                    text: context.digits(value),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
               ),
               style: theme.textTheme.titleSmall,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          TextButton.icon(
-            key: const Key('tasbih.reset'),
-            onPressed: onReset,
-            icon: const Icon(Icons.restart_alt, size: 18),
-            label: Text(context.tr('تصفير', 'Reset')),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              stat(
+                Icons.today_outlined,
+                context.tr('اليوم:', 'Today:'),
+                tapsToday,
+              ),
+              stat(
+                Icons.all_inclusive,
+                context.tr('المجموع:', 'Total:'),
+                total,
+              ),
+              TextButton.icon(
+                key: const Key('tasbih.reset'),
+                onPressed: onReset,
+                icon: const Icon(Icons.restart_alt, size: 18),
+                label: Text(context.tr('تصفير', 'Reset')),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8, top: 2),
+            child: Text(
+              context.tr(
+                'العدّاد للتشجيع على المداومة لا للرياء؛ فلا تدَع الرياء يدخل قلبك، '
+                    'واحمد الله أن وفّقك لذكره، واستعذ به من الرياء.',
+                'This counter is to encourage you, not for show. Keep your '
+                    'heart sincere, praise Allah for enabling you, and seek '
+                    'refuge in Him from showing off.',
+              ),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                height: 1.5,
+              ),
+            ),
           ),
         ],
       ),

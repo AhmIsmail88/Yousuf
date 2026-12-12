@@ -356,6 +356,8 @@ class LibraryBookScreen extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   isolateNumberRanges(chapter.title),
+                  textDirection: book.isRtl ? null : TextDirection.ltr,
+                  textAlign: TextAlign.start,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -453,7 +455,9 @@ class _LibraryReaderState extends ConsumerState<LibraryReader> {
                     'الجزء ${context.digits(page.volume!)}',
                     'Vol. ${page.volume}',
                   ),
-                if (page.pageNum != null)
+                // بعض الكتب مصدرها HTML فموضعها ليس رقم صفحة مطبوعة.
+                if (page.pageNum case final n?
+                    when RegExp(r'^\d').hasMatch(n) && !n.contains('html'))
                   context.tr(
                     'ص ${context.digits(page.pageNum!)}',
                     'p. ${page.pageNum}',

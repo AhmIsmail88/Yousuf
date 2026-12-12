@@ -220,20 +220,14 @@ class AdhanChannel private constructor(private val context: Context) :
     }
 
     /**
-     * يطلب استثناء يوسف من تحسين البطارية بنافذة النظام المباشرة («السماح
-     * بالعمل في الخلفية دائماً؟»). على أونر/هواوي قائمة «تحسين البطارية»
-     * العامة ومفاتيح «تشغيل التطبيقات» لا تضيف التطبيق دائماً لقائمة
-     * الاستثناء التي يقرؤها النظام (deviceidle) — النافذة المباشرة تضيفه.
-     * إن لم تتوفر النافذة: القائمة العامة، ثم تفاصيل التطبيق.
+     * يفتح قائمة «تحسين البطارية» ليستثني المستخدم يوسف بنفسه. النافذة المباشرة
+     * (ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) تحتاج صلاحية تقيّدها سياسة
+     * Google Play، فلا تُستعمل. إن لم تتوفر القائمة: تفاصيل التطبيق.
      */
     private fun openBatterySettings(): Boolean {
-        val direct = Intent(
-            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-            Uri.parse("package:${context.packageName}"),
-        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val list = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        for (intent in listOf(direct, list)) {
+        for (intent in listOf(list)) {
             try {
                 context.startActivity(intent)
                 return true

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../quran/presentation/quran_providers.dart';
@@ -89,3 +92,19 @@ final bundledHadithProvider = FutureProvider.family<List<Hadith>, int>((
   final repository = await ref.watch(hadithRepositoryProvider.future);
   return repository.hadithOfBook(bookId);
 });
+
+/// أسماء «كتب» الكتب التسعة بالعربية: slug ← (رقم الباب ← الاسم). مصدرها
+/// sunnah.com عبر مشروع hadith-json، مطابقة لترقيم hadith-api اسماً ورقماً.
+final hadithSectionNamesArProvider =
+    FutureProvider<Map<String, Map<int, String>>>((ref) async {
+      final raw = jsonDecode(
+        await rootBundle.loadString('assets/hadith/sections_ar.json'),
+      ) as Map<String, dynamic>;
+      return {
+        for (final MapEntry(:key, :value) in raw.entries)
+          key: {
+            for (final e in (value as Map<String, dynamic>).entries)
+              int.parse(e.key): e.value as String,
+          },
+      };
+    });

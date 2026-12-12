@@ -26,6 +26,7 @@ const kUiLanguages = <(String, String)>[
   ('tr', 'Türkçe'),
   ('ur', 'اردو'),
   ('de', 'Deutsch'),
+  ('fr', 'Français'),
 ];
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(

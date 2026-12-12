@@ -33,6 +33,9 @@ class Dhikr {
     this.source,
     this.virtue,
     this.instruction,
+    this.translationEn,
+    this.transliterationEn,
+    this.translationSource,
   });
 
   final int id;
@@ -45,6 +48,15 @@ class Dhikr {
   /// تعليمة المصدر المنفصلة عن نص الذكر («ثلاث مرات»، «إذا أصبح»…).
   final String? instruction;
 
+  /// ترجمة المعنى بالإنجليزية من النسخة الرسمية للكتاب (hisnmuslim.com).
+  final String? translationEn;
+
+  /// النطق بالحروف اللاتينية من المصدر نفسه.
+  final String? transliterationEn;
+
+  /// مصدر الترجمة إن لم تكن من نسخة الكتاب الرسمية.
+  final String? translationSource;
+
   factory Dhikr.fromRow(Map<String, Object?> row) => Dhikr(
     id: row['id']! as int,
     categoryId: row['category_id']! as int,
@@ -55,6 +67,9 @@ class Dhikr {
     instruction: row.containsKey('instruction')
         ? row['instruction'] as String?
         : null,
+    translationEn: row['translation_en'] as String?,
+    transliterationEn: row['transliteration_en'] as String?,
+    translationSource: row['translation_src'] as String?,
   );
 
   /// يزيل BOM وأي علامات اتجاه قد تأتي من المصدر.

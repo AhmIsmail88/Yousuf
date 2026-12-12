@@ -1,8 +1,5 @@
 import 'dart:async';
 
-import 'package:ffmpeg_kit_flutter_new_min/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new_min/ffmpeg_session.dart';
-import 'package:ffmpeg_kit_flutter_new_min/return_code.dart';
 import 'package:flutter/foundation.dart';
 import 'package:universal_io/io.dart';
 
@@ -27,33 +24,10 @@ class WhisperAudioConvert {
       return _convertWithFfmpegCli();
     }
 
-    final FFmpegSession session = await FFmpegKit.execute(
-      [
-        '-y',
-        '-i',
-        audioInput.path,
-        '-ar',
-        '16000',
-        '-ac',
-        '1',
-        '-c:a',
-        'pcm_s16le',
-        audioOutput.path,
-      ].join(' '),
-    );
-
-    final ReturnCode? returnCode = await session.getReturnCode();
-
-    if (ReturnCode.isSuccess(returnCode)) {
-      return audioOutput;
-    } else if (ReturnCode.isCancel(returnCode)) {
-      debugPrint('File convertion canceled');
-    } else {
-      debugPrint(
-        'File convertion error with returnCode ${returnCode?.getValue()}',
-      );
-    }
-
+    // Yousuf patch: ffmpeg-kit removed (~57 MB of native libraries). The app
+    // records 16 kHz mono PCM16 WAV, which whisper.cpp reads directly, so no
+    // conversion is ever needed on Android/iOS; other inputs pass through as-is.
+    debugPrint('WhisperAudioConvert: no converter on mobile — passing audio through');
     return null;
   }
 

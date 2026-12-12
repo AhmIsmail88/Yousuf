@@ -158,6 +158,8 @@ const Map<String, String> contentLanguageNames = {
   'tr': 'Türkçe',
   'ur': 'اردو',
   'de': 'Deutsch',
+  'hi': 'हिन्दी',
+  'id': 'Bahasa Indonesia',
 };
 
 /// موضوعات الكتب بترتيب مسار التعلّم المقترح: (المفتاح، عربي، إنجليزي).
@@ -170,4 +172,6 @@ const List<(String, String, String)> newMuslimTopics = [
   ('فقه المسلم الجديد', 'أحكام المسلم الجديد', 'Rulings for new Muslims'),
   ('أحكام', 'الأحكام', 'Rulings'),
   ('القرآن', 'معاني القرآن الكريم', 'Meanings of the Quran'),
+  ('السيرة', 'السيرة النبوية', 'The Prophet’s life'),
+  ('التاريخ', 'التاريخ', 'History'),
 ];

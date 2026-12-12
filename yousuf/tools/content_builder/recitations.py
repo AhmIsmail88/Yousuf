@@ -166,8 +166,9 @@ def main() -> int:
             problems += check(args.src / path / e["file"], e["bytes"], f"{path}/{e['file']}")
             files.append({"f": e["file"], "t": clean_episode_title(e["title"], e["index"]),
                           "b": e["bytes"], "s": round(e.get("duration_s") or 0)})
+        # الاسم المعروض بلا اسم القناة (طلب مالك التطبيق).
         collections.append({"id": episodes["id"], "group": MUTAWATIR,
-                            "ar": episodes["name_ar"], "en": episodes["name_en"],
+                            "ar": MUTAWATIR, "en": "Mutawatir Riwayat",
                             "path": path, "items": files})
 
     for group in (DIASPORA, IRAQ):

@@ -8,13 +8,17 @@ import 'package:yousuf/core/l10n/tr.dart';
 import 'package:yousuf/l10n/generated/app_localizations.dart';
 
 import '../domain/quran_models.dart';
+import 'mushaf_home_screen.dart' show ChooseMushafButton;
 import 'mushaf_reader_screen.dart';
 import 'quran_providers.dart';
 
 /// فهرس المصحف (SPEC §7.3): بحث، تبويبات السور/الأجزاء/العلامات،
 /// و«متابعة القراءة» بآخر موضع.
 class QuranScreen extends ConsumerStatefulWidget {
-  const QuranScreen({super.key});
+  const QuranScreen({super.key, this.asTab = false});
+
+  /// هي تبويب المصحف نفسه (لا شاشة فوق شاشة الاختيار).
+  final bool asTab;
 
   @override
   ConsumerState<QuranScreen> createState() => _QuranScreenState();
@@ -50,6 +54,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
       appBar: AppBar(
         title: Text(l10n.tabQuran),
         actions: [
+          if (widget.asTab) const ChooseMushafButton(),
           IconButton(
             tooltip: context.tr('متابعة القراءة', 'Continue reading'),
             icon: const Icon(Icons.play_arrow_outlined),
@@ -223,7 +228,12 @@ class _JuzList extends ConsumerWidget {
                 'Starts on page ${juz.page}',
               ),
             ),
-            trailing: const Icon(Icons.chevron_left, size: 18),
+            trailing: Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left
+                  : Icons.chevron_right,
+              size: 18,
+            ),
             onTap: () => onOpen(juz.page),
           );
         },

@@ -44,7 +44,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('١'), findsOneWidget);
-    expect(find.text('اليوم: ١ تسبيحة'), findsOneWidget);
+    expect(find.text('اليوم: ١', findRichText: true), findsOneWidget);
+    expect(find.text('المجموع: ١', findRichText: true), findsOneWidget);
   });
 
   testWidgets('زر التصفير يرجعه إلى صفر مع بقاء إحصاء اليوم', (tester) async {
@@ -60,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('٠'), findsOneWidget);
-    expect(find.text('اليوم: ٢ تسبيحة'), findsOneWidget);
+    expect(find.text('اليوم: ٢', findRichText: true), findsOneWidget);
   });
 
   testWidgets('إضافة عدّاد تظهر شريحة جديدة', (tester) async {

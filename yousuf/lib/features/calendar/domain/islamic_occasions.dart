@@ -5,6 +5,8 @@
 /// المستخدم (±٢).
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 enum OccasionKind {
   /// عيد أو يوم عظيم.
   feast,
@@ -35,9 +37,12 @@ class IslamicOccasion {
   final String? noteAr;
   final String? noteEn;
 
-  String title({required bool arabic}) => arabic ? titleAr : titleEn;
+  String title({required bool arabic}) =>
+      arabic ? titleAr : UiStrings.localize(titleEn, ar: titleAr);
 
-  String? note({required bool arabic}) => arabic ? noteAr : noteEn;
+  String? note({required bool arabic}) => arabic || noteEn == null
+      ? noteAr
+      : UiStrings.localize(noteEn!, ar: noteAr);
 }
 
 const List<IslamicOccasion> kIslamicOccasions = [

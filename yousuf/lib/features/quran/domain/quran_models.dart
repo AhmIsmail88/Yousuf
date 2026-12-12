@@ -37,8 +37,15 @@ class Surah {
   /// المصدر يسمّي السورة «سُورَةُ الفَاتِحَةِ» — نزيل البادئة للعرض.
   static String _cleanName(String raw) {
     // «سُورَةُ ٱلْفَاتِحَةِ» → «الفاتحة»: إزالة البادئة والتشكيل وألف الوصل.
+    // المدّ والهمزة المركّبان (ا + ٓ) يُدمجان أولاً، وإلا سقطا مع التشكيل
+    // فصارت «آل عمران» «ال عمران».
     final withoutDiacritics = raw
         .trim()
+        .replaceAll('\u0627\u0653', '\u0622')
+        .replaceAll('\u0627\u0654', '\u0623')
+        .replaceAll('\u0627\u0655', '\u0625')
+        .replaceAll('\u0648\u0654', '\u0624')
+        .replaceAll('\u064A\u0654', '\u0626')
         .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]'), '')
         .replaceAll('ٱ', 'ا');
     if (withoutDiacritics.startsWith('سورة ')) {

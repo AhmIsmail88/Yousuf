@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n/ui_strings.dart';
 import '../core/widgets/adhan_playing_bar.dart';
 import '../features/prayer/presentation/adhan_playback_provider.dart';
 import '../features/quran/presentation/quran_providers.dart';
@@ -27,6 +29,7 @@ const _supportedLocales = <Locale>[
   Locale('tr'),
   Locale('ur'),
   Locale('de'),
+  Locale('fr'),
 ];
 
 Locale _resolveLocale(Locale? preferred, Iterable<Locale> supported) {
@@ -97,16 +100,26 @@ class YousufApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
+    // لنصوص النماذج التي تُترجم بلا BuildContext (UiStrings.localize).
+    UiStrings.language = (locale ?? const Locale('ar')).languageCode;
     final appearance = ref.watch(appearanceProvider);
 
     return MaterialApp.router(
       title: 'يوسف',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.of(Brightness.light, appearance.digitStyle),
-      darkTheme: AppTheme.of(Brightness.dark, appearance.digitStyle),
+      theme: AppTheme.of(
+        Brightness.light,
+        appearance.digitStyle,
+        language: UiStrings.language,
+      ),
+      darkTheme: AppTheme.of(
+        Brightness.dark,
+        appearance.digitStyle,
+        language: UiStrings.language,
+      ),
       themeMode: appearance.themeMode,
       locale: locale ?? const Locale('ar'),
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: ref.watch(routerConfigProvider),
       localizationsDelegates: _delegates,
       supportedLocales: _supportedLocales,
       localeResolutionCallback: _resolveLocale,
@@ -115,7 +128,17 @@ class YousufApp extends ConsumerWidget {
         return Column(
           children: [
             if (playing) const AdhanPlayingBar(),
-            Expanded(child: child ?? const SizedBox.shrink()),
+            Expanded(
+              // زر الرجوع يصل دائماً إلى AppBackButtonDispatcher (الرجوع إلى
+              // الرئيسية ثم الخلفية) — لا يأخذه النظام حين لا شاشة تحت الحالية.
+              child: NotificationListener<NavigationNotification>(
+                onNotification: (_) {
+                  SystemNavigator.setFrameworkHandlesBack(true);
+                  return true;
+                },
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
           ],
         );
       },

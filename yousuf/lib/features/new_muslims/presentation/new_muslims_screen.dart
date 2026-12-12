@@ -13,18 +13,20 @@ import '../../history/domain/library_catalog.dart';
 import '../../history/presentation/history_screen.dart';
 import '../../quran/presentation/quran_player.dart';
 import '../data/video_store.dart';
+import '../domain/first_week.dart';
 import '../domain/new_muslims_catalog.dart';
+import 'first_week_view.dart';
 
 /// «المسلمون الجدد»: كتب بلغة القارئ (تصفية حسب اللغة) ومرئيات عملية
 /// للطهارة والصلاة. تبدأ التصفية بلغة الواجهة إن وُجدت لها كتب.
-class NewMuslimsScreen extends StatefulWidget {
+class NewMuslimsScreen extends ConsumerStatefulWidget {
   const NewMuslimsScreen({super.key});
 
   @override
-  State<NewMuslimsScreen> createState() => _NewMuslimsScreenState();
+  ConsumerState<NewMuslimsScreen> createState() => _NewMuslimsScreenState();
 }
 
-class _NewMuslimsScreenState extends State<NewMuslimsScreen> {
+class _NewMuslimsScreenState extends ConsumerState<NewMuslimsScreen> {
   /// null = كل اللغات.
   String? _language;
   bool _initialized = false;
@@ -44,18 +46,26 @@ class _NewMuslimsScreenState extends State<NewMuslimsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final week = ref.watch(firstWeekProvider).value;
     final languages = <String>{
       for (final book in newMuslimBooks) book.language,
       for (final video in newMuslimVideos) video.language,
+      ...?week?.tracks.keys,
+      for (final video in week?.videos ?? const <PublisherLink>[])
+        video.language,
     }.toList()..sort((a, b) => _languageRank(a).compareTo(_languageRank(b)));
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: Text(context.tr('المسلمون الجدد', 'New Muslims')),
           bottom: TabBar(
             tabs: [
+              Tab(
+                icon: const Icon(Icons.flag_outlined),
+                text: context.tr('ابدأ هنا', 'Start here'),
+              ),
               Tab(
                 icon: const Icon(Icons.menu_book_outlined),
                 text: context.tr('الكتب', 'Books'),
@@ -95,6 +105,7 @@ class _NewMuslimsScreenState extends State<NewMuslimsScreen> {
             Expanded(
               child: TabBarView(
                 children: [
+                  FirstWeekView(language: _language),
                   _BooksTab(language: _language),
                   _VideosTab(language: _language),
                 ],
@@ -109,7 +120,7 @@ class _NewMuslimsScreenState extends State<NewMuslimsScreen> {
 
 /// الإنجليزية ثم العربية ثم الباقي بترتيب ثابت.
 int _languageRank(String code) {
-  const order = ['en', 'ar', 'fr', 'es', 'pt', 'ru', 'zh', 'sw'];
+  const order = ['en', 'ar', 'fr', 'es', 'pt', 'id', 'ru', 'zh', 'hi', 'sw'];
   final i = order.indexOf(code);
   return i < 0 ? order.length : i;
 }
@@ -150,7 +161,13 @@ class _BooksTab extends ConsumerWidget {
     final books = newMuslimBooks
         .where((b) => language == null || b.language == language)
         .toList();
-    if (books.isEmpty) {
+    final links = [
+      for (final l
+          in ref.watch(firstWeekProvider).value?.links ??
+              const <PublisherLink>[])
+        if (language == null || l.language == language) l,
+    ];
+    if (books.isEmpty && links.isEmpty) {
       return Center(
         child: Text(
           context.tr('لا كتب بهذه اللغة بعد', 'No books in this language yet'),
@@ -188,6 +205,22 @@ class _BooksTab extends ConsumerWidget {
                 progress: progress[book.slug],
               ),
           ],
+        if (links.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+            child: Text(
+              context.tr(
+                'للقراءة على موقع الناشر',
+                'Read on the publisher’s site',
+              ),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+          for (final l in links)
+            PublisherLinkTile(link: l, icon: Icons.menu_book_outlined),
+        ],
       ],
     );
   }
@@ -218,7 +251,13 @@ class _VideosTab extends ConsumerWidget {
     final videos = newMuslimVideos
         .where((v) => language == null || v.language == language)
         .toList();
-    if (videos.isEmpty) {
+    final external = [
+      for (final v
+          in ref.watch(firstWeekProvider).value?.videos ??
+              const <PublisherLink>[])
+        if (language == null || v.language == language) v,
+    ];
+    if (videos.isEmpty && external.isEmpty) {
       return Center(
         child: Text(
           context.tr(
@@ -262,6 +301,32 @@ class _VideosTab extends ConsumerWidget {
                 progress: progress[video.slug],
               ),
           ],
+        if (external.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
+            child: Text(
+              context.tr(
+                'على موقع IslamHouse (تُشاهد هناك)',
+                'On IslamHouse (watch there)',
+              ),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+          for (final (topic, ar, en) in publisherVideoTopics)
+            if (external.any((v) => v.topic == topic)) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                child: Text(
+                  context.tr(ar, en),
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
+              for (final v in external.where((v) => v.topic == topic))
+                PublisherLinkTile(link: v, icon: Icons.ondemand_video_outlined),
+            ],
+        ],
       ],
     );
   }

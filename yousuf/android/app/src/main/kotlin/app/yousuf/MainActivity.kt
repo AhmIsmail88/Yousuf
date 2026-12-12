@@ -5,6 +5,7 @@ import app.yousuf.downloads.DownloadKeepAliveService
 import app.yousuf.speech.SpeechChannel
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 /**
  * النشاط الرئيسي — يرث AudioServiceActivity لتعمل تلاوة القرآن في الخلفية
@@ -17,6 +18,16 @@ class MainActivity : AudioServiceActivity() {
         DownloadKeepAliveService.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // وضع الحفظ: الاستماع للتلاوة والتحقق منها (يحتاج Activity لإذن الميكروفون).
         SpeechChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        // زر الرجوع في الصفحة الرئيسية: التطبيق إلى الخلفية بدل إغلاقه.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.yousuf/system")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "moveToBack") {
+                    moveTaskToBack(true)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     override fun onRequestPermissionsResult(

@@ -67,6 +67,11 @@ class MoreScreen extends StatelessWidget {
             '/history',
           ),
           _Entry(
+            Icons.auto_awesome_outlined,
+            context.tr('أسماء الله الحسنى', 'Names of Allah'),
+            '/asma',
+          ),
+          _Entry(
             Icons.diversity_3_outlined,
             context.tr('المسلمون الجدد', 'New Muslims'),
             '/new-muslims',
@@ -75,6 +80,16 @@ class MoreScreen extends StatelessWidget {
             Icons.calendar_month_outlined,
             context.tr('التقويم', 'Calendar'),
             '/calendar',
+          ),
+        ],
+      ),
+      (
+        context.tr('الحج والعمرة', 'Hajj & Umrah'),
+        [
+          _Entry(
+            Icons.mosque_outlined,
+            context.tr('الحرمان الشريفان', 'The Two Holy Mosques'),
+            '/haramain',
           ),
         ],
       ),

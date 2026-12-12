@@ -3,6 +3,8 @@
 /// `tools/content_builder/quran_extras.py` (المصادر وتراخيصها هناك).
 library;
 
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 /// مكان الملفات — يمكن تغييره وقت البناء: `--dart-define=QURAN_EXTRAS_URL=...`.
 const String quranExtrasBaseUrl = String.fromEnvironment(
   'QURAN_EXTRAS_URL',
@@ -30,7 +32,7 @@ class QuranExtra {
   final String nameAr;
   final String nameEn;
 
-  /// لغة النص (ar | en | tr | ur) — لاتجاه السطر.
+  /// لغة النص (ar | en | tr | ur | fr | de) — لاتجاه السطر.
   final String language;
   final String author;
 
@@ -43,7 +45,8 @@ class QuranExtra {
   String get fileName => '$slug.sqlite.gz';
   String get url => '$quranExtrasBaseUrl$fileName';
   bool get rtl => language == 'ar' || language == 'ur';
-  String name({required bool arabic}) => arabic ? nameAr : nameEn;
+  String name({required bool arabic}) =>
+      arabic ? nameAr : UiStrings.localize(nameEn, ar: nameAr);
 }
 
 /// ناتج `quran_extras.py extras` (catalog.json).
@@ -97,6 +100,27 @@ const List<QuranExtra> quranExtrasCatalog = [
     author: 'محمد جوناگڑھی (1941)',
     bytes: 450125,
     sha256: '94f996ce82261fdffd46085625464a23e520e9e7d283cbaed66294959d9033e9',
+  ),
+  // quranenc_translations.py — شرط الناشر ذكر المصدر والإصدار.
+  QuranExtra(
+    slug: 'fr_maach',
+    kind: QuranExtraKind.translation,
+    nameAr: 'الفرنسية — رشيد معاش',
+    nameEn: 'French — Rachid Maach',
+    language: 'fr',
+    author: 'Rachid Maach · QuranEnc.com v1.0.3',
+    bytes: 491509,
+    sha256: 'beb74737d47ad10b83d9581f8c26941e6195e6624836bb234d147412ab0c0c4b',
+  ),
+  QuranExtra(
+    slug: 'de_bubenheim',
+    kind: QuranExtraKind.translation,
+    nameAr: 'الألمانية — بوبنهايم وإلياس',
+    nameEn: 'German — Bubenheim & Elyas',
+    language: 'de',
+    author: 'Frank Bubenheim & Nadeem Elyas · QuranEnc.com v1.1.5',
+    bytes: 395670,
+    sha256: '15fd8fec6e41066e1b806a197a8d6e22a1fd4797b28a3cb04b955f515eeca970',
   ),
   QuranExtra(
     slug: 'asbab_suyuti',

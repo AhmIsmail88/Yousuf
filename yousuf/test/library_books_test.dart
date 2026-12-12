@@ -16,7 +16,11 @@ void main() {
       expect(book.sha256, matches(RegExp(r'^[0-9a-f]{64}$')));
       expect(book.url, endsWith('/${book.slug}.sqlite.gz'));
       expect(book.pages, greaterThanOrEqualTo(5));
-      expect([...librarySections, newMuslimsSection], contains(book.section));
+      expect([
+        ...librarySections,
+        newMuslimsSection,
+        hadithLibrarySection,
+      ], contains(book.section));
     }
     expect(
       libraryCatalog.where((b) => b.section == 'الأذكار').map((b) => b.slug),

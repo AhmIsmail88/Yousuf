@@ -24,10 +24,13 @@ import '../../recitations/data/recitation_store.dart';
 import 'download_manager.dart';
 import 'downloads_screen.dart' show surahsOfRange;
 import 'hifz_providers.dart';
+import 'mushaf_frames_printed.dart';
 import 'mushaf_ornate.dart';
 import 'mushaf_style.dart';
 import 'ayah_study_screen.dart';
 import 'quran_player.dart';
+import '../data/mushaf_qpc_store.dart';
+import 'qpc_page_body.dart';
 import 'quran_providers.dart';
 import 'reciter_picker.dart';
 
@@ -155,6 +158,10 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
     // RTL: التطبيق عربي، فالصفحة 1 في أقصى اليمين والتالية إلى اليسار.
     _controller = PageController(initialPage: _currentPage - 1);
     _startDwell();
+    // أول فتح للمصحف: تنزيل حزمة رسم مصحف المدينة في الخلفية (مرة واحدة).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(qpcDownloadProvider.notifier).ensure();
+    });
   }
 
   @override
@@ -198,6 +205,28 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
     setState(() => _currentPage = page);
     _startDwell();
     saveLastReadPage(ref, page);
+  }
+
+  DateTime _lastEdgeTurn = DateTime(2000);
+
+  /// التقليب الرأسي مع خط كبير: الصفحة نفسها تُمرَّر رأسياً، فإن بلغ
+  /// المستخدم آخرها (أو أولها) وواصل السحب ننتقل للصفحة التالية (أو السابقة).
+  bool _onInnerOverscroll(OverscrollNotification n, MushafPageTurn mode) {
+    if (mode != MushafPageTurn.vertical ||
+        n.depth == 0 ||
+        n.metrics.axis != Axis.vertical ||
+        n.dragDetails == null ||
+        n.overscroll.abs() < 4) {
+      return false;
+    }
+    final now = DateTime.now();
+    if (now.difference(_lastEdgeTurn) < const Duration(milliseconds: 600)) {
+      return false;
+    }
+    _lastEdgeTurn = now;
+    _followPlayback = false;
+    _goTo(_currentPage + (n.overscroll > 0 ? 1 : -1));
+    return false;
   }
 
   void _goTo(int page) {
@@ -465,6 +494,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
     final pageAsync = ref.watch(quranPageProvider(_currentPage));
     final currentPage = pageAsync.value;
     final hifz = ref.watch(hifzModeProvider);
+    final pageTurn = ref.watch(mushafPageTurnProvider);
     final playback = ref.watch(quranPlayerProvider);
     final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
     final pageAyat = currentPage?.ayat ?? const <Ayah>[];
@@ -577,6 +607,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            const _QpcDownloadBar(),
             Expanded(
               child: NotificationListener<UserScrollNotification>(
                 onNotification: (_) {
@@ -584,19 +615,35 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                   _followPlayback = false;
                   return false;
                 },
-                child: PageView.builder(
-                  controller: _controller,
-                  itemCount: QuranReaderPageCount.total,
-                  onPageChanged: _onPageChanged,
-                  itemBuilder: (context, index) => _MushafPage(
-                    pageNumber: index + 1,
-                    playingAyahId: playback.ayah?.id,
-                    highlightAyahId: _highlightAyahId,
-                    hifz: hifz,
-                    revealed: _revealed,
-                    revealedWords: _revealedWords,
-                    onAyahTap: _showAyahSheet,
-                    onMaskedTap: _hintMic,
+                child: NotificationListener<OverscrollNotification>(
+                  onNotification: (n) => _onInnerOverscroll(n, pageTurn),
+                  child: PageView.builder(
+                    controller: _controller,
+                    scrollDirection: pageTurn == MushafPageTurn.vertical
+                        ? Axis.vertical
+                        : Axis.horizontal,
+                    itemCount: QuranReaderPageCount.total,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (context, index) {
+                      final page = _MushafPage(
+                        pageNumber: index + 1,
+                        playingAyahId: playback.ayah?.id,
+                        highlightAyahId: _highlightAyahId,
+                        hifz: hifz,
+                        revealed: _revealed,
+                        revealedWords: _revealedWords,
+                        onAyahTap: _showAyahSheet,
+                        onMaskedTap: _hintMic,
+                      );
+                      return pageTurn == MushafPageTurn.curl
+                          ? _PageFlip(
+                              controller: _controller,
+                              index: index,
+                              fallbackPage: _currentPage - 1,
+                              child: page,
+                            )
+                          : page;
+                    },
                   ),
                 ),
               ),
@@ -616,6 +663,7 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
                 speechAvailable: _speechAvailable,
                 onDownload: _speechDownloadable ? _downloadArabic : null,
                 onMic: _toggleListening,
+                onChooseStart: _chooseStart,
                 onRevealPage: _revealNext,
                 onHideAll: _clearRevealed,
               ),
@@ -925,6 +973,111 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
     });
   }
 
+  /// «ابدأ من…»: التسميع من أول سورة في الصفحة أو من آية يختارها القارئ —
+  /// ما قبلها يظهر، وما بعدها مخفي حتى يُتلى.
+  Future<void> _chooseStart() async {
+    final page = ref.read(quranPageProvider(_currentPage)).value;
+    if (page == null || page.ayat.isEmpty) return;
+    final surahs = {
+      for (final s in ref.read(surahsProvider).value ?? const <Surah>[])
+        s.id: s,
+    };
+    String name(int id) {
+      final s = surahs[id];
+      if (s == null) return '$id';
+      return context.isArabic ? s.nameAr : s.nameEn;
+    }
+
+    final chosen = await showModalBottomSheet<Ayah>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  context.tr('ابدأ التسميع من…', 'Start reciting from…'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              for (final ayah in page.ayat)
+                if (ayah.number == 1 || ayah == page.ayat.first)
+                  ListTile(
+                    leading: const Icon(Icons.flag_outlined),
+                    title: Text(
+                      ayah.number == 1
+                          ? context.tr(
+                              'أول سورة ${name(ayah.surahId)}',
+                              'Start of ${name(ayah.surahId)}',
+                            )
+                          : context.tr('أول الصفحة', 'Top of the page'),
+                    ),
+                    onTap: () => Navigator.pop(context, ayah),
+                  ),
+              const Divider(),
+              for (final ayah in page.ayat)
+                ListTile(
+                  dense: true,
+                  leading: CircleAvatar(
+                    radius: 14,
+                    child: Text(
+                      context.digits(ayah.number),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  title: Text(
+                    context.tr(
+                      'الآية ${context.digits(ayah.number)} · ${name(ayah.surahId)}',
+                      'Ayah ${ayah.number} · ${name(ayah.surahId)}',
+                    ),
+                  ),
+                  subtitle: Text(
+                    stripLeadingBasmala(
+                      ayah.text,
+                      surahId: ayah.surahId,
+                      number: ayah.number,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.quranFont,
+                      fontSize: 16,
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(context, ayah),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    await _stopListening();
+    if (!mounted) return;
+    setState(() {
+      _revealed
+        ..removeWhere((id) => page.ayat.any((a) => a.id == id))
+        ..addAll([
+          for (final a in page.ayat)
+            if (a.id < chosen.id) a.id,
+        ]);
+      _revealedWords.clear();
+      _hifzWords = const [];
+      _hifzPos = 0;
+      _hifzMessage = null;
+      _hifzPraise = false;
+    });
+    await _toggleListening();
+  }
+
   void _clearRevealed() {
     unawaited(_stopListening());
     setState(() {
@@ -965,10 +1118,17 @@ class _MushafReaderScreenState extends ConsumerState<MushafReaderScreen> {
       'Surah $surahName · ayah ${ayah.number}',
     );
     // أسباب النزول مضمَّنة (٥٦٤ آية): السطر مفعَّل إن وُجد سبب لهذه الآية.
-    final hasAsbab =
-        (await ref.read(ayahStudyRepositoryProvider.future)).asbab(ayah.id) !=
-            null ||
-        await _suyutiHas(ayah);
+    // البحث لا يمنع فتح القائمة أبداً: إن تأخر أو فشل (قاعدة لم تُفتح بعد،
+    // أو مزوّد أُغلق) يبقى السطر مفعّلاً وتعرض شاشته ما يوجد.
+    var hasAsbab = true;
+    try {
+      hasAsbab = await (() async {
+        final repository = await ref.read(ayahStudyRepositoryProvider.future);
+        return repository.asbab(ayah.id) != null || await _suyutiHas(ayah);
+      })().timeout(const Duration(seconds: 2));
+    } catch (error) {
+      debugPrint('[YousufMushaf] أسباب النزول: $error');
+    }
     if (!mounted) return;
     setState(() => _highlightAyahId = ayah.id);
     await showModalBottomSheet<void>(
@@ -1269,7 +1429,16 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
 
         // البسملة تُرسم مستقلة لكل سورة، فنزيلها من نص أول آية للعرض،
         // وعلامات الوقف تُلصق بالكلمة السابقة (بلا فراغ زائد) — للعرض فقط.
-        String ayahDisplay(Ayah ayah) => mushafAyahText(ayah);
+        // رسم المجمع إن نُزِّلت حزمته: نصه في كل الأوضاع (الصفحة المطبوعة،
+        // والخط المكبَّر المنساب، والأفقي).
+        final qpc = ref.watch(qpcMushafProvider).value;
+        String ayahDisplay(Ayah ayah) =>
+            qpc != null ? qpc.wordsOf(ayah.id).join(' ') : mushafAyahText(ayah);
+        // خط المجمع يرسم الرقم داخل زخرفة الآية من الأرقام العربية وحدها.
+        String numberMark(int n) => qpc != null
+            ? '${n.toString().split('').map((d) => String.fromCharCode(0x0660 + int.parse(d))).join()} '
+            : '${ayahMark(n)} ';
+        final basmalaText = qpc?.basmala ?? basmala;
         bool hasBasmala(Ayah first) =>
             first.number == 1 &&
             first.surahId != 1 &&
@@ -1295,7 +1464,10 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
           builder: (context, constraints) {
             // هوامش رفيعة: كل نقطة عرض تذهب لحجم الخط.
             const outer = EdgeInsets.fromLTRB(4, 4, 4, 4);
-            final inner = ornate
+            // الأطر المزخرفة تحجز هامشها بنفسها.
+            final printed = PrintedFrames.handles(appearance.frame);
+            final cartouches = PrintedFrames.hasCartouches(appearance.frame);
+            final inner = ornate || printed
                 ? EdgeInsets.fromLTRB(
                     4 * chrome,
                     2 * chrome,
@@ -1311,8 +1483,11 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
             final decoInset = switch (appearance.frame) {
               MushafFrameStyle.geometric || MushafFrameStyle.floral => 20.0,
               MushafFrameStyle.ornate => MadinahOrnament.inset * 2,
-              _ => 0.0,
+              final s => PrintedFrames.insets(s).horizontal,
             };
+            final decoHeight = printed
+                ? PrintedFrames.insets(appearance.frame).vertical
+                : decoInset;
             final pageHeight = constraints.maxHeight - outer.vertical;
             final textWidth =
                 constraints.maxWidth -
@@ -1327,41 +1502,213 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                 scaler.scale(headerStyle.fontSize!) * 1.3 +
                 10 * chrome +
                 (ornate ? 8 : 0);
-            final footerHeight =
-                scaler.scale(14 * chrome) * 1.4 + 8 + (ornate ? 6 : 0);
+            // رقم الصفحة في خرطوشة الإطار إن كانت.
+            final footerHeight = cartouches
+                ? 0.0
+                : scaler.scale(14 * chrome) * 1.4 + 8 + (ornate ? 6 : 0);
             final bodyHeight =
                 pageHeight -
                 inner.vertical -
-                decoInset -
+                decoHeight -
                 headerHeight -
                 footerHeight -
                 6;
+
+            final header = SizedBox(
+              height: headerHeight,
+              child: Row(
+                textDirection: TextDirection.rtl,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: ornate
+                    ? [
+                        // ترويسة مصحف المدينة: خرطوشة الجزء يميناً والسورة يساراً.
+                        Flexible(
+                          flex: 6,
+                          child: MadinahCartouche(
+                            child: Text(
+                              headerText,
+                              textDirection: TextDirection.rtl,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: headerStyle.copyWith(
+                                color: MadinahOrnament.navy,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (firstAyah != null)
+                          MadinahCartouche(
+                            child: Text(
+                              surahName(firstAyah.surahId),
+                              textDirection: TextDirection.rtl,
+                              style: headerStyle.copyWith(
+                                color: MadinahOrnament.navy,
+                              ),
+                            ),
+                          ),
+                      ]
+                    : [
+                        Expanded(
+                          child: Text(
+                            headerText,
+                            textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.right,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: headerStyle,
+                          ),
+                        ),
+                        Text(
+                          firstAyah == null || cartouches
+                              ? ''
+                              : surahName(firstAyah.surahId),
+                          textDirection: TextDirection.rtl,
+                          style: headerStyle,
+                        ),
+                      ],
+              ),
+            );
+            final footer = SizedBox(
+              height: footerHeight,
+              child: Center(
+                child: cartouches
+                    ? null
+                    : ornate
+                    ? MadinahCartouche(
+                        compact: true,
+                        child: Text(
+                          mushafNumber(widget.pageNumber),
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: 14 * chrome,
+                            height: 1.3,
+                            color: MadinahOrnament.navy,
+                          ),
+                        ),
+                      )
+                    : Text(
+                        mushafNumber(widget.pageNumber),
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 14 * chrome,
+                          color: numberColor,
+                        ),
+                      ),
+              ),
+            );
+            // رسم مجمع الملك فهد (إن نُزِّلت حزمته): سطور المصحف المطبوع بعينها.
+            // «صفحة كاملة»: سطور المصحف المطبوع بعينها؛ الأحجام الأكبر تنساب
+            // بالرسم نفسه وتُمرَّر (لا يتسع السطر المطبوع لخط أكبر).
+            if (qpc != null &&
+                !landscape &&
+                appearance.textSize == MushafTextSize.page &&
+                bodyHeight > 0 &&
+                textWidth > 0) {
+              final ayahById = {for (final a in page.ayat) a.id: a};
+              final lines = qpc.linesOf(widget.pageNumber, (id) {
+                final a = ayahById[id];
+                return (a?.surahId ?? 0, a?.number ?? 0);
+              });
+              void tapAyah(Ayah ayah) {
+                if (isAyahMasked(
+                  hifz: widget.hifz,
+                  revealed: widget.revealed,
+                  ayahId: ayah.id,
+                )) {
+                  widget.onMaskedTap();
+                  return;
+                }
+                widget.onAyahTap(ayah, surahName(ayah.surahId));
+              }
+
+              Widget qpcBody(double w, double h) => QpcPageBody(
+                page: widget.pageNumber,
+                lines: lines,
+                mushaf: qpc,
+                ayahById: ayahById,
+                width: w,
+                height: h,
+                ink: ink,
+                numberColor: numberColor,
+                bannerBuilder: (surah, h) => MadinahSurahBanner(
+                  surahId: surah,
+                  name: surahName(surah),
+                  height: h,
+                ),
+                onAyahTap: tapAyah,
+                isMasked: (id) => isAyahMasked(
+                  hifz: widget.hifz,
+                  revealed: widget.revealed,
+                  ayahId: id,
+                ),
+                revealedWords: widget.revealedWords,
+                playingAyahId: widget.playingAyahId,
+                highlightAyahId: widget.highlightAyahId,
+                playingTint: scheme.tertiaryContainer.withValues(alpha: 0.75),
+                highlightTint: scheme.primaryContainer.withValues(alpha: 0.8),
+                revealedTint: scheme.secondaryContainer.withValues(alpha: 0.5),
+              );
+
+              return Padding(
+                padding: outer,
+                child: SizedBox(
+                  height: pageHeight,
+                  child: MushafPageFrame(
+                    style: appearance.frame,
+                    paper: paper,
+                    padding: inner,
+                    title: firstAyah == null
+                        ? null
+                        : surahName(firstAyah.surahId),
+                    pageLabel: mushafNumber(widget.pageNumber),
+                    child: Column(
+                      children: [
+                        header,
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, box) =>
+                                qpcBody(box.maxWidth, box.maxHeight),
+                          ),
+                        ),
+                        footer,
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
 
             const base = 23.0;
             // تباعد أدنى؛ ثم يُمدّ حتى تمتلئ الصفحة (انظر [line] أدناه).
             const baseLine = 1.7;
             // صفحة تُمرَّر: تباعد مريح للقراءة.
             const scrollLine = 2.0;
+            final qpcFamily = qpc != null ? QpcMushafStore.fontFamily : null;
             TextStyle ayahStyleFor(double m, [double line = baseLine]) =>
                 TextStyle(
-                  fontFamily: AppTheme.quranFont,
+                  fontFamily: qpcFamily ?? AppTheme.quranFont,
                   fontFamilyFallback: AppTheme.quranFallback,
+                  letterSpacing: 0,
                   fontSize: base * fontScale * m,
                   height: line,
                   color: ink,
                 );
             TextStyle numberStyleFor(double m, [double line = baseLine]) =>
                 TextStyle(
-                  fontFamily: AppTheme.quranFont,
+                  fontFamily: qpcFamily ?? AppTheme.quranFont,
                   fontFamilyFallback: AppTheme.quranFallback,
+                  letterSpacing: 0,
                   fontSize: base * fontScale * m,
                   height: line,
                   color: numberColor,
                 );
             double bannerHeightFor(double m) => base * fontScale * m * 2.0;
             TextStyle basmalaStyleFor(double m) => TextStyle(
-              fontFamily: AppTheme.quranFont,
+              fontFamily: qpcFamily ?? AppTheme.quranFont,
               fontFamilyFallback: AppTheme.quranFallback,
+              letterSpacing: 0,
               fontSize: base * 0.92 * fontScale * m,
               height: 1.8,
               color: widget.hifz ? Colors.transparent : ink,
@@ -1377,7 +1724,10 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                   if (i > 0) total += 6;
                   if (hasBasmala(ayat.first)) {
                     final painter = TextPainter(
-                      text: TextSpan(text: basmala, style: basmalaStyleFor(m)),
+                      text: TextSpan(
+                        text: basmalaText,
+                        style: basmalaStyleFor(m),
+                      ),
                       textDirection: TextDirection.rtl,
                       textScaler: scaler,
                     )..layout(maxWidth: textWidth);
@@ -1394,7 +1744,7 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                           style: ayahStyleFor(m, line),
                         ),
                         TextSpan(
-                          text: '${ayahMark(ayah.number)} ',
+                          text: numberMark(ayah.number),
                           style: numberStyleFor(m, line),
                         ),
                       ],
@@ -1412,7 +1762,7 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
 
             final key =
                 '${widget.pageNumber}:${textWidth.round()}x${bodyHeight.round()}'
-                ':${basmala.isNotEmpty}:${scaler.scale(100).round()}';
+                ':${basmala.isNotEmpty}:${qpc != null}:${scaler.scale(100).round()}';
             // أصغر خط مسموح حسب «حجم الخط»: إن لم تتسع الصفحة به تُمرَّر
             // بدل تصغير الخط إلى حدّ يُتعب القارئ.
             final minM = math.max(
@@ -1534,12 +1884,14 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                     ),
                   );
                 }
+                // رقم الآية يختارها أيضاً: هو أوضح ما يلمسه القارئ.
                 spans.add(
                   TextSpan(
-                    text: '${ayahMark(ayah.number)} ',
+                    text: numberMark(ayah.number),
                     style: ayah.id == widget.playingAyahId
                         ? numberStyle.copyWith(fontWeight: FontWeight.w700)
                         : numberStyle,
+                    recognizer: _recognizerFor(ayah, surahName(ayah.surahId)),
                   ),
                 );
               }
@@ -1553,6 +1905,7 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                     Padding(
                       padding: EdgeInsets.only(bottom: 8 * fontScale * m),
                       child: MadinahSurahBanner(
+                        surahId: first.surahId,
                         name: surahName(first.surahId),
                         height: bannerHeightFor(m),
                       ),
@@ -1561,7 +1914,7 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Text(
-                          basmala,
+                          basmalaText,
                           textDirection: TextDirection.rtl,
                           textAlign: TextAlign.center,
                           style: basmalaStyleFor(m),
@@ -1577,86 +1930,6 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
               );
             }
 
-            final header = SizedBox(
-              height: headerHeight,
-              child: Row(
-                textDirection: TextDirection.rtl,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: ornate
-                    ? [
-                        // ترويسة مصحف المدينة: خرطوشة الجزء يميناً والسورة يساراً.
-                        Flexible(
-                          flex: 6,
-                          child: MadinahCartouche(
-                            child: Text(
-                              headerText,
-                              textDirection: TextDirection.rtl,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: headerStyle.copyWith(
-                                color: MadinahOrnament.navy,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        if (firstAyah != null)
-                          MadinahCartouche(
-                            child: Text(
-                              surahName(firstAyah.surahId),
-                              textDirection: TextDirection.rtl,
-                              style: headerStyle.copyWith(
-                                color: MadinahOrnament.navy,
-                              ),
-                            ),
-                          ),
-                      ]
-                    : [
-                        Expanded(
-                          child: Text(
-                            headerText,
-                            textDirection: TextDirection.rtl,
-                            textAlign: TextAlign.right,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: headerStyle,
-                          ),
-                        ),
-                        Text(
-                          firstAyah == null ? '' : surahName(firstAyah.surahId),
-                          textDirection: TextDirection.rtl,
-                          style: headerStyle,
-                        ),
-                      ],
-              ),
-            );
-            final footer = SizedBox(
-              height: footerHeight,
-              child: Center(
-                child: ornate
-                    ? MadinahCartouche(
-                        compact: true,
-                        child: Text(
-                          mushafNumber(widget.pageNumber),
-                          style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 14 * chrome,
-                            height: 1.3,
-                            color: MadinahOrnament.navy,
-                          ),
-                        ),
-                      )
-                    : Text(
-                        mushafNumber(widget.pageNumber),
-                        style: TextStyle(
-                          fontFamily: 'Amiri',
-                          fontSize: 14 * chrome,
-                          color: numberColor,
-                        ),
-                      ),
-              ),
-            );
             final body = Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1676,6 +1949,10 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                     style: appearance.frame,
                     paper: paper,
                     padding: inner,
+                    title: firstAyah == null
+                        ? null
+                        : surahName(firstAyah.surahId),
+                    pageLabel: mushafNumber(widget.pageNumber),
                     child: Column(
                       children: [
                         header,
@@ -1714,6 +1991,8 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
               child: MushafPageFrame(
                 style: appearance.frame,
                 paper: paper,
+                title: firstAyah == null ? null : surahName(firstAyah.surahId),
+                pageLabel: mushafNumber(widget.pageNumber),
                 minHeight: pageHeight > inner.vertical
                     ? pageHeight - inner.vertical
                     : null,
@@ -1733,15 +2012,40 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
 class MadinahSurahBanner extends StatelessWidget {
   const MadinahSurahBanner({
     super.key,
+    this.surahId,
     required this.name,
     required this.height,
   });
 
+  /// رقم السورة: يُرسم اسمها بخط مصحف المدينة المطبوع (QCF_BSML)؛ وبدونه
+  /// يُكتب [name] بخط أميري.
+  final int? surahId;
   final String name;
   final double height;
 
   @override
   Widget build(BuildContext context) {
+    const navy = Color(0xFF1C3D5A);
+    final glyph = surahNameGlyph(surahId);
+    if (glyph != null) {
+      // ترويسة المصحف المطبوع بعينها: إطار السورة واسمها من خط المجمع.
+      final theme = Theme.of(context);
+      final dark = theme.brightness == Brightness.dark;
+      return Semantics(
+        label: 'سورة $name',
+        child: SizedBox(
+          height: height,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _PrintedHeaderPainter(
+              nameGlyphs: '$glyph $kSurahWordGlyph',
+              frame: dark ? const Color(0xFFC9B394) : const Color(0xFF8A6A2F),
+              ink: dark ? theme.colorScheme.onSurface : const Color(0xFF1B1B1B),
+            ),
+          ),
+        ),
+      );
+    }
     return SizedBox(
       height: height,
       child: CustomPaint(
@@ -1756,13 +2060,112 @@ class MadinahSurahBanner extends StatelessWidget {
               fontSize: height * 0.4,
               height: 1.1,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1C3D5A),
+              color: navy,
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// يرسم إطار رأس السورة (U+00F2 في QCF_BSML) واسمها في خرطوشته الوسطى.
+///
+/// مقاييس الخط (وحدة الـ em = ٢٠٤٨): الإطار عرضه ١٦٣٨٤ وارتفاعه من −٥١٦
+/// إلى ١٤٩١؛ والأسماء بين −١٤٨ و١٧٦٦ تقريباً.
+class _PrintedHeaderPainter extends CustomPainter {
+  const _PrintedHeaderPainter({
+    required this.nameGlyphs,
+    required this.frame,
+    required this.ink,
+  });
+
+  final String nameGlyphs;
+  final Color frame;
+  final Color ink;
+
+  static const _em = 2048.0;
+  static const _frameWidth = 16384.0;
+  static const _frameTop = 1491.0;
+  static const _frameBottom = -516.0;
+  static const _nameTop = 1766.0;
+  static const _nameBottom = -148.0;
+
+  TextPainter _painter(String text, double size, Color color) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: TextStyle(
+        fontFamily: 'QcfSurahNames',
+        fontSize: size,
+        height: 1.0,
+        letterSpacing: 0,
+        color: color,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: TextScaler.noScaling,
+  )..layout();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const frameH = _frameTop - _frameBottom;
+    // أكبر إطار يتسع للعرض والارتفاع معاً، في الوسط.
+    final fs = math.min(size.width / _frameWidth, size.height / frameH) * _em;
+    final w = _frameWidth / _em * fs;
+    final h = frameH / _em * fs;
+    final left = (size.width - w) / 2;
+    final top = (size.height - h) / 2;
+
+    final framePainter = _painter(String.fromCharCode(0xF2), fs, frame);
+    final frameBase = framePainter.computeDistanceToActualBaseline(
+      TextBaseline.alphabetic,
+    );
+    framePainter.paint(
+      canvas,
+      Offset(left, top + _frameTop / _em * fs - frameBase),
+    );
+    framePainter.dispose();
+
+    // الاسم في الخرطوشة الوسطى: نحو ٦٢٪ من ارتفاع الإطار و٤٢٪ من عرضه.
+    const nameH = _nameTop - _nameBottom;
+    var ns = 0.62 * h / nameH * _em;
+    var namePainter = _painter(nameGlyphs, ns, ink);
+    if (namePainter.width > w * 0.42) {
+      ns *= w * 0.42 / namePainter.width;
+      namePainter.dispose();
+      namePainter = _painter(nameGlyphs, ns, ink);
+    }
+    final nameBase = namePainter.computeDistanceToActualBaseline(
+      TextBaseline.alphabetic,
+    );
+    final glyphCenter = (_nameTop + _nameBottom) / 2 / _em * ns;
+    namePainter.paint(
+      canvas,
+      Offset(
+        (size.width - namePainter.width) / 2,
+        size.height / 2 + glyphCenter - nameBase,
+      ),
+    );
+    namePainter.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_PrintedHeaderPainter old) =>
+      old.nameGlyphs != nameGlyphs || old.frame != frame || old.ink != ink;
+}
+
+/// كلمة «سورة» في خط QCF_BSML.
+final String kSurahWordGlyph = String.fromCharCode(0x5C);
+
+/// محرف اسم السورة في خط QCF_BSML (مجمع الملك فهد): ١–٣٥ من U+005D،
+/// و٣٦–١١٤ من U+00A1 مع تخطي U+00AD وU+00B7 (ليسا من الأسماء).
+String? surahNameGlyph(int? surahId) {
+  if (surahId == null || surahId < 1 || surahId > 114) return null;
+  if (surahId <= 35) return String.fromCharCode(0x5C + surahId);
+  var code = 0xA1 + (surahId - 36);
+  if (code >= 0xAD) code++;
+  if (code >= 0xB7) code++;
+  return String.fromCharCode(code);
 }
 
 class _MadinahBannerPainter extends CustomPainter {
@@ -1961,6 +2364,7 @@ class _HifzBar extends StatelessWidget {
     required this.message,
     required this.speechAvailable,
     required this.onMic,
+    required this.onChooseStart,
     required this.onRevealPage,
     required this.onHideAll,
     this.onDownload,
@@ -1976,6 +2380,9 @@ class _HifzBar extends StatelessWidget {
   final String message;
   final bool speechAvailable;
   final VoidCallback onMic;
+
+  /// اختيار موضع بدء التسميع (أول سورة أو آية بعينها).
+  final VoidCallback onChooseStart;
   final VoidCallback onRevealPage;
   final VoidCallback onHideAll;
 
@@ -2032,6 +2439,12 @@ class _HifzBar extends StatelessWidget {
                 ],
               ),
             ),
+            if (speechAvailable && !listening)
+              IconButton(
+                tooltip: context.tr('ابدأ من…', 'Start from…'),
+                onPressed: onChooseStart,
+                icon: const Icon(Icons.playlist_play, size: 22),
+              ),
             if (onDownload != null)
               TextButton(
                 onPressed: onDownload,
@@ -2055,6 +2468,15 @@ class _HifzBar extends StatelessWidget {
   }
 }
 
+/// ورقة «شكل الصفحة» (الإطار ولون الورق وحجم الخط) — مشتركة مع مصاحف الروايات.
+Future<void> showMushafStyleSheet(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => const _StylePickerSheet(),
+    );
+
 /// اختيار شكل الصفحة ولون الورق.
 class _StylePickerSheet extends ConsumerWidget {
   const _StylePickerSheet();
@@ -2072,6 +2494,30 @@ class _StylePickerSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              context.tr('تقليب الصفحات', 'Page turning'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final mode in MushafPageTurn.values)
+                  ChoiceChip(
+                    avatar: Icon(switch (mode) {
+                      MushafPageTurn.horizontal => Icons.swap_horiz,
+                      MushafPageTurn.vertical => Icons.swap_vert,
+                      MushafPageTurn.curl => Icons.auto_stories_outlined,
+                    }, size: 18),
+                    label: Text(mode.label(arabic: arabic)),
+                    selected: ref.watch(mushafPageTurnProvider) == mode,
+                    onSelected: (_) =>
+                        ref.read(mushafPageTurnProvider.notifier).set(mode),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Text(
               context.tr('إطار الصفحة', 'Page frame'),
               style: Theme.of(context).textTheme.titleSmall,
@@ -2106,15 +2552,23 @@ class _StylePickerSheet extends ConsumerWidget {
                                 child: MushafPageFrame(
                                   style: style,
                                   paper: appearance.paper.color,
-                                  padding: const EdgeInsets.all(14),
+                                  // الأطر المزخرفة تحجز هامشها بنفسها.
+                                  padding:
+                                      style == MushafFrameStyle.ornate ||
+                                          PrintedFrames.handles(style)
+                                      ? const EdgeInsets.all(2)
+                                      : const EdgeInsets.all(14),
                                   child: Center(
-                                    child: Text(
-                                      'بسم الله',
-                                      style: TextStyle(
-                                        fontFamily: 'Amiri',
-                                        fontSize: 11,
-                                        color: Colors.black.withValues(
-                                          alpha: 0.8,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'بسم الله',
+                                        style: TextStyle(
+                                          fontFamily: 'Amiri',
+                                          fontSize: 11,
+                                          color: Colors.black.withValues(
+                                            alpha: 0.8,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -2196,6 +2650,169 @@ class _StylePickerSheet extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// تأثير قلب الصفحة كالكتاب: الصفحة الحالية ترتفع من حافتها الحرة وتدور
+/// حول الكعب (اليمين في العربية، اليسار في الإنجليزية) فتنكشف التالية تحتها.
+/// لا يغيّر شيئاً في منطق [PageView] — السحب والتثبيت والانتقال كما هي.
+/// شجرة الودجات ثابتة في كل الحالات كي لا تُعاد بناء الصفحة أثناء التقليب.
+class _PageFlip extends StatelessWidget {
+  const _PageFlip({
+    required this.controller,
+    required this.index,
+    required this.fallbackPage,
+    required this.child,
+  });
+
+  final PageController controller;
+  final int index;
+  final int fallbackPage;
+  final Widget child;
+
+  /// عمق المنظور: صغير كي لا تخرج الحافة المرتفعة كثيراً عن الشاشة.
+  static const double _perspective = 0.0005;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return LayoutBuilder(
+      builder: (context, box) => AnimatedBuilder(
+        animation: controller,
+        child: child,
+        builder: (context, child) {
+          var page = fallbackPage.toDouble();
+          if (controller.hasClients &&
+              controller.position.hasContentDimensions) {
+            page = controller.page ?? page;
+          }
+          final width = box.maxWidth;
+          var d = index - page;
+          if (d.abs() >= 1) d = 0;
+          // نُلغي انزلاق PageView فتبقى الصفحتان في مكانهما.
+          final cancel = Offset(rtl ? d * width : -d * width, 0);
+          var angle = 0.0;
+          var visible = width;
+          var shade = <Color>[Colors.transparent, Colors.transparent];
+          if (d < 0) {
+            // الصفحة المقلوبة: تدور حتى ٩٠° حول الكعب.
+            final t = -d;
+            angle = (rtl ? -1 : 1) * t * math.pi / 2;
+            shade = [
+              Colors.black.withValues(alpha: 0.05 * t),
+              Colors.black.withValues(alpha: 0.35 * t),
+            ];
+          } else if (d > 0) {
+            // الصفحة التالية تحت المقلوبة لكنها تُرسم فوقها في PageView:
+            // نقصّها على الجزء المكشوف فقط.
+            final t = 1 - d;
+            final a = t * math.pi / 2;
+            final projected =
+                width * math.cos(a) / (1 - _perspective * width * math.sin(a));
+            visible = width - projected.clamp(0.0, width);
+            final dim = Colors.black.withValues(alpha: 0.18 * (1 - t));
+            shade = [dim, dim];
+          }
+          return Transform.translate(
+            offset: cancel,
+            child: ClipRect(
+              clipper: _SideClipper(visible: visible, fromLeft: rtl),
+              child: Transform(
+                alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, angle == 0 ? 0 : _perspective)
+                  ..rotateY(angle),
+                child: Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    child!,
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: rtl
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              end: rtl
+                                  ? Alignment.centerLeft
+                                  : Alignment.centerRight,
+                              colors: shade,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// يقصّ شريطاً بعرض [visible] من الحافة اليسرى (أو اليمنى).
+class _SideClipper extends CustomClipper<Rect> {
+  const _SideClipper({required this.visible, required this.fromLeft});
+
+  final double visible;
+  final bool fromLeft;
+
+  @override
+  Rect getClip(Size size) => fromLeft
+      ? Rect.fromLTWH(0, 0, visible, size.height)
+      : Rect.fromLTWH(size.width - visible, 0, visible, size.height);
+
+  @override
+  bool shouldReclip(_SideClipper old) =>
+      old.visible != visible || old.fromLeft != fromLeft;
+}
+
+/// شريط رفيع أعلى المصحف أثناء تنزيل حزمة الرسم (أو عند فشله مع إعادة).
+class _QpcDownloadBar extends ConsumerWidget {
+  const _QpcDownloadBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(qpcDownloadProvider);
+    if (state == null) return const SizedBox.shrink();
+    if (state < 0) {
+      return Material(
+        color: Theme.of(context).colorScheme.errorContainer,
+        child: ListTile(
+          dense: true,
+          leading: const Icon(Icons.cloud_off, size: 20),
+          title: Text(
+            context.tr(
+              'تعذّر تنزيل رسم مصحف المدينة — يُعرض الرسم المؤقت',
+              'Could not download the Madinah mushaf script — showing the basic one',
+            ),
+          ),
+          trailing: TextButton(
+            onPressed: () => ref.read(qpcDownloadProvider.notifier).ensure(),
+            child: Text(context.tr('إعادة', 'Retry')),
+          ),
+        ),
+      );
+    }
+    return Column(
+      children: [
+        LinearProgressIndicator(value: state > 0 ? state : null, minHeight: 3),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Text(
+            context.tr(
+              'تنزيل رسم مصحف المدينة (مرة واحدة)…',
+              'Downloading the Madinah mushaf script (once)…',
+            ),
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        ),
+      ],
     );
   }
 }

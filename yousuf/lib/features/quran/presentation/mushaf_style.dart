@@ -1,3 +1,5 @@
+import 'package:yousuf/core/l10n/ui_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,12 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/prefs/shared_preferences_provider.dart';
 import '../../../core/widgets/ornament.dart';
+import 'mushaf_frames_printed.dart';
 import 'mushaf_ornate.dart';
 
 /// أشكال إطار صفحة المصحف — يختار المستخدم ما يحبه (كلها مرسومة برمجياً).
 enum MushafFrameStyle {
   // الافتراضي: زخرفة مصحف المدينة (طبعة المجمع) — شريط سماوي بضفيرة.
   ornate('ornate', 'مصحف المدينة المزخرف', 'Madinah ornate'),
+  // زخارف مأخوذة من الطبعات المصوّرة نفسها (mushaf_frames_printed.dart).
+  printMadinah('print_madinah', 'إطار طبعة المدينة', 'Madinah edition'),
+  printOman('print_oman', 'إطار طبعة عُمان', 'Oman edition'),
+  printQatar('print_qatar', 'إطار طبعة قطر', 'Qatar edition'),
+  printShamarly('print_shamarly', 'إطار الشمرلي', 'Shamarly edition'),
   none('none', 'صفحة المصحف (بلا إطار)', 'Plain page'),
   madinah('madinah', 'إطار مذهّب', 'Gilded frame'),
   geometric('geometric', 'زخرفة هندسية', 'Geometric'),
@@ -23,7 +31,8 @@ enum MushafFrameStyle {
   final String labelAr;
   final String labelEn;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 
   static MushafFrameStyle fromId(String? id) => values.firstWhere(
     (style) => style.id == id,
@@ -43,7 +52,8 @@ enum MushafPaper {
   final String labelAr;
   final String labelEn;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 
   /// لون الورق في الوضع الفاتح (في الداكن يُستخدم سطح الثيم).
   Color get color => switch (this) {
@@ -75,11 +85,12 @@ enum MushafTextSize {
   /// أصغر حجم يُسمح به لنص الآيات (قبل حجم خط النظام)؛ ٠ = بلا حدّ.
   final double minPoints;
 
-  String label({required bool arabic}) => arabic ? labelAr : labelEn;
+  String label({required bool arabic}) =>
+      arabic ? labelAr : UiStrings.localize(labelEn, ar: labelAr);
 
   static MushafTextSize fromId(String? id) => values.firstWhere(
     (size) => size.id == id,
-    orElse: () => MushafTextSize.large,
+    orElse: () => MushafTextSize.page,
   );
 }
 
@@ -134,6 +145,8 @@ class MushafPageFrame extends StatelessWidget {
     required this.child,
     required this.padding,
     this.minHeight,
+    this.title,
+    this.pageLabel,
   });
 
   final MushafFrameStyle style;
@@ -141,6 +154,10 @@ class MushafPageFrame extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   final double? minHeight;
+
+  /// اسم السورة ورقم الصفحة، للأطر التي فيها خرطوشتان لهما.
+  final String? title;
+  final String? pageLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +190,17 @@ class MushafPageFrame extends StatelessWidget {
           padding: padding,
           minHeight: minHeight,
           child: child,
+        );
+      case MushafFrameStyle.printMadinah:
+      case MushafFrameStyle.printOman:
+      case MushafFrameStyle.printQatar:
+      case MushafFrameStyle.printShamarly:
+        return PrintedFrame(
+          style: style,
+          paper: paper,
+          title: title,
+          pageLabel: pageLabel,
+          child: content,
         );
       case MushafFrameStyle.none:
         return ColoredBox(color: paper, child: content);

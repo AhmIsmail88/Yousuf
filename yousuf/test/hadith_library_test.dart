@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -26,8 +27,15 @@ void main() {
     expect(books[2].total, 40);
   });
 
-  test('فهرس الكتب التسعة: بصمات وأحجام وروابط', () {
-    expect(hadithCatalog, hasLength(7));
+  test('فهرس الكتب: بصمات وأحجام وروابط', () {
+    expect(hadithCatalog, hasLength(14));
+    final names = jsonDecode(
+      File('assets/hadith/sections_ar.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    expect(
+      names.keys,
+      containsAll(['riyad', 'adab_mufrad', 'shamail', 'bukhari']),
+    );
     for (final book in hadithCatalog) {
       expect(book.sha256, matches(RegExp(r'^[0-9a-f]{64}$')));
       expect(book.bytes, greaterThan(100000));
